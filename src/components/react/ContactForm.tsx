@@ -32,7 +32,7 @@ const CLOSEST_CASE: Record<string, { href: string; label: string }> = {
 };
 const SCOPES = ['Custom Hardware / PCB', 'Embedded Linux / BSP', 'Edge AI', 'Cloud & Dashboard', 'Turnkey Ecosystem'] as const;
 const CONSTRAINTS = ['Extreme Temperature', 'High Vibration', 'Low Latency', 'Remote Connectivity', 'Battery / Low Power'] as const;
-const inputCls = 'w-full rounded-md border border-brand-line bg-white px-3 py-2.5 text-sm outline-none transition-all duration-200 focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20';
+const inputCls = 'w-full rounded-md border border-brand-line bg-white px-3 py-2.5 text-sm outline-none transition duration-150 ease-crisp focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20';
 const CAL_URL =
   'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0ykdY5a2sozv3ORdUVbPhhHaCzABq7AWFojngeJBtFE-3uJU5dSwtmPp0jHjEwv3O2eQzkOWmM?gv=true';
 const ELG_EMAIL = 'elg.info@embeddedlinuxgroup.com';
@@ -102,7 +102,7 @@ export default function ContactForm() {
   }
   if (sent) {
     return (
-      <div className="rounded-xl border border-brand-line bg-white p-8 text-center" role="status">
+      <div className="enter-fade rounded-xl border border-brand-line bg-white p-8 text-center" role="status">
         <p className="mx-auto grid size-12 place-items-center rounded-full bg-brand-orange/10 font-mono font-bold text-brand-ember">OK</p>
         <h3 className="mt-4 text-xl font-bold tracking-tight">
           {sent === 'formspree' ? 'Thanks. Your brief is with an engineer.' : 'Almost there — one tap to send.'}
@@ -113,8 +113,8 @@ export default function ContactForm() {
             : <>Your mail app just opened with the full brief prefilled. Hit send and an ELG engineer will reply within 1 business day. Want to skip the wait? Book a slot now.</>}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <a href={CAL_URL} className="rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-black active:scale-[0.98]">Book a 30-min call</a>
-          <a href="https://line.me/R/ti/p/@embeddedlinuxgroup" className="rounded-full border border-brand-line bg-white px-5 py-2.5 text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px hover:border-brand-ink active:scale-[0.98]">Message us on LINE</a>
+          <a href={CAL_URL} className="rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white transition duration-150 ease-crisp hover:-translate-y-px hover:bg-black active:scale-[0.97]">Book a 30-min call</a>
+          <a href="https://line.me/R/ti/p/@embeddedlinuxgroup" className="rounded-full border border-brand-line bg-white px-5 py-2.5 text-sm font-semibold text-brand-ink transition duration-150 ease-crisp hover:-translate-y-px hover:border-brand-ink active:scale-[0.97]">Message us on LINE</a>
         </div>
         {CLOSEST_CASE[domain] && (
           <p className="mt-5 text-sm text-neutral-600">
@@ -125,18 +125,19 @@ export default function ContactForm() {
     );
   }
   const chip = (on: boolean) =>
-    `rounded-full border px-4 py-3 min-h-[44px] inline-flex items-center text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${on ? 'border-brand-ink bg-brand-ink text-white' : 'border-brand-line bg-white text-neutral-600 hover:border-brand-ink'}`;
+    `rounded-full border px-4 py-3 min-h-[44px] inline-flex items-center text-xs font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-crisp active:scale-[0.97] ${on ? 'border-brand-ink bg-brand-ink text-white' : 'border-brand-line bg-white text-neutral-600 hover:border-brand-ink'}`;
   return (
     <form onSubmit={submit} className="rounded-xl border border-brand-line bg-white p-6 sm:p-8" aria-label="Engineering qualification form">
       <ol className="flex gap-2" aria-label="Form progress">
         {['Domain', 'Scope', 'Environment', 'Contact'].map((l, i) => (
           <li key={l} className="flex-1">
-            <p className={`h-1.5 rounded-full ${i <= step ? 'bg-brand-orange' : 'bg-brand-line'}`} />
+            <p className={`h-1.5 rounded-full transition-colors duration-200 ${i <= step ? 'bg-brand-orange' : 'bg-brand-line'}`} />
             <p className={`mt-1.5 text-[11px] font-semibold ${i === step ? 'text-brand-ember' : 'text-neutral-400'}`}>{i + 1}. {l}</p>
           </li>
         ))}
       </ol>
       <div className="mt-6 min-h-[220px]">
+        <div key={step} className="enter-fade">
         {step === 0 && (
           <fieldset>
             <legend className="font-semibold">Which operating domain is closest?</legend>
@@ -185,14 +186,15 @@ export default function ContactForm() {
             </div>
           </fieldset>
         )}
+        </div>
       </div>
       {error && <p className="mt-3 text-sm font-medium text-red-600" role="alert">{error}</p>}
       <div className="mt-6 flex items-center justify-between gap-3 border-t border-brand-line pt-5">
-        <button type="button" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))} className="rounded-full border border-brand-line px-5 py-3 min-h-[44px] text-sm font-semibold text-neutral-600 transition-all duration-200 hover:border-brand-ink disabled:opacity-40">Back</button>
+        <button type="button" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))} className="rounded-full border border-brand-line px-5 py-3 min-h-[44px] text-sm font-semibold text-neutral-600 transition duration-150 ease-crisp hover:border-brand-ink disabled:opacity-40">Back</button>
         {step < 3 ? (
-          <button key="next" type="button" disabled={!canNext} onClick={() => setStep((s) => Math.min(3, s + 1))} className="rounded-full bg-brand-ink px-6 py-3 min-h-[44px] text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-black active:scale-[0.98] disabled:opacity-40">Continue</button>
+          <button key="next" type="button" disabled={!canNext} onClick={() => setStep((s) => Math.min(3, s + 1))} className="rounded-full bg-brand-ink px-6 py-3 min-h-[44px] text-sm font-semibold text-white transition duration-150 ease-crisp hover:-translate-y-px hover:bg-black active:scale-[0.97] disabled:opacity-40">Continue</button>
         ) : (
-          <button key="send" type="submit" disabled={!canNext || sending} className="rounded-full bg-brand-ink px-6 py-3 min-h-[44px] text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-black active:scale-[0.98] disabled:opacity-40">
+          <button key="send" type="submit" disabled={!canNext || sending} className="rounded-full bg-brand-ink px-6 py-3 min-h-[44px] text-sm font-semibold text-white transition duration-150 ease-crisp hover:-translate-y-px hover:bg-black active:scale-[0.97] disabled:opacity-40">
             {sending ? 'Sending…' : 'Send to an engineer'}
           </button>
         )}

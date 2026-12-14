@@ -82,7 +82,7 @@ export default function InvestorAccessForm() {
         <span>I understand ELG’s pitch deck, roadmap, and current initiatives are confidential and access is granted individually.</span>
       </label>
       {error && <p className="mt-4 text-sm font-semibold text-red-600" role="alert">{error}</p>}
-      <button type="submit" disabled={sending} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-brand-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-px hover:bg-brand-ember active:scale-[0.98] disabled:opacity-50">
+      <button type="submit" disabled={sending} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-brand-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-px hover:bg-brand-ember active:scale-[0.97] disabled:opacity-50">
         {sending ? 'Sending request...' : 'Request private access'}
       </button>
       <p className="mt-4 text-xs leading-relaxed text-neutral-500">No investor documents are hosted publicly. ELG reviews identity and context before sharing materials.</p>

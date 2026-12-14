@@ -38,7 +38,7 @@ const cardImage = featuredImage.includes('/images/case-studies/field/')
   : featuredImage;
 ---
 
-<article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-ink/20 hover:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.25)]" data-reveal>
+<article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-white hover:border-brand-ink/20 hover:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.25)]" data-reveal>
   <a href={`/case-studies/${slug}`} class="flex h-full flex-col">
     <div class="relative aspect-[16/9] overflow-hidden bg-brand-mist">
       <img
@@ -46,7 +46,7 @@ const cardImage = featuredImage.includes('/images/case-studies/field/')
         alt={title}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        class="h-full w-full object-cover transition-transform duration-500 ease-crisp group-hover:scale-[1.03]"
       />
       <span class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></span>
       {isPlaceholderImage && (
@@ -80,7 +80,7 @@ const cardImage = featuredImage.includes('/images/case-studies/field/')
       )}
       <p class="mt-4 flex items-center justify-between border-t border-brand-line pt-4 text-sm">
         <span class="font-semibold text-brand-ink">Read the evidence</span>
-        <span aria-hidden="true" class="grid size-6 place-items-center rounded-full border border-brand-line text-xs transition-all duration-200 group-hover:border-brand-ember group-hover:bg-brand-ember group-hover:text-white">→</span>
+        <span aria-hidden="true" class="grid size-6 place-items-center rounded-full border border-brand-line text-xs transition-colors duration-200 group-hover:border-brand-ember group-hover:bg-brand-ember group-hover:text-white">→</span>
       </p>
     </div>
   </a>

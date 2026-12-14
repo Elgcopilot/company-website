@@ -53,7 +53,7 @@ export default function CaseStudyFilters({ items }: { items: HubCard[] }) {
     [items, industry, projectType],
   );
   const pill = (active: boolean) =>
-    `rounded-full border px-4 py-3 min-h-[44px] inline-flex items-center text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
+    `rounded-full border px-4 py-3 min-h-[44px] inline-flex items-center text-xs font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-crisp active:scale-[0.97] ${
       active
         ? 'border-brand-ink bg-brand-ink text-white shadow-sm'
         : 'border-brand-line bg-white text-neutral-600 hover:border-brand-ink hover:text-brand-ink'
@@ -108,10 +108,10 @@ export default function CaseStudyFilters({ items }: { items: HubCard[] }) {
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <h2 className="sr-only">Case studies</h2>
           {filtered.map((c) => (
-            <article key={c.slug} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-ink/20 hover:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.25)]">
+            <article key={c.slug} className="enter-fade group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-white hover:border-brand-ink/20 hover:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.25)]">
               <a href={`/case-studies/${c.slug}`} className="flex h-full flex-col">
                 <div className="relative aspect-[16/9] overflow-hidden bg-brand-mist">
-                  <img src={cardImage(c.featuredImage)} alt={c.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+                  <img src={cardImage(c.featuredImage)} alt={c.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-crisp group-hover:scale-[1.03]" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
                   {c.isPlaceholderImage && (
                     <span className="absolute left-3 top-3 rounded-lg bg-brand-ink/85 px-2 py-1 text-[11px] font-medium text-white">[Placeholder Asset]</span>
@@ -138,7 +138,7 @@ export default function CaseStudyFilters({ items }: { items: HubCard[] }) {
                   )}
                   <p className="mt-4 flex items-center justify-between border-t border-brand-line pt-4 text-sm">
                     <span className="font-semibold text-brand-ink">Read the evidence</span>
-                    <span aria-hidden="true" className="grid size-6 place-items-center rounded-full border border-brand-line text-xs transition-all duration-200 group-hover:border-brand-ember group-hover:bg-brand-ember group-hover:text-white">→</span>
+                    <span aria-hidden="true" className="grid size-6 place-items-center rounded-full border border-brand-line text-xs transition-colors duration-200 group-hover:border-brand-ember group-hover:bg-brand-ember group-hover:text-white">→</span>
                   </p>
                 </div>
               </a>

@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
+  // hover: styles only where a real pointer can hover (no sticky hover on tap).
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

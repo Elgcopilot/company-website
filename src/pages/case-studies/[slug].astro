@@ -54,27 +54,31 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
         <span class="text-neutral-300" aria-hidden="true">/</span>
         <span class="text-neutral-500">{d.industry}</span>
       </p>
-      <div class="mt-5 flex flex-wrap items-start justify-between gap-6">
-        <h1 class="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-brand-ink sm:text-5xl md:text-6xl">{d.title}</h1>
-        {d.clientPartner && (
-          <p class="shrink-0 rounded-xl border border-brand-line bg-brand-paper px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-brand-ink">{d.clientPartner}</p>
-        )}
-      </div>
+      <h1 class="mt-5 max-w-4xl text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-brand-ink sm:text-5xl md:text-6xl">{d.title}</h1>
       {d.result && <p class="mt-5 max-w-3xl text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-ink sm:text-2xl"><span class="text-brand-ember">Result:</span> {d.result}</p>}
       <p class="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">{d.subtitle}</p>
-      <dl class="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-brand-line pt-5 font-mono">
-        <div>
+      <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-brand-line pt-6 font-mono sm:grid-cols-4">
+        {d.clientPartner && (
+          <div class="col-span-2 min-w-0 sm:col-span-1">
+            <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Client</dt>
+            <dd class="mt-1 break-words text-sm font-bold text-brand-ink">{d.clientPartner}</dd>
+          </div>
+        )}
+        <div class="min-w-0">
           <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Type</dt>
           <dd class="mt-1 text-sm font-bold text-brand-ink">{d.projectType}</dd>
         </div>
-        <div>
+        <div class="min-w-0">
           <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Status</dt>
           <dd class="mt-1 text-sm font-bold text-brand-ink">{d.status}</dd>
         </div>
         {d.metrics[0] && (
-          <div>
+          <div class="col-span-2 min-w-0 sm:col-span-1">
             <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">{d.metrics[0].label}</dt>
-            <dd class="mt-1 text-sm font-bold text-brand-ember">{d.metrics[0].value}{!d.metrics[0].verified && <span title="Pending validation">*</span>}</dd>
+            <dd class="mt-1 flex flex-wrap items-center gap-2 text-sm font-bold text-brand-ember">
+              {d.metrics[0].value}
+              {!d.metrics[0].verified && <span class="rounded-full border border-brand-line px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-500">Pending validation</span>}
+            </dd>
           </div>
         )}
       </dl>
@@ -82,120 +86,98 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
   </section>
   <!-- Field gallery: the photo remains unobstructed while project metrics sit
        in their own row below the viewer. -->
-  <section class="bg-brand-coal" aria-label="Field gallery">
+  <section class="bg-brand-coal" aria-labelledby="gallery-title">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-      <div class="flex flex-wrap items-end justify-between gap-3" data-reveal>
-        <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="gallery-title" class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
           Field gallery — {galleryImages.length > 0 ? `${galleryImages.length} photos` : 'photos'} from the deployment
-        </p>
+        </h2>
         {galleryImages.length > 1 && (
-          <p class="font-mono text-[11px] text-neutral-400">Select any frame below to inspect</p>
+          <p class="hidden font-mono text-[11px] text-neutral-400 sm:block">Use ← → or select a frame</p>
         )}
       </div>
       {galleryImages.length > 0 ? (
-        <div class="gallery-viewer mt-5" data-reveal data-gallery="1">
-          <div class="gallery-stage relative h-[62vh] min-h-[420px] max-h-[760px] overflow-hidden rounded-2xl border border-white/10 bg-black sm:h-[68vh]">
+        <div class="gallery mt-5" data-gallery tabindex="-1">
+          <div class="gallery-stage relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-black sm:aspect-auto sm:h-[68vh] sm:max-h-[760px] sm:min-h-[420px]" data-stage>
             <img
               src={galleryImages[0]}
-              alt={`Field evidence 01 — ${d.clientPartner ?? d.title}`}
+              alt={`Field photo 01 of ${String(galleryImages.length).padStart(2, '0')} — ${d.clientPartner ?? d.title}`}
               loading="eager"
               fetchpriority="high"
               decoding="async"
-              class="gallery-main absolute inset-0 h-full w-full object-contain"
+              class="gallery-main absolute inset-0 h-full w-full select-none object-contain"
+              draggable="false"
               data-main
             />
-            {/* A small top fade supports the compact labels without dimming the photo. */}
-            <span class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/45 to-transparent" aria-hidden="true"></span>
             {d.isPlaceholderImage && (
               <span class="absolute left-4 top-4 rounded-lg bg-brand-ink/85 px-2.5 py-1 text-[11px] font-medium text-white">[Placeholder Asset] Production photography lands here.</span>
             )}
-            <span class="pointer-events-none absolute left-4 top-4 flex items-center gap-3 font-mono text-[11px] text-white">
-              <span class="rounded-lg bg-brand-ember px-2 py-1 font-bold drop-shadow" data-count>01 / {String(galleryImages.length).padStart(2, '0')}</span>
-              <span class="max-w-[60vw] truncate rounded-lg bg-black/55 px-2.5 py-1 backdrop-blur">{d.clientPartner ?? d.title}</span>
+            <span class="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 font-mono text-[11px] text-white sm:left-4 sm:top-4">
+              <span class="shrink-0 whitespace-nowrap rounded-lg bg-brand-ember px-2 py-1 font-bold tabular-nums" data-count aria-live="polite">01 / {String(galleryImages.length).padStart(2, '0')}</span>
+              <span class="truncate rounded-lg bg-black/55 px-2.5 py-1 backdrop-blur">{d.clientPartner ?? d.title}</span>
             </span>
+            {galleryImages.length > 1 && (
+              <>
+                <button type="button" class="gallery-nav left-2 sm:left-4" data-prev aria-label="Previous photo"><span aria-hidden="true">←</span></button>
+                <button type="button" class="gallery-nav right-2 sm:right-4" data-next aria-label="Next photo"><span aria-hidden="true">→</span></button>
+              </>
+            )}
           </div>
-          {d.metrics.length > 0 && (
-            <dl class:list={['mt-4 grid gap-3 font-mono', d.metrics.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2', d.metrics.length >= 3 && 'lg:grid-cols-3']}>
-              {d.metrics.slice(0, 3).map((m) => (
-                <div class="rounded-xl border border-white/15 bg-white/[0.045] px-4 py-3 sm:px-5 sm:py-4">
-                  <dd class="text-lg font-bold tracking-tight text-white">{m.value}{!m.verified && <span class="text-brand-orange" aria-hidden="true">*</span>}</dd>
-                  <dt class="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">{m.label}</dt>
-                </div>
+          {galleryImages.length > 1 && (
+            <div class="gallery-thumbs mt-3 flex gap-2 overflow-x-auto pb-1 sm:gap-3" role="group" aria-label="Choose a field photo" data-thumbs>
+              {galleryImages.map((src, i) => (
+                <button
+                  type="button"
+                  data-thumb={i}
+                  data-src={src}
+                  data-alt={`Field photo ${String(i + 1).padStart(2, '0')} of ${String(galleryImages.length).padStart(2, '0')} — ${d.clientPartner ?? d.title}`}
+                  class="gallery-thumb relative block h-14 w-20 shrink-0 overflow-hidden rounded-lg sm:h-[72px] sm:w-28"
+                  aria-label={`Show photo ${i + 1}`}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                >
+                  <img src={galleryThumb(src)} alt="" loading="lazy" decoding="async" class="pointer-events-none h-full w-full object-cover" />
+                  <span class="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                </button>
               ))}
-            </dl>
+            </div>
           )}
-      {galleryImages.length > 1 && (
-        <div class="mt-3 flex gap-3 overflow-x-auto pb-1" role="group" aria-label="Choose a field photo">
-          {galleryImages.map((src, i) => (
-            <button
-              type="button"
-              data-thumb={i}
-              data-src={src}
-              data-alt={`Field evidence ${String(i + 1).padStart(2, '0')} — ${d.clientPartner ?? d.title}`}
-              class="gallery-thumb relative block h-16 w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-white/15 transition-all duration-200 ease-crisp sm:h-[72px] sm:w-28"
-              aria-pressed={i === 0 ? 'true' : 'false'}
-            >
-              <img src={galleryThumb(src)} alt="" aria-hidden="true" tabindex="-1" loading="lazy" decoding="async" class="pointer-events-none h-full w-full object-cover" />
-              <span class="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">{String(i + 1).padStart(2, '0')}</span>
-            </button>
-          ))}
         </div>
-      )}
-      </div>
       ) : (
-        <figure class="relative mt-5 overflow-hidden rounded-2xl border border-white/10" data-reveal>
+        <figure class="relative mt-5 overflow-hidden rounded-2xl border border-white/10" data-static>
           <img src={d.featuredImage} alt={d.title} class="max-h-[760px] w-full object-contain" />
-          <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/25" aria-hidden="true"></span>
           {d.isPlaceholderImage && (
             <span class="absolute left-4 top-4 rounded-lg bg-brand-ink/85 px-2.5 py-1 text-[11px] font-medium text-white">[Placeholder Asset] Production photography lands here.</span>
           )}
         </figure>
       )}
-      <p class="mt-4 font-mono text-[11px] text-neutral-400" data-reveal>
-        * Pending validation — detailed test conditions available under NDA.
-      </p>
+      {d.metrics.length > 0 && (
+        <div class="mt-8 border-t border-white/10 pt-6">
+          <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">Field figures</h2>
+          <dl class:list={['mt-4 grid gap-3 font-mono', d.metrics.length > 1 && 'sm:grid-cols-2', d.metrics.length >= 3 && 'lg:grid-cols-3']}>
+            {d.metrics.slice(0, 3).map((m) => (
+              <div class="flex flex-col-reverse rounded-xl border border-white/15 bg-white/[0.045] px-4 py-3 sm:px-5 sm:py-4">
+                <dt class="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">{m.label}{!m.verified && <span class="sr-only"> (pending validation)</span>}</dt>
+                <dd class="text-lg font-bold tracking-tight text-white">{m.value}{!m.verified && <span class="text-brand-orange" aria-hidden="true">*</span>}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-3 font-mono text-[11px] text-neutral-400">
+            * Pending validation — detailed test conditions available under NDA.
+          </p>
+        </div>
+      )}
     </div>
-    <script is:inline>
-      // Field-gallery viewer: thumb click swaps the main frame, highlights
-      // the active thumb and updates the counter. Instant swap, motion-safe.
-      (function () {
-        document.querySelectorAll('[data-gallery]').forEach(function (viewer) {
-          var main = viewer.querySelector('[data-main]');
-          var thumbs = viewer.querySelectorAll('[data-thumb]');
-          var count = viewer.querySelector('[data-count]');
-          var total = String(thumbs.length).padStart(2, '0');
-          thumbs.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              var idx = btn.getAttribute('data-thumb');
-              if (main) {
-                main.setAttribute('src', btn.getAttribute('data-src') || '');
-                main.setAttribute('alt', btn.getAttribute('data-alt') || '');
-              }
-              thumbs.forEach(function (t) {
-                var on = t.getAttribute('data-thumb') === idx;
-                t.setAttribute('aria-pressed', on ? 'true' : 'false');
-                t.style.borderColor = on ? '#D95F16' : '';
-                t.style.boxShadow = on ? '0 0 0 2px rgb(217 95 22 / 0.35)' : '';
-              });
-              if (count) count.textContent = String(Number(idx) + 1).padStart(2, '0') + ' / ' + total;
-            });
-          });
-          if (thumbs[0]) {
-            thumbs[0].style.borderColor = '#D95F16';
-            thumbs[0].style.boxShadow = '0 0 0 2px rgb(217 95 22 / 0.35)';
-          }
-        });
-      })();
-    </script>
   </section>
+
   <section class="bg-white">
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-3">
-      <article class="lg:col-span-2" data-reveal>
+      <article class="min-w-0 lg:col-span-2" data-static>
         <Prose>
           <Content />
         </Prose>
         {d.architectureLayers && (
-          <div class="rounded-2xl bg-brand-coal p-6 text-white sm:p-10" data-reveal>
+          <div class="mt-6 rounded-2xl bg-brand-coal p-6 text-white sm:p-10">
             <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">System architecture</p>
             <h2 class="!mt-3 text-2xl font-semibold tracking-[-0.02em] !text-white sm:text-3xl">Overview, layer by layer.</h2>
             <p class="!mt-2 text-sm leading-relaxed !text-neutral-400">Overview only — per-client internals stay under NDA.</p>
@@ -210,7 +192,15 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
           </div>
         )}
       </article>
-      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start" data-reveal data-reveal-delay="0.1">
+      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <div class="rounded-2xl bg-brand-ink p-6 text-white">
+          <h2 class="text-base font-semibold tracking-tight">Need a system like this?</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-neutral-400">Book a 30-min call with the engineer who built it. {CTA.reply}</p>
+          <a href={CTA.primaryHref} class="group mt-5 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-center text-sm font-semibold text-brand-ink transition-transform duration-150 ease-crisp hover:-translate-y-px active:scale-[0.97]">
+            {CTA.primary}
+            <span aria-hidden="true" class="grid size-5 place-items-center rounded-full bg-brand-orange text-xs leading-none text-white transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
         <div class="rounded-2xl border border-brand-line bg-brand-paper p-6">
           <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600">Capability modules used</h2>
           <ul class="mt-3 flex flex-wrap gap-2">
@@ -228,14 +218,6 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
           <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-neutral-700">
             {d.deliverables.map((x) => <li class="flex gap-2"><span class="font-mono font-bold text-brand-ember" aria-hidden="true">→</span>{x}</li>)}
           </ul>
-        </div>
-        <div class="rounded-2xl bg-brand-ink p-6 text-white">
-          <h2 class="text-base font-semibold tracking-tight">Need a system like this?</h2>
-          <p class="mt-1.5 text-sm leading-relaxed text-neutral-400">Book a 30-min call with the engineer who built it. {CTA.reply}</p>
-          <a href={CTA.primaryHref} class="group mt-5 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px active:scale-[0.98]">
-            {CTA.primary}
-            <span aria-hidden="true" class="grid size-5 place-items-center rounded-full bg-brand-orange text-xs leading-none text-white transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-          </a>
         </div>
       </aside>
     </div>
@@ -255,3 +237,128 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
   </section>
   <CtaBand title="Need a system like this?" lede={`Book a 30-min call with the engineer who built it. ${CTA.reply}`} />
 </BaseLayout>
+
+<style>
+  .gallery-stage { touch-action: pan-y; }
+  .gallery-nav {
+    position: absolute;
+    top: calc(50% - 22px);
+    z-index: 10;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    font-size: 1rem;
+    backdrop-filter: blur(6px);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease;
+  }
+  .gallery-nav:active { transform: scale(0.97); }
+  .gallery-thumbs {
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  }
+  .gallery-thumb {
+    scroll-snap-align: center;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    opacity: 0.65;
+    transition: opacity 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .gallery-thumb:active { transform: scale(0.97); }
+  .gallery-thumb[aria-pressed='true'] {
+    opacity: 1;
+    border-color: #d95f16;
+    box-shadow: 0 0 0 2px rgb(217 95 22 / 0.35);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .gallery-nav:hover { background: rgb(0 0 0 / 0.75); }
+    .gallery-thumb:hover { opacity: 1; }
+  }
+</style>
+
+<script>
+  // Field-gallery viewer. Click/tap and swipe get a short blur-crossfade;
+  // keyboard (← →) swaps instantly, since animating repeated key presses
+  // makes them feel slow. Each new image is decoded before it is shown, and
+  // a token drops stale loads when someone pages quickly.
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const main = gallery.querySelector<HTMLImageElement>('[data-main]');
+    const stage = gallery.querySelector<HTMLElement>('[data-stage]');
+    const strip = gallery.querySelector<HTMLElement>('[data-thumbs]');
+    const count = gallery.querySelector<HTMLElement>('[data-count]');
+    const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-thumb]'));
+    if (!main || thumbs.length < 2) return;
+    const total = String(thumbs.length).padStart(2, '0');
+    let current = 0;
+    let token = 0;
+
+    const preload = (index: number) => {
+      const src = thumbs[(index + thumbs.length) % thumbs.length]?.dataset.src;
+      if (src) new Image().src = src;
+    };
+
+    const show = async (next: number, animate: boolean) => {
+      const index = (next + thumbs.length) % thumbs.length;
+      if (index === current) return;
+      current = index;
+      const mine = ++token;
+      const thumb = thumbs[index];
+      thumbs.forEach((t, i) => t.setAttribute('aria-pressed', i === index ? 'true' : 'false'));
+      if (count) count.textContent = `${String(index + 1).padStart(2, '0')} / ${total}`;
+      if (strip) {
+        const left = thumb.offsetLeft - strip.clientWidth / 2 + thumb.offsetWidth / 2;
+        strip.scrollTo({ left, behavior: animate && !reduceMotion.matches ? 'smooth' : 'auto' });
+      }
+      const loader = new Image();
+      loader.src = thumb.dataset.src ?? '';
+      try { await loader.decode(); } catch { /* show it anyway */ }
+      if (mine !== token) return;
+      main.src = loader.src;
+      main.alt = thumb.dataset.alt ?? '';
+      if (animate) {
+        const from = reduceMotion.matches ? { opacity: 0.4 } : { opacity: 0.4, filter: 'blur(4px)' };
+        const to = reduceMotion.matches ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' };
+        main.getAnimations().forEach((a) => a.cancel());
+        main.animate([from, to], { duration: 200, easing: EASE });
+      }
+      preload(index + 1);
+      preload(index - 1);
+    };
+
+    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i, true)));
+    gallery.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1, true));
+    gallery.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1, true));
+
+    gallery.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') { event.preventDefault(); show(current + 1, false); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); show(current - 1, false); }
+    });
+
+    // Touch swipe: distance or a quick flick (velocity) both count.
+    let startX = 0;
+    let startTime = 0;
+    let tracking = false;
+    stage?.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || tracking) return;
+      tracking = true;
+      startX = event.clientX;
+      startTime = performance.now();
+    });
+    stage?.addEventListener('pointerup', (event) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = event.clientX - startX;
+      const velocity = Math.abs(dx) / Math.max(1, performance.now() - startTime);
+      if (Math.abs(dx) > 40 || (Math.abs(dx) > 10 && velocity > 0.11)) show(current + (dx < 0 ? 1 : -1), true);
+    });
+    stage?.addEventListener('pointercancel', () => { tracking = false; });
+
+    preload(1);
+  });
+</script>

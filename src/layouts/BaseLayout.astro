@@ -81,7 +81,35 @@ const isCurrent = (href: string) => pathname.startsWith(href);
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
-    <style>
+    <style is:global>
+      :root {
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      }
+      /* In-page anchors (e.g. "Pick a call slot") glide instead of jumping. */
+      @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
+      }
+      /* Entry for content that swaps in place (form steps, filtered cards,
+         success states): fade up from 6px, never from nothing. */
+      .enter-fade,
+      main article.enter-fade:not([data-static]) {
+        transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), box-shadow 250ms ease, border-color 200ms ease;
+      }
+      @starting-style {
+        .enter-fade { opacity: 0; transform: translateY(6px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @starting-style { .enter-fade { transform: none; } }
+      }
+      /* Current page in the header: ink colour and an orange underline. */
+      nav[aria-label='Primary'] a[aria-current='page'] {
+        color: #11110f;
+        text-decoration: underline;
+        text-decoration-color: #d95f16;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 8px;
+      }
       ::selection {
         background: #d95f16;
         color: #fff;
@@ -95,11 +123,15 @@ const isCurrent = (href: string) => pathname.startsWith(href);
          `clip` (not `hidden`) keeps position: sticky working. */
       html, body { overflow-x: clip; }
       [id] { scroll-margin-top: 5rem; }
-      [data-motion-item], main article, main figure {
-        transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease, border-color 300ms ease;
+      /* Hover lift for cards only: never on reading columns or galleries
+         (data-static), and only where a real pointer can hover. */
+      [data-motion-item], main article:not([data-static]), main figure:not([data-static]) {
+        transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 250ms ease, border-color 200ms ease;
       }
-      [data-motion-item]:hover, main article:hover, main figure:hover {
-        transform: translateY(-3px);
+      @media (hover: hover) and (pointer: fine) {
+        [data-motion-item]:hover, main article:not([data-static]):hover, main figure:not([data-static]):hover {
+          transform: translateY(-3px);
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
@@ -130,7 +162,7 @@ const isCurrent = (href: string) => pathname.startsWith(href);
         <div class="flex items-center gap-3">
           <a
             href={CTA.primaryHref}
-            class="hidden rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-brand-ember active:scale-[0.98] sm:inline-flex"
+            class="hidden rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white transition duration-150 ease-crisp hover:-translate-y-px hover:bg-brand-ember active:scale-[0.97] sm:inline-flex"
           >
             {CTA.primaryShort}
           </a>
@@ -147,19 +179,19 @@ const isCurrent = (href: string) => pathname.startsWith(href);
       </nav>
       <div
         id="mobile-menu"
-        class="overflow-hidden border-t border-brand-line bg-white transition-[max-height,opacity] duration-300 ease-crisp lg:hidden"
+        class="overflow-hidden border-t border-brand-line bg-white transition-[max-height,opacity] duration-[250ms] ease-crisp lg:hidden"
         style="max-height: 0; opacity: 0;"
         aria-hidden="true"
         inert
       >
         <nav aria-label="Mobile" class="space-y-1 px-4 py-4 text-[15px] font-medium">
-          <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/solutions">Solutions</a>
-          <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/industries">Industries</a>
-          <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/case-studies">Case Studies</a>
-          <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/about">About</a>
-          <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/contact">Contact</a>
+          <a class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-brand-mist aria-[current=page]:bg-brand-mist aria-[current=page]:font-semibold" href="/solutions" aria-current={isCurrent('/solutions') ? 'page' : undefined}>Solutions</a>
+          <a class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-brand-mist aria-[current=page]:bg-brand-mist aria-[current=page]:font-semibold" href="/industries" aria-current={isCurrent('/industries') ? 'page' : undefined}>Industries</a>
+          <a class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-brand-mist aria-[current=page]:bg-brand-mist aria-[current=page]:font-semibold" href="/case-studies" aria-current={isCurrent('/case-studies') ? 'page' : undefined}>Case Studies</a>
+          <a class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-brand-mist aria-[current=page]:bg-brand-mist aria-[current=page]:font-semibold" href="/about" aria-current={isCurrent('/about') ? 'page' : undefined}>About</a>
+          <a class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-brand-mist aria-[current=page]:bg-brand-mist aria-[current=page]:font-semibold" href="/contact" aria-current={isCurrent('/contact') ? 'page' : undefined}>Contact</a>
           <a
-            class="mt-2 block rounded-full bg-brand-ink px-5 py-3 text-center text-sm font-semibold text-white transition-all duration-200 active:scale-[0.98]"
+            class="mt-2 block rounded-full bg-brand-ink px-5 py-3 text-center text-sm font-semibold text-white transition duration-150 ease-crisp active:scale-[0.97]"
             href={CTA.primaryHref}
           >
             {CTA.primary}
@@ -246,9 +278,11 @@ const isCurrent = (href: string) => pathname.startsWith(href);
             return;
           }
           if (isOpen) {
+            mobileMenu.style.transitionDuration = '250ms';
             mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
             mobileMenu.style.opacity = '1';
           } else {
+            mobileMenu.style.transitionDuration = '180ms';
             mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
             // Force reflow so the collapse animates from current height.
             void mobileMenu.offsetHeight;
