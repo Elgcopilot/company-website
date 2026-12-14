@@ -21,6 +21,21 @@ export const COMPANY = {
   ],
 } as const;
 
+// One main call to action site-wide (conversion plan, Dec 2026).
+// Primary: book the call. Secondary: LINE. Lighter first step: the free
+// feasibility check. Every page should end in one of these.
+export const CTA = {
+  primary: 'Book a 30-min engineering call',
+  primaryShort: 'Book a call',
+  primaryHref: '/contact#book',
+  line: 'Message us on LINE',
+  feasibility: 'Request a feasibility check',
+  feasibilityHref: '/contact#feasibility',
+  reply: 'An engineer replies within 1 business day.',
+  calendarUrl:
+    'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0ykdY5a2sozv3ORdUVbPhhHaCzABq7AWFojngeJBtFE-3uJU5dSwtmPp0jHjEwv3O2eQzkOWmM?gv=true',
+} as const;
+
 // Capability modules: the reusable building blocks ELG combines per
 // client engagement. Shown on solution pages and as tags on case studies.
 export const CAPABILITY_MODULES = [

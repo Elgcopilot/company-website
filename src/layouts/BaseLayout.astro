@@ -2,7 +2,7 @@
 // Base layout: fixed header, accessible navigation, and organization schema.
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
-import { COMPANY } from '@/data/company';
+import { COMPANY, CTA } from '@/data/company';
 import BrandLogo from '@/components/BrandLogo.astro';
 
 interface Props {
@@ -10,10 +10,12 @@ interface Props {
   description: string;
   lang?: string;
   noindex?: boolean;
+  /** Use `title` as the full <title> without the company suffix. */
+  fullTitle?: boolean;
 }
 
-const { title, description, lang = 'en', noindex = false } = Astro.props;
-const pageTitle = `${title} — ${COMPANY.name}`;
+const { title, description, lang = 'en', noindex = false, fullTitle = false } = Astro.props;
+const pageTitle = fullTitle ? title : `${title} — ${COMPANY.name}`;
 const pathname = Astro.url.pathname;
 const isCurrent = (href: string) => pathname.startsWith(href);
 ---
@@ -40,6 +42,27 @@ const isCurrent = (href: string) => pathname.startsWith(href);
         telephone: COMPANY.phone,
         address: COMPANY.address,
         logo: `${COMPANY.domain}/images/brand/elg-logo-reference.png`,
+        description: 'ELG designs and builds real-time connected systems, hardware, firmware, embedded Linux, connectivity and dashboards, for machines that work in harsh places.',
+      })}
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'LocalBusiness',
+        name: COMPANY.name,
+        url: COMPANY.domain,
+        email: COMPANY.email,
+        telephone: COMPANY.phone,
+        image: `${COMPANY.domain}/images/brand/elg-logo-reference.png`,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: '141/638 Rama 9 Road, Huai Khwang',
+          addressLocality: 'Bangkok',
+          postalCode: '10310',
+          addressCountry: 'TH',
+        },
+        openingHours: 'Mo-Fr 09:00-17:00',
       })}
     />
     <script is:inline>
@@ -55,6 +78,10 @@ const isCurrent = (href: string) => pathname.startsWith(href);
         outline-offset: 3px;
       }
       :focus { scroll-margin-top: 5rem; }
+      /* Guard against any decorative element causing sideways scroll.
+         `clip` (not `hidden`) keeps position: sticky working. */
+      html, body { overflow-x: clip; }
+      [id] { scroll-margin-top: 5rem; }
       [data-motion-item], main article, main figure {
         transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease, border-color 300ms ease;
       }
@@ -77,7 +104,7 @@ const isCurrent = (href: string) => pathname.startsWith(href);
       id="site-header"
       class="fixed inset-x-0 top-0 z-50 border-b border-brand-line bg-white/90 shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)] backdrop-blur-xl"
     >
-      <nav aria-label="Primary" class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <nav aria-label="Primary" class="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-4 sm:px-6">
         <a href="/" class="flex items-center">
           <BrandLogo />
         </a>
@@ -86,14 +113,13 @@ const isCurrent = (href: string) => pathname.startsWith(href);
           <a class="transition-colors hover:text-brand-ember" href="/industries" aria-current={isCurrent('/industries') ? 'page' : undefined}>Industries</a>
           <a class="transition-colors hover:text-brand-ember" href="/case-studies" aria-current={isCurrent('/case-studies') ? 'page' : undefined}>Case Studies</a>
           <a class="transition-colors hover:text-brand-ember" href="/about" aria-current={isCurrent('/about') ? 'page' : undefined}>About</a>
-          <a class="transition-colors hover:text-brand-ember" href="/investors" aria-current={isCurrent('/investors') ? 'page' : undefined}>Investors</a>
         </div>
         <div class="flex items-center gap-3">
           <a
-            href="/contact"
+            href={CTA.primaryHref}
             class="hidden rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-brand-ember active:scale-[0.98] sm:inline-flex"
           >
-            Tell us the problem
+            {CTA.primaryShort}
           </a>
           <button
             id="menu-btn"
@@ -118,12 +144,12 @@ const isCurrent = (href: string) => pathname.startsWith(href);
           <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/industries">Industries</a>
           <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/case-studies">Case Studies</a>
           <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/about">About</a>
-          <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/investors">Investors</a>
+          <a class="block rounded-lg px-3 py-2.5 hover:bg-brand-mist" href="/contact">Contact</a>
           <a
             class="mt-2 block rounded-full bg-brand-ink px-5 py-3 text-center text-sm font-semibold text-white transition-all duration-200 active:scale-[0.98]"
-            href="/contact"
+            href={CTA.primaryHref}
           >
-            Tell us the problem
+            {CTA.primary}
           </a>
         </nav>
       </div>
@@ -134,15 +160,15 @@ const isCurrent = (href: string) => pathname.startsWith(href);
     </main>
 
     <footer class="overflow-hidden border-t border-brand-line bg-brand-mist">
-      <div class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20">
+      <div class="mx-auto max-w-7xl px-4 pb-12 pt-16 sm:px-6 sm:pt-20">
         <div class="grid gap-10 md:grid-cols-12">
           <div class="md:col-span-4">
             <p class="flex items-center">
               <BrandLogo />
             </p>
             <p class="mt-4 max-w-xs text-sm leading-relaxed text-neutral-600">
-              Hardware &amp; Software House customizing ecosystems to client requirements —
-              especially real-time data transfer in harsh environments.
+              ELG designs and builds real-time connected systems — hardware, firmware,
+              embedded Linux, connectivity and dashboards — for machines that work in harsh places.
             </p>
             <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs font-medium text-neutral-600">
               {COMPANY.socials.map((s) => (
@@ -250,8 +276,12 @@ const isCurrent = (href: string) => pathname.startsWith(href);
           const items = Array.from(section.querySelectorAll<HTMLElement>('[data-motion-item], article, figure, ol > li, ul > li'))
             .filter((item) => !item.closest('#capability-system, #how-elg-works, [data-static-list]'))
             .slice(0, 8);
-          if (heading) gsap.from(heading, { y: 14, autoAlpha: 0, duration: 0.55, ease: 'power2.out', scrollTrigger: { trigger: section, start: 'top 88%', once: true } });
-          if (items.length) gsap.from(items, { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.045, ease: 'power1.out', scrollTrigger: { trigger: section, start: 'top 82%', once: true } });
+          // fromTo with explicit end values: a plain from() reads the computed
+          // style as its target, and cards with CSS `transition-all` report a
+          // mid-transition opacity of ~0, leaving them invisible for good.
+          const done = { clearProps: 'opacity,visibility,transform' };
+          if (heading) gsap.fromTo(heading, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'power2.out', ...done, scrollTrigger: { trigger: section, start: 'top 88%', once: true } });
+          if (items.length) gsap.fromTo(items, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.045, ease: 'power1.out', ...done, scrollTrigger: { trigger: section, start: 'top 82%', once: true } });
         });
       });
     </script>

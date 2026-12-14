@@ -39,6 +39,8 @@ const caseStudies = defineCollection({
   schema: z.object({
     title: z.string(),
     subtitle: z.string(),
+    // One plain result line, outcome first (shown on cards and case pages).
+    result: z.string().optional(),
     clientPartner: z.string().optional(),
     industry: z.enum([
       'Automotive & Motorsport',
@@ -94,6 +96,8 @@ const solutions = defineCollection({
       'Edge AI & Vision',
     ]),
     capabilityModules: z.array(capabilityModuleSchema),
+    // "For teams who…" line shown on the Solutions list and home page.
+    audience: z.string().optional(),
     metrics: z.array(metricSchema).default([]),
     featuredImage: z.string().optional(),
     isPlaceholderImage: z.boolean().default(true),
@@ -106,6 +110,8 @@ const industries = defineCollection({
   schema: z.object({
     title: z.string(),
     tagline: z.string(),
+    // One result line shown on the Industries list.
+    result: z.string().optional(),
     heroMetric: metricSchema.optional(),
     featuredImage: z.string().optional(),
     isPlaceholderImage: z.boolean().default(true),

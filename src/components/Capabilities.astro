@@ -12,20 +12,14 @@ const PIECES: { title: string; value: string; technical: string; icon: IconName;
 ];
 ---
 
-<section id="capability-system" class="overflow-visible bg-brand-paper" aria-labelledby="capabilities-title">
-  <div class="capability-scroll-stage">
-  <div class="capability-sticky mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+<section id="capability-system" class="bg-brand-paper" aria-labelledby="capabilities-title">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
     <div class="max-w-3xl">
       <h2 id="capabilities-title" class="text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.035em] text-brand-ink sm:text-6xl">Six pieces. One working system.</h2>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600">Each piece solves a different part of the operation. The value appears when they connect.</p>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600">Hardware, firmware, embedded Linux, connectivity, cloud and the screen people use. ELG builds every layer, so the pieces fit from day one.</p>
     </div>
 
-    <div class="mt-12 lg:px-10">
-      <div class="mb-4 flex items-center justify-between gap-4 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-600">
-        <span data-assembly-state>Scroll to assemble</span>
-        <span class="hidden items-center gap-2 md:flex"><span class="size-1.5 rounded-full bg-brand-orange"></span> Problem to complete ecosystem</span>
-      </div>
-      <div class="assembly-progress mb-5" aria-hidden="true"><span data-assembly-progress></span></div>
+    <div class="mt-12">
       <div class="puzzle-assembly relative rounded-2xl" data-puzzle-assembly>
       <ol class="puzzle-grid relative z-10 grid gap-3 md:grid-cols-3 md:gap-0" aria-label="Six connected ELG capability building blocks">
         {PIECES.map((piece, index) => (
@@ -44,7 +38,7 @@ const PIECES: { title: string; value: string; technical: string; icon: IconName;
               <p class:list={['mt-7 font-mono text-[10px] font-bold uppercase tracking-[0.16em]', piece.final ? 'text-white' : 'text-neutral-500']}>0{index + 1} / {piece.technical}</p>
               <h3 class="mt-2 text-xl font-semibold leading-tight tracking-[-0.02em] sm:text-2xl">{piece.title}</h3>
               <p class:list={['mt-3 text-sm leading-relaxed', piece.final ? 'text-white/90' : 'text-neutral-600']}>{piece.value}</p>
-              {piece.final && <p class="mt-auto pt-6 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white">Final piece: system complete</p>}
+              
             </div>
           </li>
         ))}
@@ -56,7 +50,6 @@ const PIECES: { title: string; value: string; technical: string; icon: IconName;
       <p class="max-w-2xl text-lg font-semibold tracking-tight text-brand-ink">ELG connects the pieces so your team manages one outcome, not six suppliers.</p>
       <a href="/solutions" class="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-brand-ember underline-offset-4 hover:underline">Explore all solutions <span aria-hidden="true">→</span></a>
     </div>
-  </div>
   </div>
 </section>
 
@@ -74,47 +67,6 @@ const PIECES: { title: string; value: string; technical: string; icon: IconName;
   .puzzle-piece:hover [data-puzzle-icon] {
     transform: rotate(5deg) scale(1.08);
   }
-  .puzzle-assembly::before {
-    --rim-angle: 0deg;
-    content: '';
-    position: absolute;
-    z-index: 0;
-    inset: -5px;
-    border-radius: 18px;
-    padding: 3px;
-    background: conic-gradient(from var(--rim-angle), transparent 0 76%, #d95f16 84%, #ffd7bd 90%, #d95f16 96%, transparent 100%);
-    opacity: 0;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-  .puzzle-assembly.is-complete::before {
-    opacity: 1;
-    animation: rim-circuit 2.4s linear infinite;
-    filter: drop-shadow(0 0 6px rgb(217 95 22 / 0.7));
-  }
-  @property --rim-angle {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 0deg;
-  }
-  @keyframes rim-circuit { to { --rim-angle: 360deg; } }
-  .assembly-progress {
-    height: 3px;
-    border-radius: 999px;
-    background: #d5d1c7;
-    overflow: hidden;
-  }
-  .assembly-progress > span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #d95f16, #f2a35e);
-    transform: scaleX(0);
-    transform-origin: left center;
-  }
-
   @media (min-width: 768px) {
     .puzzle-piece {
       border-radius: 0;
@@ -152,100 +104,9 @@ const PIECES: { title: string; value: string; technical: string; icon: IconName;
     }
   }
   @media (min-width: 1024px) {
-    .capability-sticky {
-      display: flex;
-      min-height: calc(100vh - 64px);
-      flex-direction: column;
-      justify-content: center;
-      padding-top: 2rem;
-      padding-bottom: 2rem;
-    }
     .puzzle-piece {
-      min-height: clamp(11.5rem, 23vh, 14.5rem);
-      padding: 1.25rem;
+      min-height: 13rem;
+      padding: 1.5rem;
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .puzzle-assembly::before { display: none; }
   }
 </style>
-
-<script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  const section = document.getElementById('capability-system');
-  if (section) {
-    const media = gsap.matchMedia();
-    const buildAssembly = (isPinnedStage: boolean) => {
-      const pieces = section.querySelectorAll('[data-puzzle-piece]');
-      const icons = section.querySelectorAll('[data-puzzle-icon]');
-      const assembly = section.querySelector('[data-puzzle-assembly]');
-      const state = section.querySelector('[data-assembly-state]');
-      const progress = section.querySelector('[data-assembly-progress]');
-      const sticky = section.querySelector('.capability-sticky');
-      let complete = false;
-      const setComplete = (next: boolean) => {
-        if (complete === next) return;
-        complete = next;
-        if (next && assembly) {
-          assembly.classList.remove('is-complete');
-          void (assembly as HTMLElement).offsetWidth;
-          assembly.classList.add('is-complete');
-        } else {
-          assembly?.classList.remove('is-complete');
-        }
-        if (state) state.textContent = next ? 'Connected: ecosystem complete' : 'Scroll to assemble';
-      };
-      const desktopOffsets = [
-        { x: -240, y: -125, rotation: -8 },
-        { x: 0, y: -175, rotation: 5 },
-        { x: 240, y: -125, rotation: 8 },
-        { x: -240, y: 125, rotation: 7 },
-        { x: 0, y: 175, rotation: -5 },
-        { x: 280, y: 145, rotation: 10 },
-      ];
-      const compactOffsets = desktopOffsets.map(({ x, y, rotation }) => ({ x: x * 0.42, y: y * 0.42, rotation: rotation * 0.6 }));
-      const offsets = isPinnedStage ? desktopOffsets : compactOffsets;
-      const timeline = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: section,
-          start: isPinnedStage ? 'top top+=64' : 'top 88%',
-          end: isPinnedStage ? '+=1500' : 'center 42%',
-          pin: isPinnedStage ? sticky : false,
-          pinSpacing: isPinnedStage,
-          anticipatePin: isPinnedStage ? 1 : 0,
-          scrub: isPinnedStage ? 1.4 : 0.9,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => setComplete(self.progress >= 0.875),
-          onLeave: () => setComplete(true),
-          onEnterBack: () => setComplete(true),
-          onLeaveBack: () => setComplete(false),
-        },
-      });
-      timeline
-        .fromTo(
-          pieces,
-          {
-            x: (index) => offsets[index]?.x ?? 0,
-            y: (index) => offsets[index]?.y ?? 0,
-            rotation: (index) => offsets[index]?.rotation ?? 0,
-            scale: (index) => index === 5 ? 0.72 : 0.8,
-          },
-          { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.84 },
-        )
-        .fromTo(icons, { rotation: -12, scale: 0.76 }, { rotation: 0, scale: 1, duration: 0.36 }, 0.38);
-      if (progress) timeline.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 0.84, ease: 'none' }, 0);
-      timeline.to({}, { duration: 0.12 });
-    };
-    media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      buildAssembly(true);
-    });
-    media.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-      buildAssembly(false);
-    });
-  }
-</script>

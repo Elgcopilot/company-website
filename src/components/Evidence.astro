@@ -8,9 +8,9 @@ const { studies } = Astro.props;
 <section class="bg-white" aria-labelledby="evidence-title">
   <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
     <div class="max-w-3xl">
-      <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-800">Deployed evidence</p>
-      <h2 id="evidence-title" class="mt-4 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.035em] text-brand-ink sm:text-6xl">Different industries. The same engineering discipline.</h2>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600">We turn physical constraints into working systems, from race control to connected stores and field AI.</p>
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-800">Deployed with ISUZU, LG and KMITL</p>
+      <h2 id="evidence-title" class="mt-4 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.035em] text-brand-ink sm:text-6xl">Proven in the field, not on the bench.</h2>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600">Race control, connected stores and field AI: three of the 12 systems we have built and run with our clients.</p>
     </div>
     <div class="mt-12 grid gap-5 lg:grid-cols-12">
       {studies.map((study, index) => (
@@ -23,7 +23,8 @@ const { studies } = Astro.props;
             <div class="flex flex-col justify-center p-6 sm:p-8">
               <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-800">{study.data.industry}</p>
               <h3 class:list={['mt-3 font-semibold leading-tight tracking-[-0.025em] text-brand-ink', index === 0 ? 'text-3xl' : 'text-2xl']}>{study.data.title}</h3>
-              <p class="mt-3 text-sm leading-relaxed text-neutral-600">{study.data.subtitle}</p>
+              {study.data.result && <p class="mt-3 text-base font-semibold leading-snug text-brand-ink"><span class="text-brand-ember">Result:</span> {study.data.result}</p>}
+              <p class="mt-2 text-sm leading-relaxed text-neutral-600">{study.data.subtitle}</p>
               <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-ink">View deployed system <span aria-hidden="true" class="text-brand-ember transition-transform group-hover:translate-x-1">→</span></span>
             </div>
           </a>

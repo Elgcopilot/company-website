@@ -18,7 +18,7 @@ electrical noise, intermittent connectivity).
 - Prototype entry from MOQ 5 units
 
 ## Proof
-10 field-deployed case studies across motorsport telemetry, industrial IoT &
+12 field-deployed case studies across motorsport telemetry, industrial IoT &
 energy, enterprise appliances, smart agriculture, education and events.
 All performance figures on the site are flagged verified or pending-validation.
 Trusted by ISUZU, LG, Toyota Racing Development (TRD),
@@ -42,7 +42,9 @@ plus research partner KMITL, PT Racing Series and Bee-Sync.
   - Cooler Master RC Streaming: https://www.embeddedlinuxgroup.com/case-studies/cooler-master-rc-streaming
   - KMITL Edge AI Agriculture Board: https://www.embeddedlinuxgroup.com/case-studies/kmitl-edge-ai-agri-board
   - Burapha Education Board: https://www.embeddedlinuxgroup.com/case-studies/burapha-education-board
-  - S63 Grass-Cutting Robot: https://www.embeddedlinuxgroup.com/case-studies/s63-grass-cutting-robot
+  - S63 Motorsport Telemetry: https://www.embeddedlinuxgroup.com/case-studies/s63-motorsport-telemetry
+  - Toyota Racing Telemetry: https://www.embeddedlinuxgroup.com/case-studies/toyota-racing-telemetry
+  - Tera Tail-Light Control Board: https://www.embeddedlinuxgroup.com/case-studies/tera-tail-light-control-board
 - Solutions: https://www.embeddedlinuxgroup.com/solutions
   - Mission-Critical Telemetry: https://www.embeddedlinuxgroup.com/solutions/mission-critical-telemetry
   - Industrial IoT & Gateways: https://www.embeddedlinuxgroup.com/solutions/industrial-iot-gateways
@@ -57,7 +59,7 @@ plus research partner KMITL, PT Racing Series and Bee-Sync.
   - Education & Research: https://www.embeddedlinuxgroup.com/industries/education-research
   - Entertainment & Events: https://www.embeddedlinuxgroup.com/industries/entertainment-events
 - About: https://www.embeddedlinuxgroup.com/about
-- Contact: https://www.embeddedlinuxgroup.com/contact
+- Contact (book a 30-min engineering call): https://www.embeddedlinuxgroup.com/contact
 - Thai (stub): https://www.embeddedlinuxgroup.com/th
 
 ## Contact

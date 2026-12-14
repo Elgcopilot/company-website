@@ -36,15 +36,16 @@ const countFor = (title: string) => cases.filter((c) => c.data.industry === titl
                   <span class="block text-xl font-semibold tracking-[-0.02em] text-brand-ink transition-colors group-hover:text-brand-ember sm:text-2xl">
                     {ind.data.title}
                   </span>
-                  <span class="mt-1.5 block max-w-lg text-sm leading-relaxed text-neutral-600">{ind.data.tagline}</span>
+                  {ind.data.result && <span class="mt-1.5 block max-w-lg text-sm font-medium leading-relaxed text-brand-ink">{ind.data.result}</span>}
+                  <span class="mt-1 block max-w-lg text-sm leading-relaxed text-neutral-600">{ind.data.tagline}</span>
                 </span>
                 <span class="font-mono text-[11px] leading-relaxed text-neutral-500 sm:col-span-3">
                   {ind.data.heroMetric ? (
                     <span class="block text-xs font-bold text-brand-ink">
-                      {ind.data.heroMetric.value} <span class="font-medium text-neutral-500">— {ind.data.heroMetric.label}</span>
+                      {ind.data.heroMetric.value}{!ind.data.heroMetric.verified && <span class="text-brand-orange" aria-hidden="true">*</span>} <span class="font-medium text-neutral-500">— {ind.data.heroMetric.label}</span>
                     </span>
                   ) : (
-                    <span class="block">Proof on request — NDA</span>
+                    <span class="block">Proof on request (NDA) — ask on a call</span>
                   )}
                 </span>
                 <span class="font-mono text-[11px] font-medium text-neutral-500 sm:col-span-1">
@@ -56,6 +57,7 @@ const countFor = (title: string) => cases.filter((c) => c.data.industry === titl
           );
         })}
       </ol>
+      <p class="mt-4 font-mono text-[11px] text-neutral-500">* Pending validation with the client.</p>
     </div>
   </section>
   <ClientLogos />

@@ -1,0 +1,41 @@
+---
+/**
+ * Packages — the four outcome packages on the home page, each with a
+ * "For teams who…" line and its real proof count (by project type).
+ */
+import { getCollection } from 'astro:content';
+import { proofCasesFor } from '@/data/proof';
+
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+const cases = await getCollection('case-studies');
+---
+
+<section class="border-t border-brand-line bg-white" aria-labelledby="packages-title">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-3xl">
+        <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-800">What we build</p>
+        <h2 id="packages-title" class="mt-4 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.035em] text-brand-ink sm:text-6xl">Four outcomes. One team behind each.</h2>
+      </div>
+      <a href="/solutions" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-800 underline-offset-4 hover:underline">Compare all packages <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {solutions.map((s) => {
+        const n = proofCasesFor(s.data.packageType, cases).length;
+        return (
+          <li class="h-full">
+            <a href={`/solutions/${s.slug}`} class="group flex h-full flex-col rounded-2xl border border-brand-line bg-brand-paper p-6 transition-colors duration-200 hover:border-brand-ink/30">
+              <h3 class="text-xl font-semibold leading-tight tracking-[-0.02em] text-brand-ink group-hover:text-brand-ember">{s.data.title}</h3>
+              {s.data.audience && <p class="mt-3 text-sm font-medium leading-relaxed text-brand-ink">{s.data.audience}</p>}
+              <p class="mt-2 text-sm leading-relaxed text-neutral-600">{s.data.tagline}</p>
+              <p class="mt-auto flex items-center justify-between border-t border-brand-line pt-4 font-mono text-[11px] font-semibold text-neutral-600">
+                <span>{n} deployed case{n === 1 ? '' : 's'}</span>
+                <span aria-hidden="true" class="text-brand-ember transition-transform group-hover:translate-x-1">→</span>
+              </p>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>

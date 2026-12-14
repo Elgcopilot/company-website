@@ -1,20 +1,27 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
-import CtaBand from '@/components/CtaBand.astro';
+import FeasibilityBand from '@/components/FeasibilityBand.astro';
 import ContactForm from '@/components/react/ContactForm';
-import { COMPANY } from '@/data/company';
+import { COMPANY, CTA } from '@/data/company';
 ---
 
 <BaseLayout
-  title="Contact — Schedule an Engineering Consultation"
+  fullTitle
+  title="Book an Engineering Call — Embedded Linux Group, Bangkok"
   description="Tell ELG your operating reality: domain, scope, constraints and timeline. One engineering reply within one business day. LINE, phone and email."
 >
   <PageHero
     eyebrow="Contact"
-    title="Bring us the requirement. We engineer the ecosystem."
-    lede="Four quick steps — domain, scope, environment, contact. Prefer to talk first? LINE and phone are below."
-  />
+    title="Book a 30-min engineering call."
+    lede="Pick a slot, send a short brief, or message us on LINE. An engineer replies within 1 business day. Not sure yet? Start with a free feasibility check."
+  >
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="#book" class="inline-flex min-h-11 items-center rounded-full bg-brand-ink px-6 py-3 text-sm font-semibold text-white transition duration-200 hover:-translate-y-px hover:bg-brand-ember active:scale-[0.98]">Pick a call slot</a>
+      <a href={COMPANY.lineUrl} class="inline-flex min-h-11 items-center rounded-full border border-brand-line bg-white px-6 py-3 text-sm font-semibold text-brand-ink transition duration-200 hover:-translate-y-px hover:border-brand-ink active:scale-[0.98]">{CTA.line}</a>
+      <a href="#feasibility" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand-ember underline-offset-4 hover:underline">Free feasibility check →</a>
+    </div>
+  </PageHero>
   <section class="bg-brand-mist">
     <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-3">
       <div class="lg:col-span-2">
@@ -41,14 +48,14 @@ import { COMPANY } from '@/data/company';
             <p class="text-neutral-600">{COMPANY.address}</p>
           </address>
         </div>
-        <div class="rounded-xl bg-brand-ink p-6 text-white">
-          <h2 class="text-sm font-bold">Prefer to book directly?</h2>
+        <div id="book" class="rounded-xl bg-brand-ink p-6 text-white">
+          <h2 class="text-sm font-bold">Book a 30-min engineering call</h2>
           <p class="mt-1 text-sm text-neutral-400">Pick a slot — no back-and-forth email needed.</p>
           <a
-            href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0ykdY5a2sozv3ORdUVbPhhHaCzABq7AWFojngeJBtFE-3uJU5dSwtmPp0jHjEwv3O2eQzkOWmM?gv=true"
+            href={CTA.calendarUrl}
             class="mt-4 block rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px active:scale-[0.98]"
           >
-            Book on Google Calendar
+            Pick a slot on Google Calendar
           </a>
         </div>
         <div class="overflow-hidden rounded-xl border border-brand-line bg-white">
@@ -80,11 +87,11 @@ import { COMPANY } from '@/data/company';
           <ol class="mt-3 space-y-2 text-sm text-neutral-600">
             <li><span class="font-mono font-bold text-brand-ember">01</span> — Engineering reply within one business day.</li>
             <li><span class="font-mono font-bold text-brand-ember">02</span> — 30-min scoping call on your operating reality.</li>
-            <li><span class="font-mono font-bold text-brand-ember">03</span> — Proposal from MOQ 5 pilot units.</li>
+            <li><span class="font-mono font-bold text-brand-ember">03</span> — Proposal for a pilot from 5 units.</li>
           </ol>
         </div>
       </aside>
     </div>
   </section>
-  <CtaBand />
+  <FeasibilityBand requestHref="mailto" requestNote="Opens your email app so you can attach files. Prefer LINE? Send the same there." />
 </BaseLayout>

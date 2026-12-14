@@ -5,17 +5,18 @@ import PageHero from '@/components/PageHero.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import ClientLogos from '@/components/ClientLogos.astro';
 import { CAPABILITY_MODULES } from '@/data/company';
+import { proofCasesFor } from '@/data/proof';
 
 const solutions = (await getCollection('solutions'))
   .sort((a, b) => a.data.order - b.data.order);
 const cases = await getCollection('case-studies');
 const modName = (m: string) => CAPABILITY_MODULES.find((c) => c.slug === m)?.name ?? m;
-const proofCountFor = (mods: readonly string[]) =>
-  cases.filter((c) => c.data.capabilityModules.some((m) => (mods as readonly string[]).includes(m))).length;
+
 ---
 
 <BaseLayout
-  title="Solutions — Outcome Packages"
+  fullTitle
+  title="Embedded Systems Solutions: Telemetry, IoT Gateways, Edge AI — ELG"
   description="Four outcome-based packages: mission-critical telemetry, industrial IoT gateways, smart product turnkey, edge AI and vision."
 >
   <PageHero
@@ -28,7 +29,7 @@ const proofCountFor = (mods: readonly string[]) =>
       <ol class="divide-y divide-brand-line border-y border-brand-line">
         {solutions.map((s, i) => {
           const m0 = s.data.metrics[0];
-          const proofCount = proofCountFor(s.data.capabilityModules);
+          const proofCount = proofCasesFor(s.data.packageType, cases).length;
           return (
             <li data-reveal>
               <a
@@ -40,18 +41,19 @@ const proofCountFor = (mods: readonly string[]) =>
                   <span class="block text-xl font-semibold tracking-[-0.02em] text-brand-ink transition-colors group-hover:text-brand-ember sm:text-2xl">
                     {s.data.title}
                   </span>
-                  <span class="mt-1.5 block max-w-md text-sm leading-relaxed text-neutral-600">{s.data.tagline}</span>
+                  {s.data.audience && <span class="mt-1.5 block max-w-md text-sm font-medium leading-relaxed text-brand-ink">{s.data.audience}</span>}
+                  <span class="mt-1 block max-w-md text-sm leading-relaxed text-neutral-600">{s.data.tagline}</span>
                 </span>
                 <span class="font-mono text-[11px] leading-relaxed text-neutral-500 sm:col-span-3">
                   {s.data.capabilityModules.slice(0, 3).map(modName).join(' · ')}
                   {m0 && (
                     <span class="mt-1.5 block text-xs font-bold text-brand-ink">
-                      {m0.value} <span class="font-medium text-neutral-500">— {m0.label}</span>
+                      {m0.value}{!m0.verified && <span class="text-brand-orange" aria-hidden="true">*</span>} <span class="font-medium text-neutral-500">— {m0.label}</span>
                     </span>
                   )}
                 </span>
                 <span class="font-mono text-[11px] font-medium text-neutral-500 sm:col-span-2">
-                  {proofCount} proof case{proofCount === 1 ? '' : 's'}
+                  {proofCount} deployed case{proofCount === 1 ? '' : 's'}
                 </span>
                 <span aria-hidden="true" class="hidden size-9 place-items-center rounded-full border border-brand-line text-sm transition-all duration-200 group-hover:border-brand-ember group-hover:bg-brand-ember group-hover:text-white sm:col-span-1 sm:grid sm:justify-self-end">→</span>
               </a>
@@ -59,6 +61,7 @@ const proofCountFor = (mods: readonly string[]) =>
           );
         })}
       </ol>
+      <p class="mt-4 font-mono text-[11px] text-neutral-500">* Pending validation with the client.</p>
     </div>
   </section>
   <ClientLogos />

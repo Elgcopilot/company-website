@@ -8,7 +8,28 @@
  */
 import { useState } from 'react';
 
-const DOMAINS = ['Motorsport / Automotive', 'Industrial & Energy', 'Enterprise Appliance', 'Smart Infrastructure', 'Other'] as const;
+// Matches the 7 industries on the site, plus Other.
+const DOMAINS = [
+  'Automotive & Motorsport',
+  'Industrial IoT & Energy',
+  'Enterprise & Commercial IoT',
+  'Smart Agriculture & AI',
+  'Smart Buildings & Infrastructure',
+  'Education & Research',
+  'Entertainment & Events',
+  'Other',
+] as const;
+const TIMELINES = ['This quarter', 'In 3 to 6 months', 'Exploring'] as const;
+// Closest case study per domain, offered after the brief is sent.
+const CLOSEST_CASE: Record<string, { href: string; label: string }> = {
+  'Automotive & Motorsport': { href: '/case-studies/isuzu-motorsport-telemetry', label: 'ISUZU motorsport telemetry' },
+  'Industrial IoT & Energy': { href: '/case-studies/lng-solar-farm-monitoring', label: 'LNG gas & solar farm monitoring' },
+  'Enterprise & Commercial IoT': { href: '/case-studies/lg-smart-laundry-iot', label: 'LG smart laundry IoT' },
+  'Smart Agriculture & AI': { href: '/case-studies/kmitl-edge-ai-agri-board', label: 'KMITL edge AI agriculture board' },
+  'Smart Buildings & Infrastructure': { href: '/case-studies/smart-home-automation', label: 'Whole-home automation' },
+  'Education & Research': { href: '/case-studies/burapha-education-board', label: 'Burapha education board' },
+  'Entertainment & Events': { href: '/case-studies/cooler-master-rc-streaming', label: 'Cooler Master RC streaming' },
+};
 const SCOPES = ['Custom Hardware / PCB', 'Embedded Linux / BSP', 'Edge AI', 'Cloud & Dashboard', 'Turnkey Ecosystem'] as const;
 const CONSTRAINTS = ['Extreme Temperature', 'High Vibration', 'Low Latency', 'Remote Connectivity', 'Battery / Low Power'] as const;
 const inputCls = 'w-full rounded-md border border-brand-line bg-white px-3 py-2.5 text-sm outline-none transition-all duration-200 focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20';
@@ -25,6 +46,7 @@ export default function ContactForm() {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [brief, setBrief] = useState('');
+  const [timeline, setTimeline] = useState('');
   const [sent, setSent] = useState<'formspree' | 'mailto' | false>(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -38,7 +60,7 @@ export default function ContactForm() {
   function mailtoHref(payload: Record<string, string>) {
     const subject = encodeURIComponent(`ELG enquiry — ${payload.domain} — ${payload.name}`);
     const body = encodeURIComponent(
-      [`Name: ${payload.name}`, `Email: ${payload.email}`, `Company: ${payload.company || '-'}`, `Domain: ${payload.domain}`, `Scope: ${payload.scope || '-'}`, `Environment: ${payload.constraints || '-'}`, '', `Brief:`, payload.brief || '-', '', `Sent from ${payload.site} at ${payload.at}`].join('\n'),
+      [`Name: ${payload.name}`, `Email: ${payload.email}`, `Company: ${payload.company || '-'}`, `Domain: ${payload.domain}`, `Scope: ${payload.scope || '-'}`, `Environment: ${payload.constraints || '-'}`, `Needed running: ${payload.timeline || '-'}`, '', `Brief:`, payload.brief || '-', '', `Sent from ${payload.site} at ${payload.at}`].join('\n'),
     );
     return `mailto:${ELG_EMAIL}?subject=${subject}&body=${body}`;
   }
@@ -47,6 +69,7 @@ export default function ContactForm() {
     setError('');
     const payload = {
       domain, scope: scope.join(', '), constraints: constraints.join(', '),
+      timeline,
       name: name.trim(), email: email.trim(), company: company.trim(), brief: brief.trim(),
       site: typeof window !== 'undefined' ? window.location.origin : '',
       at: new Date().toISOString(),
@@ -82,17 +105,22 @@ export default function ContactForm() {
       <div className="rounded-xl border border-brand-line bg-white p-8 text-center" role="status">
         <p className="mx-auto grid size-12 place-items-center rounded-full bg-brand-orange/10 font-mono font-bold text-brand-ember">OK</p>
         <h3 className="mt-4 text-xl font-bold tracking-tight">
-          {sent === 'formspree' ? 'Brief received.' : 'Almost there — one tap to send.'}
+          {sent === 'formspree' ? 'Thanks. Your brief is with an engineer.' : 'Almost there — one tap to send.'}
         </h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-neutral-600">
           {sent === 'formspree'
-            ? <>Thanks {name.split(' ')[0] || 'there'} — our engineers reply within one business day. Want a slot now?</>
-            : <>Thanks {name.split(' ')[0] || 'there'} — your mail app just opened with the full brief prefilled. Hit send and our engineers reply within one business day.</>}
+            ? <>An ELG engineer will reply within 1 business day. Want to skip the wait? Book a slot now.</>
+            : <>Your mail app just opened with the full brief prefilled. Hit send and an ELG engineer will reply within 1 business day. Want to skip the wait? Book a slot now.</>}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <a href={CAL_URL} className="rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-black active:scale-[0.98]">Book on Google Calendar</a>
-          <a href="https://line.me/R/ti/p/@embeddedlinuxgroup" className="rounded-full border border-brand-line bg-white px-5 py-2.5 text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px hover:border-brand-ink active:scale-[0.98]">Continue on LINE</a>
+          <a href={CAL_URL} className="rounded-full bg-brand-ink px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-black active:scale-[0.98]">Book a 30-min call</a>
+          <a href="https://line.me/R/ti/p/@embeddedlinuxgroup" className="rounded-full border border-brand-line bg-white px-5 py-2.5 text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px hover:border-brand-ink active:scale-[0.98]">Message us on LINE</a>
         </div>
+        {CLOSEST_CASE[domain] && (
+          <p className="mt-5 text-sm text-neutral-600">
+            While you wait: <a href={CLOSEST_CASE[domain].href} className="font-semibold text-brand-ember hover:underline">{CLOSEST_CASE[domain].label} →</a>
+          </p>
+        )}
       </div>
     );
   }
@@ -146,7 +174,14 @@ export default function ContactForm() {
               <label className="text-xs font-semibold">Name*<input required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="Your name" autoComplete="name" /></label>
               <label className="text-xs font-semibold">Work email*<input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="you@company.com" autoComplete="email" /></label>
               <label className="text-xs font-semibold sm:col-span-2">Company<input value={company} onChange={(e) => setCompany(e.target.value)} className={inputCls} placeholder="Company / team" autoComplete="organization" /></label>
-              <label className="text-xs font-semibold sm:col-span-2">Project brief<textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={4} className={inputCls} placeholder="Signals, volumes (MOQ from 5), timeline, operating reality" /></label>
+              <label className="text-xs font-semibold sm:col-span-2">When do you need this running? <span className="font-normal text-neutral-500">(optional)</span>
+                <select value={timeline} onChange={(e) => setTimeline(e.target.value)} className={inputCls}>
+                  <option value="">Choose one</option>
+                  {TIMELINES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-semibold sm:col-span-2">Project brief<textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={4} className={inputCls} placeholder="Signals, volumes (pilot from 5 units), operating reality" /></label>
+              <p className="text-[11px] text-neutral-500 sm:col-span-2">Have a signal list, drawing or site photo? Email it to {ELG_EMAIL} or send it on LINE after this step.</p>
             </div>
           </fieldset>
         )}
@@ -158,11 +193,11 @@ export default function ContactForm() {
           <button key="next" type="button" disabled={!canNext} onClick={() => setStep((s) => Math.min(3, s + 1))} className="rounded-full bg-brand-ink px-6 py-3 min-h-[44px] text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-black active:scale-[0.98] disabled:opacity-40">Continue</button>
         ) : (
           <button key="send" type="submit" disabled={!canNext || sending} className="rounded-full bg-brand-ink px-6 py-3 min-h-[44px] text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-black active:scale-[0.98] disabled:opacity-40">
-            {sending ? 'Sending…' : 'Send to engineering'}
+            {sending ? 'Sending…' : 'Send to an engineer'}
           </button>
         )}
       </div>
-      <p className="mt-3 text-center text-[11px] text-neutral-400">No spam. One engineering reply within one business day.</p>
+      <p className="mt-3 text-center text-[11px] text-neutral-400">No spam. An engineer replies within 1 business day.</p>
     </form>
   );
 }

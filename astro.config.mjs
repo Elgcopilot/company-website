@@ -10,6 +10,10 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
   output: 'static',
   site: 'https://www.embeddedlinuxgroup.com',
+  redirects: {
+    // Old slug described the wrong project; keep inbound links working.
+    '/case-studies/s63-grass-cutting-robot': '/case-studies/s63-motorsport-telemetry',
+  },
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'th'],

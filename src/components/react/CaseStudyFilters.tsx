@@ -10,6 +10,7 @@ export type HubCard = {
   slug: string;
   title: string;
   subtitle: string;
+  result?: string;
   industry: string;
   projectType: string;
   clientPartner?: string;
@@ -100,7 +101,7 @@ export default function CaseStudyFilters({ items }: { items: HubCard[] }) {
           <p className="text-lg font-semibold tracking-tight text-brand-ink">No deployments match this combination yet.</p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-neutral-600">
             Tell us your operating reality.{' '}
-            <a href="/contact" className="font-semibold text-brand-ember hover:underline">Talk to our team →</a>
+            <a href="/contact#book" className="font-semibold text-brand-ember hover:underline">Book a 30-min engineering call →</a>
           </p>
         </div>
       ) : (
@@ -125,7 +126,11 @@ export default function CaseStudyFilters({ items }: { items: HubCard[] }) {
                     {c.industry} · {c.projectType}
                   </p>
                   <h3 className="mt-2.5 text-lg font-semibold leading-snug tracking-tight text-brand-ink transition-colors group-hover:text-brand-ember">{c.title}</h3>
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600">{c.subtitle}</p>
+                  {c.result ? (
+                    <p className="mt-2 text-sm font-medium leading-relaxed text-brand-ink"><span className="text-brand-ember">Result:</span> {c.result}</p>
+                  ) : (
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600">{c.subtitle}</p>
+                  )}
                   {c.environmentConstraints.length > 0 && (
                     <p className="mt-3 font-mono text-[11px] leading-relaxed text-neutral-500">
                       <span className="font-semibold text-neutral-600">Field:</span> {c.environmentConstraints.slice(0, 2).join(' · ')}

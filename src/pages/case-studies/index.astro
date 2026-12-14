@@ -11,6 +11,7 @@ const items = studies.map((s) => ({
   slug: s.slug,
   title: s.data.title,
   subtitle: s.data.subtitle,
+  result: s.data.result,
   industry: s.data.industry,
   projectType: s.data.projectType,
   clientPartner: s.data.clientPartner,
@@ -22,7 +23,8 @@ const items = studies.map((s) => ({
 ---
 
 <BaseLayout
-  title="Case Studies — Field Evidence from Harsh Environments"
+  fullTitle
+  title="Embedded & IoT Case Studies: ISUZU, LG, Toyota Racing — ELG"
   description="12 field-deployed ELG ecosystems: motorsport telemetry, industrial IoT, smart products and edge AI. Every metric flagged verified or pending validation."
 >
   <PageHero

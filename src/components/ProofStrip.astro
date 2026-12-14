@@ -1,0 +1,36 @@
+---
+/**
+ * ProofStrip — key numbers right under the hero.
+ * Counts come from the content collections. Unconfirmed figures carry an
+ * asterisk and the "pending validation" note until a client signs off.
+ */
+import { getCollection } from 'astro:content';
+
+const cases = await getCollection('case-studies');
+const industries = await getCollection('industries');
+
+const STATS: { prefix?: string; value: string; label: string; pending?: boolean }[] = [
+  { value: String(cases.length), label: 'field deployments' },
+  { value: String(industries.length), label: 'industries' },
+  { value: 'Sub-100 ms', label: 'live race telemetry', pending: true },
+  { prefix: 'Pilot from', value: '5 units', label: 'start small, no big upfront bet' },
+];
+---
+
+<section class="border-t border-brand-line bg-brand-paper" aria-label="ELG in numbers">
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+      {STATS.map((s) => (
+        <div class="flex flex-col-reverse border-l-2 border-brand-orange pl-4">
+          <dt class="mt-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-600">
+            {s.label}{s.pending && <span class="sr-only"> (pending validation)</span>}
+          </dt>
+          <dd class="whitespace-nowrap text-2xl font-semibold tracking-[-0.03em] text-brand-ink sm:text-4xl">
+            {s.prefix && <span class="text-sm font-medium text-neutral-500 sm:text-base">{s.prefix} </span>}{s.value}{s.pending && <span class="text-brand-orange" aria-hidden="true">*</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="mt-5 font-mono text-[11px] text-neutral-500">* Pending validation with the client — shown as measured in the field, not yet confirmed.</p>
+  </div>
+</section>

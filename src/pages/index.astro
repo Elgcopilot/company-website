@@ -2,10 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/Hero.astro';
+import ProofStrip from '@/components/ProofStrip.astro';
 import ClientLogos from '@/components/ClientLogos.astro';
+import Evidence from '@/components/Evidence.astro';
+import Packages from '@/components/Packages.astro';
 import HowElgWorks from '@/components/HowElgWorks.astro';
 import Capabilities from '@/components/Capabilities.astro';
-import Evidence from '@/components/Evidence.astro';
+import FeasibilityBand from '@/components/FeasibilityBand.astro';
 import FinalCta from '@/components/FinalCta.astro';
 
 const all = await getCollection('case-studies');
@@ -13,11 +16,19 @@ const slugs = ['isuzu-motorsport-telemetry', 'lg-smart-laundry-iot', 'kmitl-edge
 const studies = slugs.map((slug) => all.find((study) => study.slug === slug)).filter((study): study is NonNullable<typeof study> => Boolean(study));
 ---
 
-<BaseLayout title="Embedded Systems for Difficult Real-World Problems" description="ELG designs hardware, embedded software, connectivity, cloud services, and interfaces as one reliable system.">
+<!-- Section order follows the conversion plan: hook, proof, fit, method, low-risk offer, ask. -->
+<BaseLayout
+  fullTitle
+  title="Embedded Linux, IoT & Telemetry Engineering in Bangkok — ELG"
+  description="ELG designs and builds real-time connected systems, hardware, firmware, embedded Linux, connectivity and dashboards, for machines that work in harsh places. Trusted by ISUZU, LG and Toyota Gazoo Racing Thailand."
+>
   <Hero />
+  <ProofStrip />
   <ClientLogos />
+  <Evidence studies={studies} />
+  <Packages />
   <HowElgWorks />
   <Capabilities />
-  <Evidence studies={studies} />
+  <FeasibilityBand />
   <FinalCta />
 </BaseLayout>

@@ -4,7 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import CaseStudyCard from '@/components/CaseStudyCard.astro';
 import Prose from '@/components/Prose.astro';
 import CtaBand from '@/components/CtaBand.astro';
-import { CAPABILITY_MODULES } from '@/data/company';
+import { CAPABILITY_MODULES, CTA } from '@/data/company';
 
 export async function getStaticPaths() {
   const studies = await getCollection('case-studies');
@@ -40,7 +40,8 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
           <p class="shrink-0 rounded-xl border border-brand-line bg-brand-paper px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-brand-ink">{d.clientPartner}</p>
         )}
       </div>
-      <p class="mt-5 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">{d.subtitle}</p>
+      {d.result && <p class="mt-5 max-w-3xl text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-ink sm:text-2xl"><span class="text-brand-ember">Result:</span> {d.result}</p>}
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">{d.subtitle}</p>
       <dl class="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-brand-line pt-5 font-mono">
         <div>
           <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Type</dt>
@@ -53,7 +54,7 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
         {d.metrics[0] && (
           <div>
             <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">{d.metrics[0].label}</dt>
-            <dd class="mt-1 text-sm font-bold text-brand-ember">{d.metrics[0].value}</dd>
+            <dd class="mt-1 text-sm font-bold text-brand-ember">{d.metrics[0].value}{!d.metrics[0].verified && <span title="Pending validation">*</span>}</dd>
           </div>
         )}
       </dl>
@@ -209,10 +210,10 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
           </ul>
         </div>
         <div class="rounded-2xl bg-brand-ink p-6 text-white">
-          <h2 class="text-base font-semibold tracking-tight">Need a similar ecosystem?</h2>
-          <p class="mt-1.5 text-sm leading-relaxed text-neutral-400">Bring the signal list and the environment spec.</p>
-          <a href="/contact" class="group mt-5 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px active:scale-[0.98]">
-            Talk to our Team
+          <h2 class="text-base font-semibold tracking-tight">Need a system like this?</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-neutral-400">Book a 30-min call with the engineer who built it. {CTA.reply}</p>
+          <a href={CTA.primaryHref} class="group mt-5 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px active:scale-[0.98]">
+            {CTA.primary}
             <span aria-hidden="true" class="grid size-5 place-items-center rounded-full bg-brand-orange text-xs leading-none text-white transition-transform duration-200 group-hover:translate-x-0.5">→</span>
           </a>
         </div>
@@ -227,10 +228,10 @@ const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((
       </div>
       <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {relatedFill.map((s) => (
-          <CaseStudyCard slug={s.slug} title={s.data.title} subtitle={s.data.subtitle} industry={s.data.industry} projectType={s.data.projectType} clientPartner={s.data.clientPartner} status={s.data.status} featuredImage={s.data.featuredImage} isPlaceholderImage={s.data.isPlaceholderImage} environmentConstraints={s.data.environmentConstraints} />
+          <CaseStudyCard slug={s.slug} title={s.data.title} subtitle={s.data.subtitle} result={s.data.result} industry={s.data.industry} projectType={s.data.projectType} clientPartner={s.data.clientPartner} status={s.data.status} featuredImage={s.data.featuredImage} isPlaceholderImage={s.data.isPlaceholderImage} environmentConstraints={s.data.environmentConstraints} />
         ))}
       </div>
     </div>
   </section>
-  <CtaBand />
+  <CtaBand title="Need a system like this?" lede={`Book a 30-min call with the engineer who built it. ${CTA.reply}`} />
 </BaseLayout>
