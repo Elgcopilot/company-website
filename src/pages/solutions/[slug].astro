@@ -6,6 +6,7 @@ import Prose from '@/components/Prose.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import { CAPABILITY_MODULES, CTA } from '@/data/company';
 import { proofCasesFor } from '@/data/proof';
+import { ORG_ID, breadcrumbs, fitDescription, fitTitle } from '@/data/seo';
 
 export async function getStaticPaths() {
   const items = await getCollection('solutions');
@@ -22,7 +23,15 @@ const modName = (m: string) => CAPABILITY_MODULES.find((c) => c.slug === m)?.nam
 const proof = proofCasesFor(d.packageType, cases).slice(0, 3);
 ---
 
-<BaseLayout title={d.title} description={d.tagline}>
+<BaseLayout
+  fullTitle
+  title={fitTitle(`${d.title} Engineering`, ' — ELG Bangkok')}
+  description={fitDescription(`${d.tagline} ${d.audience ?? ''}`)}
+  jsonLd={[
+    { '@type': 'Service', name: d.title, serviceType: d.packageType, description: d.tagline, provider: { '@id': ORG_ID }, areaServed: 'TH', ...(d.audience ? { audience: { '@type': 'Audience', audienceType: d.audience } } : {}) },
+    breadcrumbs([['Solutions', '/solutions'], [d.title, `/solutions/${slug}`]]),
+  ]}
+>
   <!-- Editorial package hero with mono spec row -->
   <section class="border-b border-brand-line bg-white">
     <div class="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28">

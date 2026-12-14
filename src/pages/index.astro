@@ -10,6 +10,8 @@ import HowElgWorks from '@/components/HowElgWorks.astro';
 import Capabilities from '@/components/Capabilities.astro';
 import FeasibilityBand from '@/components/FeasibilityBand.astro';
 import FinalCta from '@/components/FinalCta.astro';
+import { COMPANY } from '@/data/company';
+import { ORG_ID } from '@/data/seo';
 
 const all = await getCollection('case-studies');
 const slugs = ['isuzu-motorsport-telemetry', 'lg-smart-laundry-iot', 'kmitl-edge-ai-agri-board'];
@@ -20,7 +22,8 @@ const studies = slugs.map((slug) => all.find((study) => study.slug === slug)).fi
 <BaseLayout
   fullTitle
   title="Embedded Linux, IoT & Telemetry Engineering in Bangkok — ELG"
-  description="ELG designs and builds real-time connected systems, hardware, firmware, embedded Linux, connectivity and dashboards, for machines that work in harsh places. Trusted by ISUZU, LG and Toyota Gazoo Racing Thailand."
+  description="Bangkok embedded systems team: hardware, firmware, embedded Linux and dashboards for live data from machines. Clients include ISUZU, LG and Toyota Gazoo Racing."
+  jsonLd={[{ '@type': 'WebSite', '@id': `${COMPANY.domain}/#website`, url: COMPANY.domain, name: COMPANY.name, publisher: { '@id': ORG_ID }, inLanguage: 'en' }]}
 >
   <Hero />
   <ProofStrip />

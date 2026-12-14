@@ -5,6 +5,7 @@ import CaseStudyCard from '@/components/CaseStudyCard.astro';
 import Prose from '@/components/Prose.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import { CTA } from '@/data/company';
+import { breadcrumbs, fitDescription, fitTitle } from '@/data/seo';
 
 export async function getStaticPaths() {
   const items = await getCollection('industries');
@@ -20,7 +21,12 @@ const { Content } = await entry.render();
 const d = entry.data;
 ---
 
-<BaseLayout title={d.title} description={d.tagline}>
+<BaseLayout
+  fullTitle
+  title={fitTitle(`${d.title} Embedded Systems`)}
+  description={fitDescription(`${d.tagline} ${d.result ?? ''} ${cases.length} ELG deployment${cases.length === 1 ? '' : 's'} with field photos.`)}
+  jsonLd={[breadcrumbs([['Industries', '/industries'], [d.title, `/industries/${slug}`]])]}
+>
   <!-- Editorial industry hero with mono spec row -->
   <section class="border-b border-brand-line bg-white">
     <div class="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28">

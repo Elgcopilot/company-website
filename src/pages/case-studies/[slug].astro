@@ -5,6 +5,7 @@ import CaseStudyCard from '@/components/CaseStudyCard.astro';
 import Prose from '@/components/Prose.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import { CAPABILITY_MODULES, CTA } from '@/data/company';
+import { ORG_ID, breadcrumbs, fitDescription, fitTitle } from '@/data/seo';
 
 export async function getStaticPaths() {
   const studies = await getCollection('case-studies');
@@ -25,7 +26,26 @@ const galleryThumb = (src: string) => src.includes('/images/case-studies/field/'
 const related = all.filter((s) => s.slug !== slug && (s.data.industry === d.industry || s.data.projectType === d.projectType)).slice(0, 3);
 const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((s) => s.slug !== slug && !related.includes(s))].slice(0, 3);
 ---
-<BaseLayout title={d.title} description={d.subtitle}>
+<BaseLayout
+  fullTitle
+  title={fitTitle(d.title, ' — ELG case study')}
+  description={fitDescription(d.result ? `${d.result} ${d.subtitle}` : d.subtitle)}
+  image={d.featuredImage}
+  jsonLd={[
+    {
+      '@type': 'Article',
+      headline: d.title,
+      description: d.result ?? d.subtitle,
+      image: new URL(d.featuredImage, 'https://www.embeddedlinuxgroup.com').href,
+      datePublished: d.publishedAt.toISOString().slice(0, 10),
+      author: { '@id': ORG_ID },
+      publisher: { '@id': ORG_ID },
+      ...(d.clientPartner ? { about: { '@type': 'Organization', name: d.clientPartner } } : {}),
+      mainEntityOfPage: `https://www.embeddedlinuxgroup.com/case-studies/${slug}`,
+    },
+    breadcrumbs([['Case Studies', '/case-studies'], [d.title, `/case-studies/${slug}`]]),
+  ]}
+>
   <!-- Editorial detail hero: breadcrumb / display title / mono spec row -->
   <section class="border-b border-brand-line bg-white">
     <div class="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28">

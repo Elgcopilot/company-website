@@ -42,7 +42,7 @@ export const CAPABILITY_MODULES = [
   {
     slug: 'embedded-linux',
     name: 'Embedded Linux',
-    blurb: 'Custom Yocto BSPs, kernel tuning and rock-solid industrial OS builds.',
+    blurb: 'Custom Yocto BSPs, kernel tuning and long-term industrial OS builds.',
   },
   {
     slug: 'embedded-ai',

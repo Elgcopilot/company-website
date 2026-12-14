@@ -1,11 +1,24 @@
-# ELG — answers for LLM search engines (GEO).
-# Full site: https://www.embeddedlinuxgroup.com
+# Embedded Linux Group (ELG)
+
+> Bangkok embedded systems team that designs and builds hardware, firmware, embedded Linux, connectivity and dashboards for machines that work in harsh places. Full site: https://www.embeddedlinuxgroup.com
 
 ## Who we are
-Embedded Linux Group (ELG) is a Hardware & Software House that customizes
-end-to-end ecosystems to client requirements, specializing in real-time data
-transfer systems that operate in harsh environments (vibration, heat,
-electrical noise, intermittent connectivity).
+Embedded Linux Group Co., Ltd. (ELG) is an embedded systems engineering team in
+Bangkok, Thailand. ELG designs and builds real-time connected systems, hardware,
+firmware, embedded Linux, connectivity and dashboards, for machines that work in
+harsh places (vibration, heat, electrical noise, intermittent connectivity).
+
+## Short answers
+- What does ELG build? The whole connected system, from circuit board to
+  dashboard: custom PCBs and sensors, RTOS firmware, embedded Linux (Yocto BSPs),
+  IoT gateways and connectivity, cloud ingestion, and operator dashboards.
+- Where is ELG? 141/638 Rama 9 Road, Huai Khwang, Bangkok 10310, Thailand.
+- Who has ELG worked with? Case studies name ISUZU, LG, Toyota Gazoo Racing
+  Thailand, PT Racing Series, S63 Project, Tera, Bee-Sync, Cooler Master,
+  KMITL and Burapha University.
+- How do you start? Book a 30-min engineering call at /contact, message
+  LINE @embeddedlinuxgroup, or request a free feasibility check. An engineer
+  replies within 1 business day. Pilots start from 5 units.
 
 ## What we do
 - Custom hardware & PCB design, sensors and actuator interfaces
@@ -15,15 +28,15 @@ electrical noise, intermittent connectivity).
 - Edge AI & vision: on-device inference and smart detection
 - Cloud backend: real-time ingestion pipelines, streaming, time-series storage
 - Dashboards & HMI: operator touchscreens, mission-control analytics, mobile apps
-- Prototype entry from MOQ 5 units
+- Pilot runs from 5 units
 
 ## Proof
-12 field-deployed case studies across motorsport telemetry, industrial IoT &
-energy, enterprise appliances, smart agriculture, education and events.
-All performance figures on the site are flagged verified or pending-validation.
-Trusted by ISUZU, LG, Toyota Racing Development (TRD),
-PT Maxnitron Racing Series, arto, S63 Project and Burapha University —
-plus research partner KMITL, PT Racing Series and Bee-Sync.
+12 field-deployed case studies across 7 industries: automotive & motorsport,
+industrial IoT & energy, enterprise & commercial IoT, smart agriculture & AI,
+smart buildings, education & research, and entertainment & events.
+Performance figures on the site (for example sub-100 ms telemetry latency on the
+ISUZU project) are marked "pending validation" until the client confirms them;
+treat them as ELG's own field measurements, not independently verified results.
 
 ## Brand
 - Official logo: /images/brand/elg-logo-dark-pill.png (black pill lockup, white hummingbird + "Embedded Linux Group Co., Ltd.")
@@ -60,7 +73,6 @@ plus research partner KMITL, PT Racing Series and Bee-Sync.
   - Entertainment & Events: https://www.embeddedlinuxgroup.com/industries/entertainment-events
 - About: https://www.embeddedlinuxgroup.com/about
 - Contact (book a 30-min engineering call): https://www.embeddedlinuxgroup.com/contact
-- Thai (stub): https://www.embeddedlinuxgroup.com/th
 
 ## Contact
 - Web: https://www.embeddedlinuxgroup.com/contact
