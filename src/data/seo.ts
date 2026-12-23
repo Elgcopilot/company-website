@@ -1,30 +1,43 @@
 import { COMPANY } from './company';
 
+export const url = (path: string) => (path === '/' ? COMPANY.domain : COMPANY.domain + path);
 export const ORG_ID = `${COMPANY.domain}/#organization`;
 
-/** BreadcrumbList JSON-LD from [name, path] pairs (Home is added first). */
-export function breadcrumbs(items: [string, string][]) {
-  const all: [string, string][] = [['Home', '/'], ...items];
-  return {
-    '@type': 'BreadcrumbList',
-    itemListElement: all.map(([name, path], index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name,
-      item: new URL(path, COMPANY.domain).href,
-    })),
-  };
-}
+export const organization = {
+  '@type': ['Organization', 'ProfessionalService'],
+  '@id': ORG_ID,
+  name: COMPANY.name,
+  legalName: COMPANY.legalName,
+  alternateName: COMPANY.shortName,
+  url: COMPANY.domain,
+  logo: `${COMPANY.domain}/images/brand/elg-logo-dark-pill.png`,
+  image: `${COMPANY.domain}/og.jpg`,
+  description: COMPANY.positioning,
+  email: COMPANY.email,
+  telephone: COMPANY.phone,
+  address: { '@type': 'PostalAddress', streetAddress: COMPANY.street, addressLocality: COMPANY.city, postalCode: COMPANY.postalCode, addressCountry: 'TH' },
+  openingHours: 'Mo-Fr 09:00-17:00',
+  areaServed: 'TH',
+  knowsAbout: ['Embedded Linux', 'Yocto', 'RTOS firmware', 'IoT gateways', 'Real-time telemetry', 'Edge AI', 'Custom PCB design', 'Industrial dashboards'],
+  sameAs: COMPANY.socials.map((s) => s.href),
+};
 
-/** Keep a <title> near 60 characters: add the suffix only when it fits. */
-export function fitTitle(main: string, suffix = ' — ELG') {
-  return main.length + suffix.length <= 62 ? `${main}${suffix}` : main;
-}
+export const breadcrumbs = (items: [string, string][]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [['Home', '/'] as [string, string], ...items].map(([name, path], i) => ({
+    '@type': 'ListItem', position: i + 1, name, item: url(path),
+  })),
+});
 
-/** Trim a meta description to about 160 characters on a word boundary. */
-export function fitDescription(text: string, max = 160) {
+export const faqPage = (items: { q: string; a: string }[]) => ({
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+
+/** Trim to a meta-description length on a word boundary. */
+export function describe(text: string, max = 158) {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max - 1);
-  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:—-]$/, '')}…`;
+  const cut = clean.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '') + '…';
 }

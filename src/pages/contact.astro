@@ -1,98 +1,62 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/PageHero.astro';
-import FeasibilityBand from '@/components/FeasibilityBand.astro';
-import ContactForm from '@/components/react/ContactForm';
-import { COMPANY, CTA } from '@/data/company';
+import Layout from '@/layouts/Layout.astro';
+import { COMPANY } from '@/data/company';
+import { SOLUTIONS } from '@/data/solutions';
+import { INDUSTRIES } from '@/data/industries';
+import { FAQ } from '@/data/faq';
+import { breadcrumbs, faqPage, ORG_ID, url } from '@/data/seo';
+const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
 ---
+<Layout dock={false} title="Book an Engineering Call | Embedded Linux Group, Bangkok" description="Book a 30-minute call with an ELG engineer in Bangkok, send a short brief for a free feasibility check, or message us on LINE. Reply within one business day." jsonLd={[{ '@type': 'ContactPage', url: url('/contact'), name: 'Contact ELG', mainEntity: { '@id': ORG_ID } }, breadcrumbs([['Contact', '/contact']]), faqPage(faq)]}>
+  <section class="top on-mask castle" style="--next: var(--silk)"><div class="wrap">
+    <h1 class="t-xl"><span class="rise"><span>Talk to an engineer.</span></span></h1>
+    <p class="lede fade" style="--d:1">Pick whichever is easiest. The first conversation is free, and it is with someone who builds these systems.</p>
+    <ul class="ways fade" style="--d:2">
+      <li><a href="#book"><b class="t-s wide">Pick a time</b><span>A 30-minute call, straight into the calendar.</span></a></li>
+      <li><a href="#brief"><b class="t-s wide">Send a short brief</b><span>We reply with what is possible and where the risks are.</span></a></li>
+      <li><a href={COMPANY.lineUrl}><b class="t-s wide">Message us on LINE</b><span>{COMPANY.lineId}</span></a></li>
+      <li><a href={COMPANY.phoneHref}><b class="t-s wide">Call {COMPANY.phone}</b><span>{COMPANY.hours}</span></a></li>
+    </ul>
+  </div></section>
 
-<BaseLayout
-  fullTitle
-  title="Book an Engineering Call — Embedded Linux Group, Bangkok"
-  description="Book a 30-min call with an ELG engineer in Bangkok, send a brief, or message us on LINE. An engineer replies within 1 business day. Free feasibility check."
-  jsonLd={[{ '@type': 'ContactPage', name: 'Book an engineering call', url: 'https://www.embeddedlinuxgroup.com/contact' }]}
->
-  <PageHero
-    eyebrow="Contact"
-    title="Book a 30-min engineering call."
-    lede="Pick a slot, send a short brief, or message us on LINE. An engineer replies within 1 business day. Not sure yet? Start with a free feasibility check."
-  >
-    <div class="mt-7 flex flex-wrap gap-3">
-      <a href="#book" class="inline-flex min-h-11 items-center rounded-full bg-brand-ink px-6 py-3 text-sm font-semibold text-white transition duration-200 hover:-translate-y-px hover:bg-brand-ember active:scale-[0.97]">Pick a call slot</a>
-      <a href={COMPANY.lineUrl} class="inline-flex min-h-11 items-center rounded-full border border-brand-line bg-white px-6 py-3 text-sm font-semibold text-brand-ink transition duration-200 hover:-translate-y-px hover:border-brand-ink active:scale-[0.97]">{CTA.line}</a>
-      <a href="#feasibility" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand-ember underline-offset-4 hover:underline">Free feasibility check →</a>
-    </div>
-  </PageHero>
-  <section class="bg-brand-mist">
-    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-3">
-      <div class="lg:col-span-2">
-        <ContactForm client:visible />
-        <noscript>
-          <div class="rounded-xl border border-brand-line bg-white p-8">
-            <p class="font-semibold">The interactive form needs JavaScript.</p>
-            <p class="mt-2 text-sm text-neutral-600">
-              Email <a class="font-semibold text-brand-ember" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
-              or LINE <a class="font-semibold text-brand-ember" href={COMPANY.lineUrl}>{COMPANY.lineId}</a> —
-              we reply within one business day.
-            </p>
-          </div>
-        </noscript>
+  <section class="on-silk sect" id="book"><div class="wrap split">
+    <div class="say"><h2 class="t-l">Pick a time</h2><p class="lede">The calendar shows live availability. A confirmation lands in your inbox.</p>
+      <h3 class="t-s">On the call</h3><ul class="ticks"><li>You describe the machine, the site and what you need to know</li><li>We ask about signals, power, connectivity and conditions</li><li>You leave knowing the next step</li></ul>
+      <a class="link" href={COMPANY.calendarUrl}>Open the calendar in a new page</a></div>
+    <div class="cal"><iframe src={COMPANY.calendarUrl} title="Book a 30-minute engineering call" loading="lazy"></iframe></div>
+  </div></section>
+
+  <section class="on-paper sect" id="brief"><div class="wrap split">
+    <div class="say"><h2 class="t-l">Send a short brief</h2><p class="lede">This is the free feasibility check. Tell us what you can; gaps are fine.</p>
+      <p class="soft">Have a signal list, drawing or site photos? Send them to <a class="link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or on LINE and mention your name.</p></div>
+    <form class="form" data-form="brief" novalidate>
+      <fieldset><legend>What do you need?</legend><div class="choices">{SOLUTIONS.map((s) => <label><input type="radio" name="need" value={s.need} data-need={s.slug} /><span>{s.need}</span></label>)}<label><input type="radio" name="need" value="Something else" /><span>Something else</span></label></div></fieldset>
+      <label>Tell us about the machine or site<textarea name="brief" rows="5" required placeholder="What is it, where does it run, and what do you wish you could see?"></textarea></label>
+      <div class="two">
+        <label>Industry <span class="opt">(optional)</span><select name="industry"><option value="">Choose one</option>{INDUSTRIES.map((i) => <option>{i.title}</option>)}<option>Other</option></select></label>
+        <label>When do you need it running? <span class="opt">(optional)</span><select name="timeline"><option value="">Choose one</option><option>This quarter</option><option>In 3 to 6 months</option><option>Exploring</option></select></label>
+        <label>Your name<input name="name" required autocomplete="name" /></label>
+        <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
       </div>
-      <aside class="space-y-5">
-        <div class="rounded-xl border border-brand-line bg-white p-6">
-          <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-500">Direct lines</h2>
-          <address class="mt-3 space-y-2 text-sm not-italic">
-            <p><a class="font-semibold text-brand-ember hover:underline" href={COMPANY.lineUrl}>LINE: {COMPANY.lineId}</a></p>
-            <p><a class="hover:text-brand-ember" href={COMPANY.phoneHref}>{COMPANY.phone}</a></p>
-            <p><a class="hover:text-brand-ember" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>
-            <p class="text-neutral-500">{COMPANY.hours}</p>
-            <p class="text-neutral-600">{COMPANY.address}</p>
-          </address>
-        </div>
-        <div id="book" class="rounded-xl bg-brand-ink p-6 text-white">
-          <h2 class="text-sm font-bold">Book a 30-min engineering call</h2>
-          <p class="mt-1 text-sm text-neutral-400">Pick a slot — no back-and-forth email needed.</p>
-          <a
-            href={CTA.calendarUrl}
-            class="mt-4 block rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold text-brand-ink transition duration-150 ease-crisp hover:-translate-y-px active:scale-[0.97]"
-          >
-            Pick a slot on Google Calendar
-          </a>
-        </div>
-        <div class="overflow-hidden rounded-xl border border-brand-line bg-white">
-          <h2 class="px-6 pt-6 text-xs font-semibold uppercase tracking-widest text-neutral-500">Book a slot</h2>
-          <p class="px-6 pt-1 text-sm text-neutral-500">Live availability — confirmation lands in your inbox.</p>
-          <!-- Google Calendar Appointment Scheduling begin -->
-          <iframe
-            src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0ykdY5a2sozv3ORdUVbPhhHaCzABq7AWFojngeJBtFE-3uJU5dSwtmPp0jHjEwv3O2eQzkOWmM?gv=true"
-            style="border: 0"
-            width="100%"
-            height="620"
-            frameborder="0"
-            loading="lazy"
-            title="Book an engineering consultation — Google Calendar scheduling"
-          ></iframe>
-          <!-- end Google Calendar Appointment Scheduling -->
-          <noscript>
-            <p class="px-6 pb-6 text-sm text-neutral-600">
-              Scheduling needs JavaScript —
-              <a
-                class="font-semibold text-brand-ember"
-                href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0ykdY5a2sozv3ORdUVbPhhHaCzABq7AWFojngeJBtFE-3uJU5dSwtmPp0jHjEwv3O2eQzkOWmM?gv=true"
-              >open the booking page directly</a>.
-            </p>
-          </noscript>
-        </div>
-        <div class="rounded-xl border border-brand-line bg-white p-6">
-          <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-500">What happens next</h2>
-          <ol class="mt-3 space-y-2 text-sm text-neutral-600">
-            <li><span class="font-mono font-bold text-brand-ember">01</span> — Engineering reply within one business day.</li>
-            <li><span class="font-mono font-bold text-brand-ember">02</span> — 30-min scoping call on your operating reality.</li>
-            <li><span class="font-mono font-bold text-brand-ember">03</span> — Proposal for a pilot from 5 units.</li>
-          </ol>
-        </div>
-      </aside>
-    </div>
-  </section>
-  <FeasibilityBand requestHref="mailto" requestNote="Opens your email app so you can attach files. Prefer LINE? Send the same there." />
-</BaseLayout>
+      <label>Company <span class="opt">(optional)</span><input name="company" autocomplete="organization" /></label>
+      <p class="err" role="alert" data-error hidden></p>
+      <button class="btn btn-gold" type="submit">Send to an engineer</button>
+    </form>
+    <div class="done" data-done hidden tabindex="-1" role="status"><h3 class="t-m" data-done-title></h3><p class="lede" data-done-text></p><div class="row"><a class="btn btn-ink" href="#book">Book a time now</a><a class="btn btn-line" href="/case-studies">Browse projects</a></div></div>
+  </div></section>
+
+  <section class="on-silk sect"><div class="wrap split"><h2 class="t-l">Common questions</h2><dl class="qa">{faq.map((f) => <div><dt class="t-s wide">{f.q}</dt><dd>{f.a}</dd></div>)}</dl></div></section>
+</Layout>
+<script>import '@/scripts/forms';</script>
+<style>
+  .top { padding-block: clamp(8.5rem, 14vw, 12rem) clamp(4rem, 7vw, 6rem); } .top .wrap { display: grid; gap: 1.5rem; }
+  .ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-top: 1.5rem; } .ways a { display: grid; gap: .4rem; height: 100%; align-content: space-between; min-height: 10rem; padding: 1.25rem; border-radius: 12px; background: var(--mask-lift); text-decoration: none; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease); } .ways span { color: #d2e6dd; } .ways a:active { transform: scale(.98); }
+  .ways li:first-child a { background: var(--gold); color: var(--ink); } .ways li:first-child span { color: var(--ink); } @media (hover: hover) { .ways a:hover { background: #fff; color: var(--ink); } .ways a:hover span { color: var(--ink-2); } }
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; } .say { display: grid; gap: 1.25rem; justify-items: start; }
+  .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; border: 3.5px solid var(--gold); background: var(--ink); }
+  .cal { border-radius: 14px; overflow: hidden; background: #fff; border: 1.5px solid var(--line); } iframe { width: 100%; height: 44rem; border: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; } .form .btn { justify-self: start; } .err { padding: .85rem 1rem; border-radius: 8px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; }
+  .done { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 14px; background: var(--silk); outline: none; animation: land 500ms var(--ease); } @keyframes land { from { opacity: 0; transform: translateY(16px); } }
+  .qa { display: grid; gap: 1.75rem; } .qa dd { margin: .5rem 0 0; color: var(--ink-2); max-width: 60ch; }
+  @media (max-width: 1000px) { .ways { grid-template-columns: 1fr 1fr; } } @media (max-width: 900px) { .split { grid-template-columns: 1fr; } } @media (max-width: 560px) { .two, .ways { grid-template-columns: 1fr; } .ways a { min-height: 0; } .form .btn { width: 100%; } }
+</style>

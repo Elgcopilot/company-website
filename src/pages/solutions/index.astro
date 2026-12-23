@@ -1,69 +1,46 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/PageHero.astro';
-import CtaBand from '@/components/CtaBand.astro';
-import ClientLogos from '@/components/ClientLogos.astro';
-import { CAPABILITY_MODULES } from '@/data/company';
-import { proofCasesFor } from '@/data/proof';
-
-const solutions = (await getCollection('solutions'))
-  .sort((a, b) => a.data.order - b.data.order);
-const cases = await getCollection('case-studies');
-const modName = (m: string) => CAPABILITY_MODULES.find((c) => c.slug === m)?.name ?? m;
-
+import { Image } from 'astro:assets';
+import Layout from '@/layouts/Layout.astro';
+import Close from '@/components/Close.astro';
+import Stage from '@/components/Stage.astro';
+import { CTA } from '@/data/company';
+import { SOLUTIONS } from '@/data/solutions';
+import { leadFor, focusFor } from '@/data/photos';
+import { breadcrumbs, url } from '@/data/seo';
 ---
-
-<BaseLayout
-  fullTitle
-  title="Embedded Systems Solutions: Telemetry, IoT Gateways, Edge AI — ELG"
-  description="Four embedded systems packages from ELG, Bangkok: mission-critical telemetry, industrial IoT gateways, smart product turnkey and edge AI. Pilots from 5 units."
+<Layout
+  title="Embedded Systems Solutions: Telemetry, IoT, Edge AI | ELG"
+  description="Four things ELG builds in Bangkok: live machine telemetry, remote site monitoring, connected products and AI on the device. Pilot runs start from 5 units."
+  jsonLd={[breadcrumbs([['What we build', '/solutions']]), { '@type': 'ItemList', itemListElement: SOLUTIONS.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: url(`/solutions/${s.slug}`) })) }]}
 >
-  <PageHero
-    eyebrow="Solutions"
-    title="Four ways to get a connected system built."
-    lede="Pick the result you need: live telemetry, remote-site gateways, a connected product, or AI in the field. Each package lists the layers it combines and the deployments behind it."
-  />
-  <section class="border-b border-brand-line bg-white">
-    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-      <ol class="divide-y divide-brand-line border-y border-brand-line">
-        {solutions.map((s, i) => {
-          const m0 = s.data.metrics[0];
-          const proofCount = proofCasesFor(s.data.packageType, cases).length;
-          return (
-            <li data-reveal>
-              <a
-                href={`/solutions/${s.slug}`}
-                class="group grid items-center gap-2 px-2 py-7 transition-colors duration-200 hover:bg-brand-paper sm:grid-cols-12 sm:gap-4 sm:px-4 sm:py-9"
-              >
-                <span class="font-mono text-xs font-bold text-brand-orange sm:col-span-1">0{i + 1}</span>
-                <span class="sm:col-span-5">
-                  <span class="block text-xl font-semibold tracking-[-0.02em] text-brand-ink transition-colors group-hover:text-brand-ember sm:text-2xl">
-                    {s.data.title}
-                  </span>
-                  {s.data.audience && <span class="mt-1.5 block max-w-md text-sm font-medium leading-relaxed text-brand-ink">{s.data.audience}</span>}
-                  <span class="mt-1 block max-w-md text-sm leading-relaxed text-neutral-600">{s.data.tagline}</span>
-                </span>
-                <span class="font-mono text-[11px] leading-relaxed text-neutral-500 sm:col-span-3">
-                  {s.data.capabilityModules.slice(0, 3).map(modName).join(' · ')}
-                  {m0 && (
-                    <span class="mt-1.5 block text-xs font-bold text-brand-ink">
-                      {m0.value}{!m0.verified && <span class="text-brand-orange" aria-hidden="true">*</span>} <span class="font-medium text-neutral-500">— {m0.label}</span>
-                    </span>
-                  )}
-                </span>
-                <span class="font-mono text-[11px] font-medium text-neutral-500 sm:col-span-2">
-                  {proofCount} deployed case{proofCount === 1 ? '' : 's'}
-                </span>
-                <span aria-hidden="true" class="hidden size-9 place-items-center rounded-full border border-brand-line text-sm transition duration-150 ease-crisp group-hover:border-brand-ember group-hover:bg-brand-ember group-hover:text-white sm:col-span-1 sm:grid sm:justify-self-end">→</span>
-              </a>
-            </li>
-          );
-        })}
-      </ol>
-      <p class="mt-4 font-mono text-[11px] text-neutral-500">* Pending validation with the client.</p>
+  <section class="top on-mask castle" style="--next: var(--paper)" data-device-area>
+    <div class="wrap top-in">
+      <div class="say">
+        <h1 class="t-l"><span class="rise"><span>We build the whole system, not a piece of it.</span></span></h1>
+        <p class="lede fade" style="--d:1">Board, firmware, embedded Linux, connectivity, cloud and dashboard from one team. Clients come to us for one of four reasons.</p>
+        <div class="row fade" style="--d:2"><a class="btn btn-gold" href={CTA.bookHref}>{CTA.book}</a></div>
+      </div>
+      <Stage pose="opened" />
     </div>
   </section>
-  <ClientLogos />
-  <CtaBand />
-</BaseLayout>
+  <section class="on-paper sect">
+    <div class="wrap four">
+      {SOLUTIONS.map((s) => { const p = leadFor(s.cases[0]); return (
+        <article>
+          <a href={`/solutions/${s.slug}`}>
+            <div class="photo" data-unveil><Image src={p.image} alt={p.caption} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 45vw" format="webp" quality={70} style={`object-position:${focusFor(s.cases[0])}`} /></div>
+            <div><h2 class="t-m">{s.name}</h2><p class="lede">{s.summary}</p><p class="small soft">{s.audience}</p><span class="link">{s.cases.length} projects like this</span></div>
+          </a>
+        </article>); })}
+    </div>
+  </section>
+  <Close title="Not sure which one you need?" text="Describe the problem. We will tell you which layers it takes, and which it does not." />
+</Layout>
+<style>
+  .top { overflow: clip; } .top-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 1rem; min-height: min(100svh, 56rem); padding-block: 6rem 3rem; }
+  .say { position: relative; z-index: 2; display: grid; gap: 1.5rem; }
+  .four { display: grid; gap: clamp(3.5rem, 7vw, 7rem); }
+  article a { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: center; text-decoration: none; } article:nth-child(even) .photo { order: 2; }
+  .photo { aspect-ratio: 16/10; border-radius: 14px; } article a > div:last-child { display: grid; gap: 1rem; justify-items: start; } .link { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+  @media (max-width: 900px) { .top-in { grid-template-columns: 1fr; padding-top: 7rem; min-height: 0; } article a { grid-template-columns: 1fr; } article:nth-child(even) .photo { order: 0; } }
+</style>

@@ -1,37 +1,266 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import Hero from '@/components/Hero.astro';
-import ProofStrip from '@/components/ProofStrip.astro';
-import ClientLogos from '@/components/ClientLogos.astro';
-import Evidence from '@/components/Evidence.astro';
-import Packages from '@/components/Packages.astro';
-import HowElgWorks from '@/components/HowElgWorks.astro';
-import Capabilities from '@/components/Capabilities.astro';
-import FeasibilityBand from '@/components/FeasibilityBand.astro';
-import FinalCta from '@/components/FinalCta.astro';
-import { COMPANY } from '@/data/company';
-import { ORG_ID } from '@/data/seo';
+import Layout from '@/layouts/Layout.astro';
+import Close from '@/components/Close.astro';
+import { COMPANY, CTA } from '@/data/company';
+import { SOLUTIONS } from '@/data/solutions';
+import { FAQ } from '@/data/faq';
+import { photosFor, leadFor, focusFor } from '@/data/photos';
+import { ORG_ID, faqPage } from '@/data/seo';
 
-const all = await getCollection('case-studies');
-const slugs = ['isuzu-motorsport-telemetry', 'lg-smart-laundry-iot', 'kmitl-edge-ai-agri-board'];
-const studies = slugs.map((slug) => all.find((study) => study.slug === slug)).filter((study): study is NonNullable<typeof study> => Boolean(study));
+const cases = await getCollection('case-studies');
+const get = (slug: string) => cases.find((c) => c.slug === slug)!;
+
+// The five layers, bottom to top, each tied to a project that proves it.
+const LAYERS = [
+  { pose: 'sensors', nav: 'Sensors', title: 'It starts on the machine.', text: 'We design the circuit boards and sensor inputs for the heat, vibration and wiring you actually have.', proof: ['kmitl-edge-ai-agri-board', 'See the board we built with KMITL'] },
+  { pose: 'controller', nav: 'Firmware', title: 'Firmware keeps every signal on time.', text: 'Control loops and drivers written to meet hard deadlines, so readings from different sensors line up.', proof: ['pt-racing-emission-telemetry', 'See the smoke detector for PT Racing Series'] },
+  { pose: 'linux', nav: 'Linux', title: 'It keeps working when the link drops.', text: 'Embedded Linux processes and stores data on site, then catches up when the connection returns.', proof: ['lng-solar-farm-monitoring', 'See the LNG and solar farm sites'] },
+  { pose: 'radio', nav: 'Radio and cloud', title: 'Data gets out, even from difficult places.', text: 'Cellular, serial, CAN-Bus or Modbus in; a live stream and a searchable history out.', proof: ['lg-smart-laundry-iot', 'See the laundry platform for LG'] },
+  { pose: 'screen', nav: 'Dashboard', title: 'Your team sees it and acts.', text: 'This is the real ISUZU race dashboard. Officials watch every car live and get a log entry the moment a limit is broken.', proof: ['isuzu-motorsport-telemetry', 'See the ISUZU project'] },
+] as const;
+
+const SHOW = [
+  { slug: 'isuzu-motorsport-telemetry', client: 'ISUZU', photo: 2, line: 'Every car, live to race control, all race weekend.', fact: 'Sub-100 ms telemetry latency' },
+  { slug: 'lg-smart-laundry-iot', client: 'LG', photo: 1, line: 'Every machine in every branch on one screen, fixed remotely first.' },
+  { slug: 'lng-solar-farm-monitoring', client: 'LNG and solar farm operator', photo: 0, line: 'Gas, solar output and weather from remote sites in one view.' },
+  { slug: 'bee-sync-zigbee-gateway', client: 'Bee-Sync', photo: 1, line: 'Designed, manufactured and on sale on Amazon and Shopee.' },
+];
+const rest = cases.filter((c) => !SHOW.some((s) => s.slug === c.slug)).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
+const LOGOS = [
+  ['isuzu.png', 'ISUZU'], ['lg.png', 'LG'], ['toyota-trd.png', 'Toyota Racing Development'], ['pt.png', 'PT Maxnitron Racing Series'],
+  ['tera.png', 'Tera'], ['burapha-university.png', 'Burapha University'], ['kmitl-160.png', 'KMITL'],
+];
+const STEPS = [
+  { title: 'A 30-minute call', text: 'You describe the machine, the site and what you need to know. An engineer asks the questions.' },
+  { title: 'A feasibility check', text: 'We look at your signal list, brief or site photos and tell you what is possible and where the risks are. Free, no commitment.' },
+  { title: 'A pilot from 5 units', text: 'Working hardware on your own site, reporting to your own dashboard, before you commit to a rollout.' },
+  { title: 'Rollout and support', text: 'Installation, training and remote troubleshooting from the team that built it.' },
+];
 ---
-
-<!-- Section order follows the conversion plan: hook, proof, fit, method, low-risk offer, ask. -->
-<BaseLayout
-  fullTitle
-  title="Embedded Linux, IoT & Telemetry Engineering in Bangkok — ELG"
-  description="Bangkok embedded systems team: hardware, firmware, embedded Linux and dashboards for live data from machines. Clients include ISUZU, LG and Toyota Gazoo Racing."
-  jsonLd={[{ '@type': 'WebSite', '@id': `${COMPANY.domain}/#website`, url: COMPANY.domain, name: COMPANY.name, publisher: { '@id': ORG_ID }, inLanguage: 'en' }]}
+<Layout
+  title="Embedded Linux, IoT & Telemetry Engineering in Bangkok | ELG"
+  description="ELG builds the circuit boards, firmware, embedded Linux and dashboards that put your machines live on one screen. Clients include ISUZU and LG."
+  jsonLd={[{ '@type': 'WebSite', '@id': `${COMPANY.domain}/#website`, url: COMPANY.domain, name: COMPANY.name, publisher: { '@id': ORG_ID }, inLanguage: 'en' }, faqPage(FAQ)]}
 >
-  <Hero />
-  <ProofStrip />
-  <ClientLogos />
-  <Evidence studies={studies} />
-  <Packages />
-  <HowElgWorks />
-  <Capabilities />
-  <FeasibilityBand />
-  <FinalCta />
-</BaseLayout>
+  <section class="journey on-mask castle" data-journey data-device-area style="--next: var(--silk)">
+    <div class="stage" data-stage-home aria-hidden="true">
+      <picture><source media="(max-width: 900px)" srcset="/textures/unit-home-tall.webp" width="780" height="1688" /><img class="poster" src="/textures/unit-home.webp" width="1600" height="1000" alt="" fetchpriority="high" /></picture>
+      <div class="live" data-live></div>
+    </div>
+
+    <ol class="pads" data-pads aria-label="The five layers">
+      {LAYERS.map((l) => <li><a href={`#layer-${l.pose}`}>{l.nav}</a></li>)}
+    </ol>
+
+    <div class="beats">
+      <div class="beat hero" data-pose="whole">
+        <div class="wrap">
+          <h1 class="t-xl"><span class="rise"><span>Your machines,</span></span> <span class="rise" style="--d:1"><span>live on</span></span> <span class="rise" style="--d:2"><span>one screen.</span></span></h1>
+          <p class="lede fade" style="--d:3">ELG designs the circuit boards, firmware, embedded Linux and dashboards that get reliable data out of race cars, laundromats, gas sites and farms. One Bangkok team, from first prototype to working system.</p>
+          <div class="row fade" style="--d:4"><a class="btn btn-gold" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href="/case-studies">See 12 projects</a></div>
+          <p class="who soft fade" style="--d:5">Trusted by ISUZU, LG and Toyota Gazoo Racing Thailand</p>
+        </div>
+      </div>
+
+      <div class="beat" data-pose="opened">
+        <div class="wrap"><div class="say">
+          <h2 class="t-l">Five layers sit between a machine and a useful screen.</h2>
+          <p class="lede">Split them between suppliers and nobody owns the fault. We build all five, so one team answers for the whole system.</p>
+        </div></div>
+      </div>
+
+      {LAYERS.map((l) => (
+        <div class="beat" data-pose={l.pose} id={`layer-${l.pose}`}>
+          <div class="wrap"><div class="say">
+            <h3 class="t-m">{l.title}</h3>
+            <p class="lede">{l.text}</p>
+            <a class="link" href={`/case-studies/${l.proof[0]}`}>{l.proof[1]}</a>
+          </div></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="work on-silk">
+    <div class="wrap work-head">
+      <h2 class="t-l">Running today, not on a slide.</h2>
+      <ul class="logos" aria-label="Clients and partners">
+        {LOGOS.map(([f, name]) => <li><img src={`/images/clients/${f}`} alt={name} loading="lazy" /></li>)}
+      </ul>
+    </div>
+    <div class="deck">
+      {SHOW.map((s, i) => {
+        const p = photosFor(s.slug)[s.photo], c = get(s.slug);
+        return (
+          <article class="plate" style={`--i:${i}`} data-plate>
+            <a href={`/case-studies/${s.slug}`} class="plate-in">
+              <div class="plate-say">
+                <h3 class="t-m">{s.client}</h3>
+                <p class="t-s wide">{s.line}</p>
+                <p class="soft">{c.data.subtitle}</p>
+                {s.fact && <p class="small fact">{s.fact} <span class="pending">pending validation</span></p>}
+                <span class="btn btn-ink">Read the {s.client.split(' ')[0]} project</span>
+              </div>
+              <div class="photo plate-pic"><Image src={p.image} alt={p.caption} widths={[640, 1000, 1500]} sizes="(max-width: 900px) 100vw, 60vw" format="webp" quality={72} loading="lazy" style={s.slug.startsWith('bee') ? 'object-fit:contain;background:#fff' : `object-position:${focusFor(s.slug)}`} /></div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+    <div class="wrap more">
+      <h3 class="t-s">Eight more, from race cars to living rooms</h3>
+      <ul data-peek-list>
+        {rest.map((c) => (
+          <li><a href={`/case-studies/${c.slug}`}>
+            <b>{c.data.title}</b><span>{c.data.industry}</span>
+            <Image class="peek" src={leadFor(c.slug).image} alt="" width={420} format="webp" quality={62} loading="lazy" />
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="needs on-paper sect">
+    <div class="wrap">
+      <h2 class="t-l">What do you need to happen?</h2>
+      <div class="picker" data-picker>
+        <div class="tabs" role="tablist" aria-label="What do you need?">
+          {SOLUTIONS.map((s, i) => <button type="button" role="tab" id={`tab-${s.slug}`} aria-controls={`panel-${s.slug}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.need}</button>)}
+          <span class="mark" data-mark aria-hidden="true"></span>
+        </div>
+        <div class="panels">
+          {SOLUTIONS.map((s, i) => {
+            const p = i === 0 ? leadFor('pt-racing-emission-telemetry') : s.slug === 'smart-product-turnkey' ? photosFor(s.cases[0])[2] : leadFor(s.cases[0]);
+            return (
+              <div class="panel" role="tabpanel" id={`panel-${s.slug}`} aria-labelledby={`tab-${s.slug}`} data-off={i === 0 ? undefined : ''}>
+                <div>
+                  <h3 class="t-m">{s.headline}</h3>
+                  <p class="soft">{s.audience}</p>
+                  <ul class="ticks">{s.get.map((g) => <li>{g.title}</li>)}</ul>
+                  <div class="row"><a class="btn btn-ink" href={`/solutions/${s.slug}`}>See how it works<span class="sr">: {s.name}</span></a></div>
+                </div>
+                <a class="photo panel-pic" href={`/case-studies/${i === 0 ? 'pt-racing-emission-telemetry' : s.cases[0]}`} aria-label={`Project: ${get(i === 0 ? 'pt-racing-emission-telemetry' : s.cases[0]).data.title}`}><Image src={p.image} alt={p.caption} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 40vw" format="webp" quality={70} loading="lazy" /></a>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how on-mask castle sect" style="--next: var(--silk)">
+    <div class="wrap">
+      <h2 class="t-l">Start with a call. Prove it with five units.</h2>
+      <ol class="steps" data-steps>
+        <svg class="trace" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="t0" pathLength="1" d="M20 90 H270 L320 40 H570 L620 90 H870 L920 40 H1190" /><path class="t1" data-trace pathLength="1" d="M20 90 H270 L320 40 H570 L620 90 H870 L920 40 H1190" /></svg>
+        {STEPS.map((s, i) => <li data-step><i aria-hidden="true">{i + 1}</i><h3 class="t-s">{s.title}</h3><p class="soft">{s.text}</p></li>)}
+      </ol>
+      <div class="row"><a class="btn btn-gold" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href={CTA.checkHref}>{CTA.check}</a></div>
+    </div>
+  </section>
+
+  <section class="faq on-silk sect">
+    <div class="wrap faq-grid">
+      <div><h2 class="t-l">Before you book</h2><p class="soft">Something else on your mind? <a class="link" href={COMPANY.lineUrl}>Ask us on LINE</a>.</p></div>
+      <div class="qa">{FAQ.map((f, i) => <details name="faq" open={i === 0}><summary class="t-s wide">{f.q}<span aria-hidden="true"></span></summary><p>{f.a}</p></details>)}</div>
+    </div>
+  </section>
+
+  <Close />
+</Layout>
+
+<script>import '@/scripts/home';</script>
+
+<style>
+  .journey { --pad: 6.5rem; }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; cursor: grab; }
+  .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--mask) 4%, rgb(7 59 47 / .82) 26%, transparent 52%); }
+  .stage .live { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
+  .stage .live :global(canvas) { width: 100%; height: 100%; }
+  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; transition: opacity 900ms ease; }
+  .stage[data-ready] .live { opacity: 1; } .stage[data-ready] .poster { opacity: 0; }
+  .beats { position: relative; margin-top: -100svh; pointer-events: none; }
+  .beats :is(a, h1, h2, h3, p) { pointer-events: auto; }
+  .beat { min-height: 118svh; display: grid; align-items: center; }
+  .hero { min-height: 100svh; margin-bottom: 40svh; padding-block: 6rem 3rem; }
+  .hero .wrap { display: grid; gap: 1.5rem; }
+  .hero .lede { max-width: 35rem; } .hero .row { margin-top: .5rem; }
+  .who { font-weight: 560; }
+  .say { max-width: 31rem; display: grid; gap: 1.15rem; justify-items: start; }
+  .beat:last-child { min-height: 130svh; }
+
+  .pads { position: sticky; z-index: 3; top: 50svh; height: 0; margin: 0 clamp(1rem, 2vw, 2rem) 0 auto; width: max-content; display: grid; align-content: center; gap: .1rem; opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms; }
+  .pads::before { content: ''; position: absolute; inset: 50% -1rem auto -1.25rem; height: 13.6rem; translate: 0 -50%; border-radius: 12px; background: var(--mask-deep); }
+  .pads li { position: relative; }
+  .pads[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .pads a { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; padding: .5rem 0; text-decoration: none; font-size: .9375rem; font-weight: 560; color: var(--mint); transition: color 200ms ease; }
+  .pads a::after { content: ''; width: 15px; height: 15px; border-radius: 50%; border: 3px solid var(--gold); background: var(--mask); transition: background-color 200ms ease, transform 260ms var(--ease); }
+  .pads a[aria-current] { color: #fff; } .pads a[aria-current]::after { background: var(--gold); transform: scale(1.35); }
+
+  .work { padding-top: clamp(5rem, 9vw, 9rem); }
+  .work-head { display: grid; gap: 2.5rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .logos { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem clamp(1.75rem, 4vw, 4rem); }
+  .logos img { height: 46px; width: auto; max-width: 150px; object-fit: contain; mix-blend-mode: multiply; }
+  .deck { padding-inline: 12px; }
+  .plate { position: sticky; top: calc(12px + var(--i) * 10px); margin-bottom: 12px; }
+  .plate-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: min(calc(100svh - 64px), 52rem); border-radius: 14px; overflow: hidden; background: var(--paper); text-decoration: none; transform-origin: 50% 0; box-shadow: 0 -1px 0 var(--line), 0 -24px 48px -32px rgb(4 38 30 / .35); will-change: transform; }
+  .plate-say { display: grid; align-content: end; justify-items: start; gap: 1.1rem; padding: clamp(1.5rem, 4vw, 4rem); }
+  .plate-say h3 { color: var(--ink); } .plate-say .t-s { max-width: 20ch; }
+  .plate-say .btn { margin-top: .75rem; }
+  .plate-pic { position: relative; } .plate-pic :global(img) { position: absolute; inset: -6% 0; height: 112%; }
+  .fact { font-weight: 560; }
+  .more { padding-block: clamp(4rem, 8vw, 8rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 2rem 3rem; }
+  .more h3 { max-width: 14ch; }
+  .more li a { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .25rem 2rem; padding: 1.05rem 0; border-top: 1.5px solid var(--line); text-decoration: none; transition: padding 300ms var(--ease); }
+  .more li:last-child a { border-bottom: 1.5px solid var(--line); }
+  .more b { font-weight: 600; font-size: 1.1875rem; letter-spacing: -.015em; } .more span { color: var(--ink-2); }
+  .more :global(.peek) { position: absolute; z-index: 3; right: 24%; top: 50%; width: 260px; aspect-ratio: 7/5; object-fit: cover; border-radius: 10px; opacity: 0; transform: translate(var(--px, 0), -50%) rotate(-2deg) scale(.92); transition: opacity 160ms ease, transform 420ms var(--ease); pointer-events: none; }
+  @media (hover: hover) and (min-width: 1000px) { .more li a:hover { padding-inline: 1rem 0; } .more li a:hover :global(.peek) { opacity: 1; transform: translate(var(--px, 0), -50%) rotate(0) scale(1); } }
+
+  .picker { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 5vw, 5rem); margin-top: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .tabs { position: relative; display: grid; }
+  .tabs button { position: relative; z-index: 1; padding: 1.15rem 1.35rem; border: 0; background: none; text-align: left; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 600; font-stretch: 108%; letter-spacing: -.02em; line-height: 1.2; border-radius: 10px; transition: color 220ms ease; }
+  .tabs button[aria-selected='true'] { color: #fff; }
+  .mark { position: absolute; left: 0; right: 0; top: 0; height: 25%; border-radius: 10px; background: var(--mask); box-shadow: inset 5px 0 0 var(--gold); transition: transform 420ms var(--ease), height 420ms var(--ease); }
+  .panels { display: grid; } .panel { grid-area: 1/1; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; transition: opacity 260ms ease 80ms, transform 420ms var(--ease) 80ms, visibility 0s; }
+  :global(.js) .panel[data-off] { opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity 120ms ease, visibility 0s 120ms; }
+  .panel > div:first-child { display: grid; gap: 1.1rem; align-content: start; }
+  .panel-pic { min-height: 26rem; border-radius: 12px; position: relative; } .panel-pic :global(img) { position: absolute; inset: 0; }
+  .ticks { display: grid; gap: .6rem; margin-block: .35rem .75rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; font-weight: 560; }
+  .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; border: 3.5px solid var(--gold); background: var(--ink); }
+
+  .how .wrap { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); } .how h2 { max-width: 17ch; }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; padding-top: 7.5rem; }
+  .trace { position: absolute; inset: 0 0 auto; width: 100%; height: 110px; overflow: visible; } .trace path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .t0 { stroke: var(--trace); stroke-width: 5; } .t1 { stroke: var(--gold); stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .steps li { position: relative; display: grid; gap: .6rem; align-content: start; }
+  .steps i { position: absolute; top: calc(-7.5rem + var(--y, 62px)); left: 0; width: 42px; height: 42px; border-radius: 50%; border: 9px solid var(--gold); background: var(--mask); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .9375rem; box-shadow: 0 0 0 8px var(--mask); }
+  .steps li:nth-of-type(even) { --y: 16px; }
+
+  .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 2.5rem 4rem; } .faq-grid > div:first-child { display: grid; gap: 1rem; align-content: start; }
+  details { border-top: 1.5px solid var(--line); } details:last-child { border-bottom: 1.5px solid var(--line); }
+  summary { display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; padding: 1.25rem 0; cursor: pointer; list-style: none; font-size: 1.25rem; } summary::-webkit-details-marker { display: none; }
+  summary span { flex: none; position: relative; width: 20px; height: 20px; } summary span::before, summary span::after { content: ''; position: absolute; inset: 8.5px 0; background: var(--ink); border-radius: 2px; transition: transform 260ms var(--ease); } summary span::after { transform: rotate(90deg); }
+  details[open] summary span::after { transform: none; }
+  details p { padding: 0 3rem 1.5rem 0; color: var(--ink-2); }
+  details::details-content { height: 0; overflow: clip; transition: height 300ms var(--ease), content-visibility 300ms allow-discrete; } details[open]::details-content { height: auto; } details { interpolate-size: allow-keywords; }
+
+  @media (max-width: 1000px) {
+    .panel { grid-template-columns: 1fr; } .panel-pic { min-height: 0; aspect-ratio: 16/10; }
+  }
+  @media (max-width: 900px) {
+    .stage::after { background: linear-gradient(0deg, var(--mask) 30%, transparent 58%); }
+    .poster { object-position: 50% 0; }
+    .hero { align-items: end; padding-block: 48svh 1.5rem; margin-bottom: 20svh; min-height: 100svh; } .hero .wrap { gap: 1.05rem; } .hero .btn { flex: 1 1 auto; padding-inline: 1rem; white-space: nowrap; }
+    .beat:not(.hero) { align-items: end; min-height: 108svh; padding-bottom: 7rem; }
+    .say { max-width: none; padding: 1.35rem; border-radius: 14px; background: var(--mask-deep); gap: .8rem; }
+    .pads { display: none; }
+    .logos img { height: 36px; max-width: 116px; }
+    .plate { position: static; } .plate-in { grid-template-columns: 1fr; min-height: 0; } .plate-pic { order: -1; aspect-ratio: 4/3; }
+    .more, .picker, .faq-grid { grid-template-columns: 1fr; } .more li a { grid-template-columns: 1fr; } .more :global(.peek) { display: none; }
+    .steps { grid-template-columns: 1fr; padding: 0; gap: 2.25rem; } .steps li { padding-left: 4.25rem; } .steps i { top: 0; } .steps li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 42px; bottom: -2.25rem; width: 4px; background: var(--gold); } .trace { display: none; }
+    details p { padding-right: 0; }
+  }
+</style>

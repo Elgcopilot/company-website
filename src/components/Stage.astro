@@ -1,0 +1,33 @@
+---
+/**
+ * A page-hero stage holding the 3D unit in one pose. A still render shows
+ * first; the live scene fades in once the page is idle, if WebGL is there.
+ */
+interface Props { pose: string; }
+const { pose } = Astro.props;
+---
+<div class="stage" data-stage={pose}>
+  <img src={`/textures/unit-${pose}.webp`} width="1300" height="1050" alt="" fetchpriority="high" decoding="async" />
+  <div class="live" data-live></div>
+</div>
+<script>
+  const el = document.querySelector<HTMLElement>('[data-stage]');
+  if (el && !(navigator as any).connection?.saveData) {
+    const go = () => import('@/scripts/device').then(({ Device, POSES }) => {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm) return;
+      const pose = POSES[el.dataset.stage!];
+      const d = new Device(el.querySelector('[data-live]')!, { pose });
+      d.place(0, 0); el.setAttribute('data-ready', '');
+    }).catch(() => {});
+    'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 200);
+  }
+</script>
+<style>
+  .stage { position: relative; aspect-ratio: 6/5; }
+  /* the board fades out instead of ending at the edge of the canvas */
+  .stage > * { mask-image: linear-gradient(90deg, transparent, #000 26%, #000 86%, transparent), linear-gradient(transparent, #000 10%, #000 84%, transparent); mask-composite: intersect; }
+  img { position: absolute; inset: -12% -14%; width: 128%; height: 124%; max-width: none; object-fit: contain; transition: opacity 500ms ease; }
+  .live { position: absolute; inset: -12% -14%; opacity: 0; transition: opacity 700ms ease 150ms; cursor: grab; }
+  .live :global(canvas) { width: 100%; height: 100%; }
+  .stage[data-ready] img { opacity: 0; } .stage[data-ready] .live { opacity: 1; }
+</style>

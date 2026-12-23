@@ -1,364 +1,150 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import CaseStudyCard from '@/components/CaseStudyCard.astro';
-import Prose from '@/components/Prose.astro';
-import CtaBand from '@/components/CtaBand.astro';
-import { CAPABILITY_MODULES, CTA } from '@/data/company';
-import { ORG_ID, breadcrumbs, fitDescription, fitTitle } from '@/data/seo';
+import Layout from '@/layouts/Layout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { CTA } from '@/data/company';
+import { photosFor, focusFor } from '@/data/photos';
+import { solutionFor } from '@/data/solutions';
+import { INDUSTRIES } from '@/data/industries';
+import { ORG_ID, breadcrumbs, describe, url } from '@/data/seo';
 
 export async function getStaticPaths() {
-  const studies = await getCollection('case-studies');
-  return studies.map((s) => ({ params: { slug: s.slug }, props: { slug: s.slug } }));
+  const all = await getCollection('case-studies');
+  return all.map((c) => ({ params: { slug: c.slug }, props: { project: c, all } }));
 }
-const { slug } = Astro.props;
-const all = await getCollection('case-studies');
-const entry = all.find((s) => s.slug === slug)!;
-const { Content } = await entry.render();
-const d = entry.data;
-const modName = (m: string) => CAPABILITY_MODULES.find((c) => c.slug === m)?.name ?? m;
-const galleryImages = d.galleryFolder && d.galleryCount
-  ? Array.from({ length: d.galleryCount }, (_, index) => `${d.galleryFolder}/${String(index + 1).padStart(2, '0')}.jpg`)
-  : d.galleryImages;
-const galleryThumb = (src: string) => src.includes('/images/case-studies/field/')
-  ? src.replace(/\/([^/]+)$/, '/thumbs/$1')
-  : src;
-const related = all.filter((s) => s.slug !== slug && (s.data.industry === d.industry || s.data.projectType === d.projectType)).slice(0, 3);
-const relatedFill = related.length >= 3 ? related : [...related, ...all.filter((s) => s.slug !== slug && !related.includes(s))].slice(0, 3);
+const { project, all } = Astro.props;
+const d = project.data, { Content } = await project.render();
+const photos = photosFor(project.slug), [lead, ...more] = photos;
+const large = await Promise.all(photos.map((p) => getImage({ src: p.image, width: Math.min(1600, p.image.width), format: 'webp', quality: 76 })));
+const solution = solutionFor(project.slug), industry = INDUSTRIES.find((i) => i.title === d.industry)!;
+const related = [...all.filter((c) => c.slug !== project.slug && c.data.industry === d.industry), ...all.filter((c) => c.slug !== project.slug && c.data.industry !== d.industry && solution.cases.includes(c.slug)), ...all.filter((c) => c.slug !== project.slug && c.data.industry !== d.industry && !solution.cases.includes(c.slug))].slice(0, 3);
+const short = d.clientPartner?.replace(/^King.*\((KMITL)\)$/, '$1');
+const title = `${d.title} | ELG`.length <= 62 ? `${d.title} | ELG` : d.title;
+const layers = [...d.architectureLayers].reverse();
 ---
-<BaseLayout
-  fullTitle
-  title={fitTitle(d.title, ' — ELG case study')}
-  description={fitDescription(d.result ? `${d.result} ${d.subtitle}` : d.subtitle)}
-  image={d.featuredImage}
+<Layout
+  title={title} description={describe(`${d.result} ${d.subtitle}`)} image={`/og/${project.slug}.jpg`} type="article"
   jsonLd={[
-    {
-      '@type': 'Article',
-      headline: d.title,
-      description: d.result ?? d.subtitle,
-      image: new URL(d.featuredImage, 'https://www.embeddedlinuxgroup.com').href,
-      datePublished: d.publishedAt.toISOString().slice(0, 10),
-      author: { '@id': ORG_ID },
-      publisher: { '@id': ORG_ID },
-      ...(d.clientPartner ? { about: { '@type': 'Organization', name: d.clientPartner } } : {}),
-      mainEntityOfPage: `https://www.embeddedlinuxgroup.com/case-studies/${slug}`,
-    },
-    breadcrumbs([['Case Studies', '/case-studies'], [d.title, `/case-studies/${slug}`]]),
+    { '@type': 'Article', headline: d.title, description: d.result, image: photos.map((_, i) => url(large[i].src)), datePublished: d.publishedAt.toISOString().slice(0, 10), author: { '@id': ORG_ID }, publisher: { '@id': ORG_ID }, mainEntityOfPage: url(`/case-studies/${project.slug}`), articleSection: d.industry, ...(d.clientPartner ? { about: { '@type': 'Organization', name: d.clientPartner } } : {}) },
+    breadcrumbs([['Projects', '/case-studies'], [d.title, `/case-studies/${project.slug}`]]),
   ]}
 >
-  <!-- Editorial detail hero: breadcrumb / display title / mono spec row -->
-  <section class="border-b border-brand-line bg-white">
-    <div class="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28">
-      <p class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em]">
-        <a href="/case-studies" class="text-brand-ember hover:underline">Case Studies</a>
-        <span class="text-neutral-300" aria-hidden="true">/</span>
-        <span class="text-neutral-500">{d.industry}</span>
-      </p>
-      <h1 class="mt-5 max-w-4xl text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-brand-ink sm:text-5xl md:text-6xl">{d.title}</h1>
-      {d.result && <p class="mt-5 max-w-3xl text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-ink sm:text-2xl"><span class="text-brand-ember">Result:</span> {d.result}</p>}
-      <p class="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">{d.subtitle}</p>
-      <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-brand-line pt-6 font-mono sm:grid-cols-4">
-        {d.clientPartner && (
-          <div class="col-span-2 min-w-0 sm:col-span-1">
-            <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Client</dt>
-            <dd class="mt-1 break-words text-sm font-bold text-brand-ink">{d.clientPartner}</dd>
-          </div>
-        )}
-        <div class="min-w-0">
-          <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Type</dt>
-          <dd class="mt-1 text-sm font-bold text-brand-ink">{d.projectType}</dd>
-        </div>
-        <div class="min-w-0">
-          <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Status</dt>
-          <dd class="mt-1 text-sm font-bold text-brand-ink">{d.status}</dd>
-        </div>
-        {d.metrics[0] && (
-          <div class="col-span-2 min-w-0 sm:col-span-1">
-            <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">{d.metrics[0].label}</dt>
-            <dd class="mt-1 flex flex-wrap items-center gap-2 text-sm font-bold text-brand-ember">
-              {d.metrics[0].value}
-              {!d.metrics[0].verified && <span class="rounded-full border border-brand-line px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-500">Pending validation</span>}
-            </dd>
-          </div>
-        )}
+  <section class="hero on-mask castle" style="--next: var(--paper)">
+    <div class="wrap hero-in">
+      <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/case-studies">Projects</a></li><li><a href={`/industries/${industry.slug}`}>{d.industry}</a></li></ol></nav>
+      <h1 class="t-l title"><span class="rise"><span>{d.title}</span></span></h1>
+      <p class="t-s wide result fade" style="--d:1">{d.result}</p>
+      <dl class="fade" style="--d:2">
+        {d.clientPartner && <div><dt>Client</dt><dd>{d.clientPartner}</dd></div>}
+        <div><dt>Status</dt><dd>{d.status}</dd></div>
+        <div><dt>We built</dt><dd>{solution.name}</dd></div>
       </dl>
     </div>
-  </section>
-  <!-- Field gallery: the photo remains unobstructed while project metrics sit
-       in their own row below the viewer. -->
-  <section class="bg-brand-coal" aria-labelledby="gallery-title">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="gallery-title" class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
-          Field gallery — {galleryImages.length > 0 ? `${galleryImages.length} photos` : 'photos'} from the deployment
-        </h2>
-        {galleryImages.length > 1 && (
-          <p class="hidden font-mono text-[11px] text-neutral-400 sm:block">Use ← → or select a frame</p>
-        )}
-      </div>
-      {galleryImages.length > 0 ? (
-        <div class="gallery mt-5" data-gallery tabindex="-1">
-          <div class="gallery-stage relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-black sm:aspect-auto sm:h-[68vh] sm:max-h-[760px] sm:min-h-[420px]" data-stage>
-            <img
-              src={galleryImages[0]}
-              alt={`Field photo 01 of ${String(galleryImages.length).padStart(2, '0')} — ${d.clientPartner ?? d.title}`}
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              class="gallery-main absolute inset-0 h-full w-full select-none object-contain"
-              draggable="false"
-              data-main
-            />
-            <span class="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/45 to-transparent" aria-hidden="true"></span>
-            {d.isPlaceholderImage && (
-              <span class="absolute left-4 top-4 rounded-lg bg-brand-ink/85 px-2.5 py-1 text-[11px] font-medium text-white">[Placeholder Asset] Production photography lands here.</span>
-            )}
-            <span class="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 font-mono text-[11px] text-white sm:left-4 sm:top-4">
-              <span class="shrink-0 whitespace-nowrap rounded-lg bg-brand-ember px-2 py-1 font-bold tabular-nums" data-count aria-live="polite">01 / {String(galleryImages.length).padStart(2, '0')}</span>
-              <span class="truncate rounded-lg bg-black/55 px-2.5 py-1 backdrop-blur">{d.clientPartner ?? d.title}</span>
-            </span>
-            {galleryImages.length > 1 && (
-              <>
-                <button type="button" class="gallery-nav left-2 sm:left-4" data-prev aria-label="Previous photo"><span aria-hidden="true">←</span></button>
-                <button type="button" class="gallery-nav right-2 sm:right-4" data-next aria-label="Next photo"><span aria-hidden="true">→</span></button>
-              </>
-            )}
-          </div>
-          {galleryImages.length > 1 && (
-            <div class="gallery-thumbs mt-3 flex gap-2 overflow-x-auto pb-1 sm:gap-3" role="group" aria-label="Choose a field photo" data-thumbs>
-              {galleryImages.map((src, i) => (
-                <button
-                  type="button"
-                  data-thumb={i}
-                  data-src={src}
-                  data-alt={`Field photo ${String(i + 1).padStart(2, '0')} of ${String(galleryImages.length).padStart(2, '0')} — ${d.clientPartner ?? d.title}`}
-                  class="gallery-thumb relative block h-14 w-20 shrink-0 overflow-hidden rounded-lg sm:h-[72px] sm:w-28"
-                  aria-label={`Show photo ${i + 1}`}
-                  aria-pressed={i === 0 ? 'true' : 'false'}
-                >
-                  <img src={galleryThumb(src)} alt="" loading="lazy" decoding="async" class="pointer-events-none h-full w-full object-cover" />
-                  <span class="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      ) : (
-        <figure class="relative mt-5 overflow-hidden rounded-2xl border border-white/10" data-static>
-          <img src={d.featuredImage} alt={d.title} class="max-h-[760px] w-full object-contain" />
-          {d.isPlaceholderImage && (
-            <span class="absolute left-4 top-4 rounded-lg bg-brand-ink/85 px-2.5 py-1 text-[11px] font-medium text-white">[Placeholder Asset] Production photography lands here.</span>
-          )}
-        </figure>
-      )}
-      {d.metrics.length > 0 && (
-        <div class="mt-8 border-t border-white/10 pt-6">
-          <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">Field figures</h2>
-          <dl class:list={['mt-4 grid gap-3 font-mono', d.metrics.length > 1 && 'sm:grid-cols-2', d.metrics.length >= 3 && 'lg:grid-cols-3']}>
-            {d.metrics.slice(0, 3).map((m) => (
-              <div class="flex flex-col-reverse rounded-xl border border-white/15 bg-white/[0.045] px-4 py-3 sm:px-5 sm:py-4">
-                <dt class="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">{m.label}{!m.verified && <span class="sr-only"> (pending validation)</span>}</dt>
-                <dd class="text-lg font-bold tracking-tight text-white">{m.value}{!m.verified && <span class="text-brand-orange" aria-hidden="true">*</span>}</dd>
-              </div>
-            ))}
-          </dl>
-          <p class="mt-3 font-mono text-[11px] text-neutral-400">
-            * Pending validation — detailed test conditions available under NDA.
-          </p>
-        </div>
-      )}
-    </div>
+    <button class="photo hero-pic" type="button" data-zoom="0" style={`view-transition-name: photo-${project.slug}`} aria-label={`Enlarge photo: ${lead.caption}`}>
+      <Image src={lead.image} alt={lead.caption} widths={[640, 1100, 1700]} sizes="(max-width: 1000px) 100vw, 58vw" format="webp" quality={74} loading="eager" fetchpriority="high" style={`object-position:${focusFor(project.slug)}`} />
+    </button>
   </section>
 
-  <section class="bg-white">
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-3">
-      <article class="min-w-0 lg:col-span-2" data-static>
-        <Prose>
-          <Content />
-        </Prose>
-        {d.architectureLayers && (
-          <div class="mt-6 rounded-2xl bg-brand-coal p-6 text-white sm:p-10">
-            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">System architecture</p>
-            <h2 class="!mt-3 text-2xl font-semibold tracking-[-0.02em] !text-white sm:text-3xl">Overview, layer by layer.</h2>
-            <p class="!mt-2 text-sm leading-relaxed !text-neutral-400">Overview only — per-client internals stay under NDA.</p>
-            <ol class="!mt-7 space-y-0">
-              {d.architectureLayers.map((l, i) => (
-                <li class="flex gap-4 border-t border-white/10 !py-5">
-                  <span class="font-mono text-xs font-bold text-brand-orange">0{i + 1}</span>
-                  <div><h3 class="!m-0 text-sm font-semibold !text-white">{l.layerName}</h3><p class="!mb-0 !mt-1 text-sm leading-relaxed !text-neutral-400">{l.description}</p></div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
+  <section class="on-paper body sect">
+    <div class="wrap cols">
+      <article class="prose">
+        <p class="lede">{d.subtitle}</p>
+        <Content />
       </article>
-      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
-        <div class="rounded-2xl bg-brand-ink p-6 text-white">
-          <h2 class="text-base font-semibold tracking-tight">Need a system like this?</h2>
-          <p class="mt-1.5 text-sm leading-relaxed text-neutral-400">Book a 30-min call with the engineer who built it. {CTA.reply}</p>
-          <a href={CTA.primaryHref} class="group mt-5 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-center text-sm font-semibold text-brand-ink transition-transform duration-150 ease-crisp hover:-translate-y-px active:scale-[0.97]">
-            {CTA.primary}
-            <span aria-hidden="true" class="grid size-5 place-items-center rounded-full bg-brand-orange text-xs leading-none text-white transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-          </a>
-        </div>
-        <div class="rounded-2xl border border-brand-line bg-brand-paper p-6">
-          <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600">Capability modules used</h2>
-          <ul class="mt-3 flex flex-wrap gap-2">
-            {d.capabilityModules.map((m) => <li class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 ring-1 ring-brand-line">{modName(m)}</li>)}
-          </ul>
-        </div>
-        <div class="rounded-2xl border border-brand-line bg-white p-6">
-          <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600">Operating constraints</h2>
-          <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-neutral-700">
-            {d.environmentConstraints.map((c, i) => <li class="flex gap-3"><span class="font-mono text-xs font-bold text-brand-ember">0{i + 1}</span>{c}</li>)}
-          </ul>
-        </div>
-        <div class="rounded-2xl border border-brand-line bg-white p-6">
-          <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600">Deliverables</h2>
-          <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-neutral-700">
-            {d.deliverables.map((x) => <li class="flex gap-2"><span class="font-mono font-bold text-brand-ember" aria-hidden="true">→</span>{x}</li>)}
-          </ul>
+      <aside>
+        <div class="ask">
+          <h2 class="t-s">Need something like this?</h2>
+          <p>Talk it through with an ELG engineer. No preparation needed.</p>
+          <a class="btn btn-gold" href={`/contact?need=${solution.slug}#book`}>{CTA.book}</a>
+          <a class="link small" href={`/contact?need=${solution.slug}#brief`}>{CTA.check}</a>
         </div>
       </aside>
     </div>
   </section>
-  <section class="border-t border-brand-line bg-brand-paper">
-    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-        <h2 class="text-2xl font-semibold tracking-[-0.02em] text-brand-ink sm:text-3xl">Related field evidence</h2>
-        <a href="/case-studies" class="text-sm font-semibold text-brand-ember hover:underline">All case studies →</a>
+
+  <section class="on-silk figures sect">
+    <div class="wrap">
+      <h2 class="t-m">What it had to cope with, and what we delivered</h2>
+      <div class="pair">
+        <div><h3 class="t-s">Conditions on site</h3><ul class="ticks">{d.environmentConstraints.map((c) => <li>{c}</li>)}</ul></div>
+        <div><h3 class="t-s">Delivered</h3><ul class="ticks">{d.deliverables.map((c) => <li>{c}</li>)}</ul></div>
+        <div><h3 class="t-s">In use</h3>
+          <dl class="nums">{d.metrics.map((m) => <div><dd class="wide">{m.value}</dd><dt>{m.label}{!m.verified && <> <span class="pending">pending validation</span></>}</dt></div>)}</dl>
+        </div>
       </div>
-      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {relatedFill.map((s) => (
-          <CaseStudyCard slug={s.slug} title={s.data.title} subtitle={s.data.subtitle} result={s.data.result} industry={s.data.industry} projectType={s.data.projectType} clientPartner={s.data.clientPartner} status={s.data.status} featuredImage={s.data.featuredImage} isPlaceholderImage={s.data.isPlaceholderImage} environmentConstraints={s.data.environmentConstraints} />
-        ))}
-      </div>
+      <p class="small soft note">Figures marked pending validation come from our own project records and have not yet been confirmed by the client. Test conditions are available under NDA.</p>
     </div>
   </section>
-  <CtaBand title="Need a system like this?" lede={`Book a 30-min call with the engineer who built it. ${CTA.reply}`} />
-</BaseLayout>
 
+  <section class="shots on-mask" aria-label="Photos from the project">
+    <div class="wrap shots-head"><h2 class="t-m">From the site</h2><div class="nudge" data-nudge hidden><button type="button" class="btn btn-line" data-dir="-1">Back</button><button type="button" class="btn btn-line" data-dir="1">Next</button></div></div>
+    <ul class="strip" data-strip tabindex="0" aria-label="Project photos, scrollable">
+      {more.map((p, i) => <li><button type="button" class="photo" data-zoom={i + 1} aria-label={`Enlarge photo: ${p.caption}`}><Image src={p.image} alt={p.caption} height={520} width={Math.round((520 * p.image.width) / p.image.height)} densities={[1, 1.6]} format="webp" quality={72} loading="lazy" /></button><p>{p.caption}</p></li>)}
+    </ul>
+  </section>
+
+  {layers.length > 0 && (
+    <section class="on-mask arch sect" data-arch>
+      <div class="wrap arch-grid">
+        <div class="stack" aria-hidden="true">{layers.map((l, i) => <span style={`--n:${layers.length - 1 - i}`} data-sheet={i}><b>{l.layerName}</b></span>)}</div>
+        <div>
+          <h2 class="t-m">How it fits together</h2>
+          <ol class="layers">{layers.map((l, i) => <li data-layer={i}><h3 class="t-s">{l.layerName}</h3><p class="soft">{l.description}</p></li>)}</ol>
+          <p class="small soft">An overview only. Client internals stay under NDA.</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="on-silk sect">
+    <div class="wrap">
+      <div class="next-head"><h2 class="t-m">Related projects</h2><a class="link" href="/case-studies">All 12 projects</a></div>
+      <ul class="rel">{related.map((c) => <li><ProjectCard project={c} /></li>)}</ul>
+    </div>
+  </section>
+  <section class="on-mask last"><div class="wrap"><h2 class="t-l">Want {short ? 'one of these' : 'this'} for your {d.industry.includes('Motorsport') ? 'machines' : 'site'}?</h2><div class="row"><a class="btn btn-gold" href={`/contact?need=${solution.slug}#book`}>{CTA.book}</a><a class="btn btn-line" href={`/solutions/${solution.slug}`}>How {solution.name.replace(/^[A-Z](?!I)/, (m) => m.toLowerCase())} works</a></div></div></section>
+
+  <dialog class="viewer" data-viewer aria-label="Photo viewer">
+    <figure><img alt="" data-view-img /><figcaption><span data-view-cap></span><span class="n" data-view-n></span></figcaption></figure>
+    <div class="view-acts"><button type="button" class="btn btn-line" data-view="-1">Back</button><button type="button" class="btn btn-line" data-view="1">Next</button><button type="button" class="btn btn-gold" data-view-close>Close</button></div>
+    <script type="application/json" data-view-data set:html={JSON.stringify(photos.map((p, i) => ({ src: large[i].src, cap: p.caption })))} />
+  </dialog>
+</Layout>
+<script>import '@/scripts/project';</script>
 <style>
-  .gallery-stage { touch-action: pan-y; }
-  .gallery-nav {
-    position: absolute;
-    top: calc(50% - 22px);
-    z-index: 10;
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border-radius: 999px;
-    background: rgb(0 0 0 / 0.55);
-    color: #fff;
-    font-size: 1rem;
-    backdrop-filter: blur(6px);
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease;
-  }
-  .gallery-nav:active { transform: scale(0.97); }
-  .gallery-thumbs {
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
-  }
-  .gallery-thumb {
-    scroll-snap-align: center;
-    border: 1px solid rgb(255 255 255 / 0.15);
-    opacity: 0.65;
-    transition: opacity 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  .gallery-thumb:active { transform: scale(0.97); }
-  .gallery-thumb[aria-pressed='true'] {
-    opacity: 1;
-    border-color: #d95f16;
-    box-shadow: 0 0 0 2px rgb(217 95 22 / 0.35);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .gallery-nav:hover { background: rgb(0 0 0 / 0.75); }
-    .gallery-thumb:hover { opacity: 1; }
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: min(100svh, 56rem); }
+  .hero-in { width: auto; margin: 0; padding: 8.5rem clamp(1.5rem, 3vw, 3rem) 4.5rem var(--gut); display: grid; gap: 1.5rem; align-content: end; }
+  .title { font-size: clamp(2.1rem, 3.7vw, 3.7rem); } .result { color: #ffe0a0; max-width: 26ch; }
+  dl { display: grid; gap: .75rem; margin-top: 1rem; } .hero dl > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; } .hero dt { color: var(--mint); } dd { margin: 0; font-weight: 560; }
+  .hero-pic { position: relative; border: 0; padding: 0; margin: 84px 12px 28px 0; border-radius: 14px; cursor: zoom-in; } .hero-pic :global(img) { position: absolute; inset: 0; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 3rem clamp(3rem, 8vw, 8rem); }
+  .prose { display: grid; gap: 1.1rem; justify-items: start; } .prose .lede { max-width: 44ch; margin-bottom: 1.5rem; color: var(--ink); }
+  .prose :global(h2) { font-size: clamp(1.5rem, 2.1vw, 2rem); margin-top: 1.75rem; } .prose :global(p) { font-size: 1.125rem; line-height: 1.65; }
+  .ask { position: sticky; top: 6.5rem; display: grid; gap: 1rem; padding: 1.75rem; border-radius: 14px; background: var(--mask); color: #fff; justify-items: start; } .ask .btn { width: 100%; }
+  .figures .wrap { display: grid; gap: 2.5rem; } .figures h2 { max-width: 24ch; }
+  .pair { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem clamp(1.5rem, 4vw, 4rem); } .pair h3 { margin-bottom: 1.1rem; }
+  .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; border: 3.5px solid var(--gold); background: var(--ink); }
+  .nums { gap: 1.35rem; margin: 0; } .nums > div { display: grid; } .nums dd { font-size: clamp(1.375rem, 1.9vw, 1.875rem); font-weight: 620; } .nums dt { grid-row: 2; color: var(--ink-2); }
+  .shots { padding-top: clamp(4rem, 8vw, 7rem); overflow: clip; } .shots-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; } .nudge { display: flex; gap: .5rem; }
+  .strip { display: flex; gap: 1rem; padding: 0 var(--gut) 1.5rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-color: var(--trace) transparent; }
+  .strip li { flex: none; scroll-snap-align: start; } .strip button { border: 0; padding: 0; border-radius: 12px; cursor: zoom-in; display: block; height: clamp(17rem, 40vw, 30rem); } .strip :global(img) { height: 100%; width: auto; max-width: none; transition: transform 700ms var(--ease); }
+  .strip p { margin-top: .75rem; max-width: 34ch; color: #d2e6dd; font-size: .9875rem; }
+  @media (hover: hover) { .strip button:hover :global(img) { transform: scale(1.03); } }
+  .arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; } .arch h2 { margin-bottom: 1.75rem; }
+  .layers li { padding: 1rem 0 1rem 1.25rem; border-left: 3px solid var(--mask-lift); transition: border-color 220ms ease; } .layers li[data-on] { border-color: var(--gold); } .layers p { margin-top: .25rem; } .layers + p { margin-top: 1.5rem; }
+  .stack { position: relative; height: 30rem; perspective: 1400px; transform-style: preserve-3d; }
+  .stack span { position: absolute; left: 14%; top: 42%; width: 64%; aspect-ratio: 3/2; border-radius: 12px; border: 3px solid var(--gold); background: linear-gradient(var(--trace), var(--trace)) 12% 30% / 45% 3px no-repeat, linear-gradient(var(--trace), var(--trace)) 80% 66% / 50% 3px no-repeat, radial-gradient(circle, var(--gold) 4px, transparent 5px) 0 0 / 25% 33%, var(--mask-lift); display: grid; align-items: end; padding: .9rem 1.1rem; transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc(var(--n) * var(--gap, 14px) - 40px)); transition: transform 700ms var(--ease), background-color 220ms ease; }
+  .stack b { white-space: nowrap; font-size: clamp(.8rem, 1.2vw, 1.05rem); font-weight: 620; background: var(--mask-lift); justify-self: start; padding: .1em .4em; margin-left: -.4em; }
+  .arch[data-in] .stack span { --gap: 74px; } .stack span[data-on] { background-color: #147257; transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc(var(--n) * var(--gap, 14px) - 40px)) translate(-5%, 8%); }
+  .next-head a { white-space: nowrap; } .next-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 2rem; } .rel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem 1.5rem; }
+  .last { padding-block: clamp(5rem, 9vw, 8rem); } .last .wrap { display: grid; gap: 2rem; }
+  .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 1rem; background: var(--mask-deep); color: #fff; } .viewer[open] { display: grid; grid-template-rows: 1fr auto; gap: 1rem; animation: dim 220ms ease; } @keyframes dim { from { opacity: 0; } }
+  .viewer figure { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .75rem; justify-items: center; } .viewer img { max-height: 100%; min-height: 0; object-fit: contain; border-radius: 10px; }
+  figcaption { display: flex; gap: 1.5rem; } .n { color: var(--mint); font-variant-numeric: tabular-nums; } .view-acts { display: flex; justify-content: center; gap: .5rem; } .viewer .btn-line:hover { background: #fff; color: var(--ink); }
+  @media (max-width: 1000px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; } .hero-in { padding: 7rem var(--gut) 2rem; } .hero-pic { margin: 0 var(--gut) 3rem; aspect-ratio: 4/3; }
+    .cols, .arch-grid { grid-template-columns: 1fr; } .ask { position: static; } .pair { grid-template-columns: 1fr; } .stack { height: 24rem; } .rel { grid-template-columns: 1fr; }
+    .strip button { height: 17rem; } .nudge { display: none; }
   }
 </style>
-
-<script>
-  // Field-gallery viewer. Click/tap and swipe get a short blur-crossfade;
-  // keyboard (← →) swaps instantly, since animating repeated key presses
-  // makes them feel slow. Each new image is decoded before it is shown, and
-  // a token drops stale loads when someone pages quickly.
-  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
-    const main = gallery.querySelector<HTMLImageElement>('[data-main]');
-    const stage = gallery.querySelector<HTMLElement>('[data-stage]');
-    const strip = gallery.querySelector<HTMLElement>('[data-thumbs]');
-    const count = gallery.querySelector<HTMLElement>('[data-count]');
-    const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-thumb]'));
-    if (!main || thumbs.length < 2) return;
-    const total = String(thumbs.length).padStart(2, '0');
-    let current = 0;
-    let token = 0;
-
-    const preload = (index: number) => {
-      const src = thumbs[(index + thumbs.length) % thumbs.length]?.dataset.src;
-      if (src) new Image().src = src;
-    };
-
-    const show = async (next: number, animate: boolean) => {
-      const index = (next + thumbs.length) % thumbs.length;
-      if (index === current) return;
-      current = index;
-      const mine = ++token;
-      const thumb = thumbs[index];
-      thumbs.forEach((t, i) => t.setAttribute('aria-pressed', i === index ? 'true' : 'false'));
-      if (count) count.textContent = `${String(index + 1).padStart(2, '0')} / ${total}`;
-      if (strip) {
-        const left = thumb.offsetLeft - strip.clientWidth / 2 + thumb.offsetWidth / 2;
-        strip.scrollTo({ left, behavior: animate && !reduceMotion.matches ? 'smooth' : 'auto' });
-      }
-      const loader = new Image();
-      loader.src = thumb.dataset.src ?? '';
-      try { await loader.decode(); } catch { /* show it anyway */ }
-      if (mine !== token) return;
-      main.src = loader.src;
-      main.alt = thumb.dataset.alt ?? '';
-      if (animate) {
-        const from = reduceMotion.matches ? { opacity: 0.4 } : { opacity: 0.4, filter: 'blur(4px)' };
-        const to = reduceMotion.matches ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' };
-        main.getAnimations().forEach((a) => a.cancel());
-        main.animate([from, to], { duration: 200, easing: EASE });
-      }
-      preload(index + 1);
-      preload(index - 1);
-    };
-
-    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i, true)));
-    gallery.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1, true));
-    gallery.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1, true));
-
-    gallery.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') { event.preventDefault(); show(current + 1, false); }
-      if (event.key === 'ArrowLeft') { event.preventDefault(); show(current - 1, false); }
-    });
-
-    // Touch swipe: distance or a quick flick (velocity) both count.
-    let startX = 0;
-    let startTime = 0;
-    let tracking = false;
-    stage?.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'touch' || tracking) return;
-      tracking = true;
-      startX = event.clientX;
-      startTime = performance.now();
-    });
-    stage?.addEventListener('pointerup', (event) => {
-      if (!tracking) return;
-      tracking = false;
-      const dx = event.clientX - startX;
-      const velocity = Math.abs(dx) / Math.max(1, performance.now() - startTime);
-      if (Math.abs(dx) > 40 || (Math.abs(dx) > 10 && velocity > 0.11)) show(current + (dx < 0 ? 1 : -1), true);
-    });
-    stage?.addEventListener('pointercancel', () => { tracking = false; });
-
-    preload(1);
-  });
-</script>

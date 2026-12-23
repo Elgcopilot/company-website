@@ -1,6 +1,4 @@
-# Embedded Linux Group — https://www.embeddedlinuxgroup.com
-# Private pages (login, investors, previews) carry a noindex tag instead of a block here,
-# so crawlers can read it.
+# Private pages carry a noindex tag instead of a block here, so crawlers can read it.
 User-agent: *
 Allow: /
 

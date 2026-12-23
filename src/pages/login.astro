@@ -1,60 +1,8 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/PageHero.astro';
+import Layout from '@/layouts/Layout.astro';
 import { COMPANY } from '@/data/company';
 ---
-
-<BaseLayout
-  noindex
-  title="Client Login — Telemetry & Docs Gateway"
-  description="Authorized ELG clients and partners: access telemetry streams and board documentation."
->
-  <PageHero
-    eyebrow="Client Access"
-    title="ELG Client Portal & Telemetry Hub."
-    lede="Enter your authorized organization credentials or contact your project lead for access."
-  />
-  <section class="bg-brand-mist">
-    <div class="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
-      <form
-        class="rounded-xl border border-brand-line bg-white p-6 sm:p-8"
-        aria-label="Client login"
-        onsubmit="return false;"
-      >
-        <label class="block text-xs font-semibold" for="org-email">
-          Organization email
-          <input
-            id="org-email"
-            type="email"
-            required
-            autocomplete="email"
-            placeholder="you@client-company.com"
-            class="mt-1.5 w-full rounded-md border border-brand-line bg-white px-3 py-2.5 text-sm outline-none transition duration-150 ease-crisp focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20"
-          />
-        </label>
-        <label class="mt-4 block text-xs font-semibold" for="org-pass">
-          Password
-          <input
-            id="org-pass"
-            type="password"
-            required
-            autocomplete="current-password"
-            placeholder="••••••••"
-            class="mt-1.5 w-full rounded-md border border-brand-line bg-white px-3 py-2.5 text-sm outline-none transition duration-150 ease-crisp focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20"
-          />
-        </label>
-        <button
-          type="submit"
-          class="mt-6 w-full rounded-full bg-brand-ink px-4 py-2.5 text-sm font-semibold text-white transition duration-150 ease-crisp hover:-translate-y-px hover:bg-black active:scale-[0.97]"
-        >
-          Sign in
-        </button>
-        <p class="mt-4 text-center text-xs leading-relaxed text-neutral-500">
-          Phase 1: gateway only — live telemetry access is provisioned per project.
-          Need access? Contact your project lead or
-          <a class="font-semibold text-brand-ember hover:underline" href={`mailto:${COMPANY.email}`}> {COMPANY.email}</a>.
-        </p>
-      </form>
-    </div>
-  </section>
-</BaseLayout>
+<Layout dock={false} noindex title="Client Access | ELG" description="Live telemetry and documentation access for ELG clients is set up per project.">
+  <section class="on-mask one"><div class="wrap"><h1 class="t-l">Client access is set up per project.</h1><p class="lede">Your project lead gives you a direct link and credentials for your telemetry and board documentation. Lost them, or need access for a colleague? We will sort it out.</p><div class="row"><a class="btn btn-gold" href={`mailto:${COMPANY.email}?subject=Client%20access%20request`}>Email us for access</a><a class="btn btn-line" href={COMPANY.lineUrl}>Message us on LINE</a></div></div></section>
+</Layout>
+<style>.one { min-height: 86svh; display: grid; align-items: end; padding-block: 9rem 5rem; } .wrap { display: grid; gap: 1.5rem; } h1 { max-width: 14ch; }</style>

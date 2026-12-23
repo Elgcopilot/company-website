@@ -1,51 +1,71 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/PageHero.astro';
-import CtaBand from '@/components/CtaBand.astro';
-import CaseStudyFilters from '@/components/react/CaseStudyFilters';
+import Layout from '@/layouts/Layout.astro';
+import Close from '@/components/Close.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { INDUSTRIES } from '@/data/industries';
+import { url, breadcrumbs } from '@/data/seo';
 
-const studies = (await getCollection('case-studies'))
-  .sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
-const items = studies.map((s) => ({
-  slug: s.slug,
-  title: s.data.title,
-  subtitle: s.data.subtitle,
-  result: s.data.result,
-  industry: s.data.industry,
-  projectType: s.data.projectType,
-  clientPartner: s.data.clientPartner,
-  status: s.data.status,
-  featuredImage: s.data.featuredImage,
-  isPlaceholderImage: s.data.isPlaceholderImage,
-  environmentConstraints: s.data.environmentConstraints,
-}));
+const ORDER = ['isuzu-motorsport-telemetry', 'lg-smart-laundry-iot', 'toyota-racing-telemetry', 'kmitl-edge-ai-agri-board', 'lng-solar-farm-monitoring', 'bee-sync-zigbee-gateway', 'pt-racing-emission-telemetry', 'cooler-master-rc-streaming', 's63-motorsport-telemetry', 'burapha-education-board', 'tera-tail-light-control-board', 'smart-home-automation'];
+const all = (await getCollection('case-studies')).sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
+const groups = INDUSTRIES.map((i) => ({ ...i, n: all.filter((c) => c.data.industry === i.title).length }));
 ---
-
-<BaseLayout
-  fullTitle
-  title="Embedded & IoT Case Studies: ISUZU, LG, Toyota Racing — ELG"
-  description="12 field-deployed ELG systems with photos: motorsport telemetry for ISUZU and Toyota Gazoo Racing Thailand, LG smart laundry IoT, energy monitoring and edge AI."
+<Layout
+  title="Embedded & IoT Case Studies: ISUZU, LG, Toyota Racing | ELG"
+  description="12 field-deployed ELG systems with photos: race telemetry for ISUZU and Toyota Gazoo Racing Thailand, smart laundry for LG, energy sites and edge AI boards."
+  jsonLd={[breadcrumbs([['Projects', '/case-studies']]), { '@type': 'ItemList', name: 'ELG projects', itemListElement: all.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.data.title, url: url(`/case-studies/${c.slug}`) })) }]}
 >
-  <PageHero
-    eyebrow="Field Evidence"
-    title="12 systems in the field, with the photos to show it."
-    lede="12 deployed systems across motorsport, energy, enterprise, agriculture, buildings, education and events. Filter by industry or project type. Each case shows its field photos, and figures the client has not yet confirmed are marked pending validation."
-  />
-  <section class="bg-white">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-      <CaseStudyFilters client:load items={items} />
-      <noscript>
-        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {studies.map((s) => (
-            <article class="rounded-2xl border border-brand-line bg-white p-6">
-              <h3 class="font-semibold tracking-tight"><a href={`/case-studies/${s.slug}`}>{s.data.title}</a></h3>
-              <p class="mt-2 text-sm leading-relaxed text-neutral-600">{s.data.subtitle}</p>
-            </article>
-          ))}
-        </div>
-      </noscript>
+  <section class="top on-silk">
+    <div class="wrap">
+      <h1 class="t-xl"><span class="rise"><span>Twelve systems,</span></span> <span class="rise" style="--d:1"><span>all built, all delivered.</span></span></h1>
+      <p class="lede fade" style="--d:2">Race control, laundromats, gas sites, farms, homes and a product you can buy on Amazon. Pick an industry, or browse them all.</p>
+      <div class="chips fade" style="--d:3" role="group" aria-label="Filter by industry" data-filter hidden>
+        <button type="button" aria-pressed="true" data-f="">All <span>{all.length}</span></button>
+        {groups.map((g) => <button type="button" aria-pressed="false" data-f={g.title}>{g.title} <span>{g.n}</span></button>)}
+      </div>
+      <p class="sr" aria-live="polite" data-count></p>
     </div>
   </section>
-  <CtaBand />
-</BaseLayout>
+  <section class="on-silk list" aria-labelledby="all-projects">
+    <h2 class="sr" id="all-projects">All projects</h2>
+    <ul class="wrap grid" data-grid>
+      {all.map((c, i) => <li data-industry={c.data.industry}><ProjectCard project={c} eager={i < 2} wide={[0, 6, 10].includes(i)} /></li>)}
+    </ul>
+  </section>
+  <Close title="See something close to your problem?" text="Tell us which project looks familiar. We will walk you through how it was built and what yours would need." />
+</Layout>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-filter]')!, buttons = Array.from(box.querySelectorAll('button')), cells = Array.from(document.querySelectorAll<HTMLElement>('[data-industry]'));
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!, count = document.querySelector('[data-count]')!;
+  box.hidden = false;
+  const apply = (f: string, animate = true) => {
+    const run = () => {
+      let n = 0; cells.forEach((c) => { c.hidden = !!f && c.dataset.industry !== f; if (!c.hidden) n++; });
+      grid.toggleAttribute('data-filtered', !!f);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f))); count.textContent = `${n} projects shown`;
+    };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate && !calm && 'startViewTransition' in document) {
+      const name = (on: boolean) => cells.forEach((c, i) => { c.style.viewTransitionName = on ? `cell-${i}` : ''; });
+      name(true); (document as any).startViewTransition(run).finished.finally(() => name(false));
+    } else run();
+    history.replaceState(null, '', f ? `?industry=${encodeURIComponent(f)}` : location.pathname);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.f!)));
+  const q = new URLSearchParams(location.search).get('industry'); if (q && buttons.some((b) => b.dataset.f === q)) apply(q, false);
+</script>
+<style>
+  .top { padding-block: clamp(8.5rem, 15vw, 13rem) clamp(2rem, 4vw, 3.5rem); } .top .wrap { display: grid; gap: 1.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .chips button { min-height: 2.85rem; padding: .5rem 1rem; border: 1.5px solid #8aa89c; border-radius: 8px; background: transparent; font-weight: 560; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms var(--ease); }
+  .chips button:active { transform: scale(.97); } .chips span { color: var(--ink-2); margin-left: .2em; font-variant-numeric: tabular-nums; }
+  .chips [aria-pressed='true'] { background: var(--mask); border-color: var(--mask); color: #fff; } .chips [aria-pressed='true'] span { color: var(--gold); }
+  .list { padding-bottom: clamp(5rem, 9vw, 9rem); }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(2.5rem, 4vw, 4rem) clamp(1rem, 2vw, 1.75rem); }
+  .grid li { grid-column: span 2; } .grid li:is(:nth-child(1), :nth-child(7), :nth-child(11)) { grid-column: span 4; }
+  .grid[data-filtered] li:nth-child(n) { grid-column: span 3; }
+  .grid li:is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7), :nth-child(11), :nth-child(12)) :global(.photo) { aspect-ratio: auto; height: clamp(15rem, 31vw, 31rem); }
+  .grid[data-filtered] li:nth-child(n) :global(.photo) { aspect-ratio: 16/10; height: auto; }
+  @media (max-width: 1000px) { .grid li, .grid li:nth-child(n) { grid-column: span 3; } .grid li:nth-child(n) :global(.photo) { height: auto; aspect-ratio: 4/3; } }
+  @media (max-width: 640px) { .grid li:nth-child(n), .grid[data-filtered] li { grid-column: 1 / -1; } }
+</style>
