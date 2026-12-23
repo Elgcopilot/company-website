@@ -7,10 +7,10 @@ Legal name: Embedded Linux Group Co., Ltd. Short name: ELG. Website: https://www
 ## Short answers
 
 - What does ELG build? The whole connected system: custom circuit boards and sensor inputs, RTOS firmware, embedded Linux (Yocto), IoT gateways and connectivity, cloud pipelines, and the dashboard people use.
-- Who has ELG worked with? Published projects name ISUZU, LG, Toyota Gazoo Racing Thailand, PT Racing Series, S63 Project, Tera, Bee-Sync, Cooler Master, KMITL and Burapha University.
+- Who has ELG worked with? Clients and partners include ISUZU, LG, Toyota Gazoo Racing Thailand, PT Maxnitron Racing Series, arto, S63 Project, Tera, Bee-Sync, Cooler Master, KMITL and Burapha University.
 - How does a project start? A 30-minute call with an engineer, or a free feasibility check, then a pilot from 5 units.
 - How fast does ELG reply? Within one business day. Hours are Monday to Friday, 9:00 to 17:00 (ICT).
-- Are the performance figures confirmed? Figures such as sub-100 ms telemetry latency on the ISUZU project come from ELG's own project records and are marked "pending validation" until the client confirms them.
+- Are the performance figures confirmed? ISUZU has confirmed sub-100 ms telemetry latency on its project. Other figures come from ELG's own project records and are marked "pending validation" until the client confirms them.
 
 ## What ELG builds
 

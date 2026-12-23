@@ -5,7 +5,7 @@ export const INDUSTRIES: Industry[] = [
   {
     slug: 'automotive-motorsport', title: 'Automotive & Motorsport',
     headline: 'Live data from every car to race control.',
-    intro: 'High vibration, high heat and sub-second decisions. Our systems run across professional race weekends with ISUZU and PT Racing Series, and the same discipline serves automotive testing, fleet sensing and regulatory telemetry.',
+    intro: 'High vibration, high heat and sub-second decisions. Our systems run across professional race weekends with ISUZU and PT Maxnitron Racing Series, and the same discipline serves automotive testing, fleet sensing and regulatory telemetry.',
     solution: 'mission-critical-telemetry',
   },
   {

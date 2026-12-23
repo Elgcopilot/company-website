@@ -7,7 +7,7 @@ import { FAQ } from '@/data/faq';
 import { breadcrumbs, faqPage, ORG_ID, url } from '@/data/seo';
 const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
 ---
-<Layout dock={false} title="Book an Engineering Call | Embedded Linux Group, Bangkok" description="Book a 30-minute call with an ELG engineer in Bangkok, send a short brief for a free feasibility check, or message us on LINE. Reply within one business day." jsonLd={[{ '@type': 'ContactPage', url: url('/contact'), name: 'Contact ELG', mainEntity: { '@id': ORG_ID } }, breadcrumbs([['Contact', '/contact']]), faqPage(faq)]}>
+<Layout dock={false} title="Book an Engineering Call | Embedded Linux Group, Bangkok" description="Book a 30-minute call with an ELG engineer in Bangkok, send a short brief for a free feasibility check, or message us on LINE. The first conversation is free." jsonLd={[{ '@type': 'ContactPage', url: url('/contact'), name: 'Contact ELG', mainEntity: { '@id': ORG_ID } }, breadcrumbs([['Contact', '/contact']]), faqPage(faq)]}>
   <section class="top on-steel halftone" style="--next: var(--mist)"><div class="wrap">
     <h1 class="t-xl"><span class="rise"><span>Talk to an engineer.</span></span></h1>
     <p class="lede fade" style="--d:1">Pick whichever is easiest. The first conversation is free, and it is with someone who builds these systems.</p>

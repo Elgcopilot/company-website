@@ -15,7 +15,7 @@ const get = (slug: string) => cases.find((c) => c.slug === slug)!;
 // The five layers, bottom to top, each tied to a project that proves it.
 const LAYERS = [
   { pose: 'sensors', nav: 'Sensors', title: 'It starts with the right board.', text: 'We design the circuit boards and sensor inputs for the heat, vibration and wiring you actually have.', proof: ['kmitl-edge-ai-agri-board', 'See the board we built with KMITL'] },
-  { pose: 'controller', nav: 'Firmware', title: 'Firmware keeps every signal on time.', text: 'Control loops and drivers written to meet hard deadlines, so readings from different sensors line up.', proof: ['pt-racing-emission-telemetry', 'See the smoke detector for PT Racing Series'] },
+  { pose: 'controller', nav: 'Firmware', title: 'Firmware keeps every signal on time.', text: 'Control loops and drivers written to meet hard deadlines, so readings from different sensors line up.', proof: ['pt-racing-emission-telemetry', 'See the smoke detector for PT Maxnitron Racing Series'] },
   { pose: 'linux', nav: 'Linux', title: 'It keeps working when the link drops.', text: 'Embedded Linux processes and stores data on site, then catches up when the connection returns.', proof: ['lng-solar-farm-monitoring', 'See the LNG and solar farm sites'] },
   { pose: 'radio', nav: 'Radio and cloud', title: 'Data gets out, even from difficult places.', text: 'Cellular, serial, CAN-Bus or Modbus in; a live stream and a searchable history out.', proof: ['lg-smart-laundry-iot', 'See the laundry platform for LG'] },
   { pose: 'screen', nav: 'Dashboard', title: 'Your team sees it and acts.', text: 'This is the real ISUZU race dashboard. Officials watch every car live and get a log entry the moment a limit is broken.', proof: ['isuzu-motorsport-telemetry', 'See the ISUZU project'] },
@@ -29,7 +29,7 @@ const SHOW = [
 ];
 const rest = cases.filter((c) => !SHOW.some((s) => s.slug === c.slug)).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
 const LOGOS = [
-  ['isuzu.png', 'ISUZU'], ['lg.png', 'LG'], ['toyota-trd.png', 'Toyota Racing Development'], ['pt.png', 'PT Maxnitron Racing Series'],
+  ['isuzu.png', 'ISUZU'], ['lg.png', 'LG'], ['toyota-trd.png', 'Toyota Racing Development'], ['arto.png', 'arto'], ['pt.png', 'PT Maxnitron Racing Series'],
   ['tera.png', 'Tera'], ['burapha-university.png', 'Burapha University'], ['kmitl-160.png', 'KMITL'],
 ];
 const STEPS = [
@@ -106,7 +106,7 @@ const STEPS = [
                 <h3 class="t-m">{s.client}</h3>
                 <p class="t-s wide">{s.line}</p>
                 <p class="soft">{c.data.subtitle}</p>
-                {s.fact && <p class="small fact">{s.fact} <span class="pending">pending validation</span></p>}
+                {s.fact && <p class="small fact">{s.fact}{!c.data.metrics[0].verified && <> <span class="pending">pending validation</span></>}</p>}
                 <span class="btn btn-ink">Read the {s.client.split(' ')[0]} project</span>
               </div>
               <div class="photo plate-pic"><Image src={p.image} alt={p.caption} widths={[640, 1000, 1500]} sizes="(max-width: 900px) 100vw, 60vw" format="webp" quality={72} loading="lazy" style={s.slug.startsWith('bee') ? 'object-fit:contain;background:#fff' : `object-position:${focusFor(s.slug)}`} /></div>
@@ -208,8 +208,8 @@ const STEPS = [
 
   .work { padding-top: clamp(5rem, 9vw, 9rem); }
   .work-head { display: grid; gap: 2.5rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
-  .logos { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem clamp(1.75rem, 4vw, 4rem); }
-  .logos img { height: 46px; width: auto; max-width: 150px; object-fit: contain; mix-blend-mode: multiply; }
+  .logos { display: grid; grid-template-columns: repeat(8, auto); justify-content: space-between; align-items: center; gap: 1.5rem clamp(1rem, 2.6vw, 3rem); }
+  .logos img { height: 44px; width: auto; max-width: min(130px, 9.4vw); object-fit: contain; mix-blend-mode: multiply; } .logos img[alt='arto'] { height: 32px; }
   .deck { padding-inline: 12px; }
   .plate { position: sticky; top: calc(12px + var(--i) * 10px); margin-bottom: 12px; }
   .plate-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: min(calc(100svh - 64px), 52rem); border-radius: var(--round); overflow: hidden; background: var(--paper); text-decoration: none; transform-origin: 50% 0; box-shadow: 0 -1px 0 var(--line), 0 -24px 48px -32px rgb(20 24 29 / .3); will-change: transform; }
@@ -264,7 +264,7 @@ const STEPS = [
     .beat:not(.hero) { align-items: end; min-height: 108svh; padding-bottom: 7rem; }
     .say { max-width: none; padding: 1.35rem; border-radius: var(--round); background: rgb(255 255 255 / .92); gap: .8rem; }
     .pads { display: none; }
-    .logos img { height: 36px; max-width: 116px; }
+    .logos { grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 1.5rem 1rem; } .logos img { height: 34px; max-width: 100%; } .logos img[alt='arto'] { height: 24px; }
     .plate { position: static; } .plate-in { grid-template-columns: 1fr; min-height: 0; } .plate-pic { order: -1; aspect-ratio: 4/3; }
     .more, .picker, .faq-grid { grid-template-columns: 1fr; } .more li a { grid-template-columns: 1fr; } .more :global(.peek) { display: none; }
     .steps { grid-template-columns: 1fr; padding: 0; gap: 2.25rem; } .steps li { padding-left: 4.25rem; } .steps i { top: 0; } .steps li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 42px; bottom: -2.25rem; width: 4px; background: var(--signal); } .trace { display: none; }

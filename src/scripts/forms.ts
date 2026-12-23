@@ -38,7 +38,7 @@ form.addEventListener('submit', async (e) => {
   if (!sent) mail();
   done.querySelector('[data-done-title]')!.textContent = sent ? 'Sent. Thank you.' : 'One more step: press send in your email app.';
   done.querySelector('[data-done-text]')!.textContent = sent
-    ? kind === 'investor' ? 'We review each request individually and reply by email.' : 'An ELG engineer will reply within one business day.'
+    ? kind === 'investor' ? 'We review each request individually and reply by email.' : 'An ELG engineer will read it and reply by email.'
     : `Your message is written out and ready. If no email window opened, write to ${COMPANY.email}.`;
   form.hidden = true; done.hidden = false; done.focus();
 });

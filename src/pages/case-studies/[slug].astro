@@ -73,7 +73,7 @@ const layers = [...d.architectureLayers].reverse();
           <dl class="nums">{d.metrics.map((m) => <div><dd class="wide">{m.value}</dd><dt>{m.label}{!m.verified && <> <span class="pending">pending validation</span></>}</dt></div>)}</dl>
         </div>
       </div>
-      <p class="small soft note">Figures marked pending validation come from our own project records and have not yet been confirmed by the client. Test conditions are available under NDA.</p>
+      {d.metrics.some((m) => !m.verified) && <p class="small soft note">Figures marked pending validation come from our own project records and have not yet been confirmed by the client. Test conditions are available under NDA.</p>}
     </div>
   </section>
 
