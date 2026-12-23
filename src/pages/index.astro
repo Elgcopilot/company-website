@@ -57,7 +57,7 @@ const STEPS = [
     <div class="beats">
       <div class="beat hero" data-pose="bird">
         <div class="wrap">
-          <h1 class="t-xl"><span class="rise"><span>Your machines,</span></span> <span class="rise" style="--d:1"><span>live on</span></span> <span class="rise" style="--d:2"><span>one screen.</span></span></h1>
+          <h1 class="t-xl"><span class="rise"><span>From sensor</span></span> <span class="rise" style="--d:1"><span>to dashboard,</span></span> <span class="rise" style="--d:2"><span>built by one team.</span></span></h1>
           <p class="lede fade" style="--d:3">ELG designs the circuit boards, firmware, embedded Linux and dashboards that get reliable data out of race cars, laundromats, gas sites and farms. One Bangkok team, from first prototype to working system.</p>
           <div class="row fade" style="--d:4"><a class="btn btn-signal" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href="/case-studies">See 12 projects</a></div>
           <p class="who soft fade" style="--d:5">Trusted by ISUZU, LG and Toyota Gazoo Racing Thailand</p>
@@ -260,6 +260,7 @@ const STEPS = [
   @media (max-width: 900px) {
     .stage::after { background: linear-gradient(0deg, var(--mist) 26%, transparent 52%); }
     .poster { object-position: 50% 0; }
+    .hero h1 { font-size: clamp(2.2rem, 12.2vw, 5rem); }
     .hero { align-items: end; padding-block: 48svh 1.5rem; margin-bottom: 20svh; min-height: 100svh; } .hero .wrap { gap: 1.05rem; } .hero .btn { flex: 1 1 auto; padding-inline: 1rem; white-space: nowrap; }
     .beat:not(.hero) { align-items: end; min-height: 108svh; padding-bottom: 7rem; }
     .say { max-width: none; padding: 1.35rem; border-radius: var(--round); background: rgb(255 255 255 / .92); gap: .8rem; }
