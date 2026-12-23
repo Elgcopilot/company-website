@@ -4,7 +4,7 @@
  * Every shape is stored on the GPU; scrolling only moves one number.
  */
 import * as THREE from 'three';
-import { BIRD_PATH } from '@/data/bird';
+import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 import type { Device, Pose } from './device';
 
 type RGB = [number, number, number];
@@ -12,6 +12,8 @@ const INK: RGB = [20, 24, 29], SIGNAL: RGB = [255, 75, 31], GREY: RGB = [120, 13
 interface Cloud { p: Float32Array; c: Uint8Array; } // c: r, g, b, size
 interface Part { geo: THREE.BufferGeometry; at?: THREE.Matrix4; weight?: number; warp?: (v: THREE.Vector3) => void; paint?: (v: THREE.Vector3, n: THREE.Vector3) => RGB | null; }
 
+/** Marks dots that are still streaming in and do not belong to the bird yet. */
+const LOOSE = 9;
 const LIGHT = new THREE.Vector3(-0.45, 0.8, 0.5).normalize();
 
 /** Even dots over the surfaces of a set of parts, plus denser dots on their edges. */
@@ -77,26 +79,26 @@ function carParts(): Part[] {
   return parts;
 }
 
-/** Bird points: x/y/z for the body; for wings, distance along and out from the hinge. */
+/** Bird points in mark units: x/y/z for the body; for wings, distance along and out from the hinge. */
 function bird(count: number) {
   const S = 6, W = 96 * S, H = 104 * S, el = document.createElement('canvas'); el.width = W; el.height = H;
   const c = el.getContext('2d', { willReadFrequently: true })!, draw = (blur: number) => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.filter = blur ? `blur(${blur}px)` : 'none'; c.setTransform(S, 0, 0, S, 0, -24 * S); c.fill(new Path2D(BIRD_PATH)); return c.getImageData(0, 0, W, H).data; };
-  const hard = draw(0), soft = draw(22), K = 0.064, X = (x: number) => (x - 47) * K, Y = (y: number) => (76 - y) * K + 2.35;
-  const A = [48.7, 55.5], B = [57, 64.5], L = Math.hypot(B[0] - A[0], B[1] - A[1]), ax = (B[0] - A[0]) / L, ay = (B[1] - A[1]) / L;
+  const hard = draw(0), soft = draw(22);
+  const A = HINGE.a, B = HINGE.b, L = Math.hypot(B[0] - A[0], B[1] - A[1]), ax = (B[0] - A[0]) / L, ay = (B[1] - A[1]) / L;
   const p = new Float32Array(count * 3), col = new Uint8Array(count * 4), wing = new Float32Array(count), loose = Math.floor(count * 0.2);
   for (let i = 0; i < count; ) {
     if (i < loose) { // signals still streaming in from the left, on a grid that loosens near the bird
       const t = Math.pow(Math.random(), 0.75), g = 0.21, a = Math.random(), j = t * t * 0.32;
       const x = Math.round((-13 + t * 14.4) / g) * g + (Math.random() - 0.5) * j, y = Math.round((-1.5 + a * 2.6 + t * t * 2.1 + Math.sin(t * 7 + a * 3) * 0.32) / g) * g + (Math.random() - 0.5) * j;
-      p.set([x, y, -1.2 + (Math.random() - 0.5) * 1.4], i * 3); col.set([...(Math.random() < 0.1 ? SIGNAL : INK), 26 + t * 74], i * 4); i++; continue;
+      p.set([x, y, -1.2 + (Math.random() - 0.5) * 1.4], i * 3); wing[i] = LOOSE; col.set([...(Math.random() < 0.1 ? SIGNAL : INK), 26 + t * 74], i * 4); i++; continue;
     }
     const px = (Math.random() * W) | 0, py = (Math.random() * H) | 0, k = (py * W + px) * 4 + 3; if (hard[k] < 128) continue;
-    const x = px / S, y = py / S + 24, thick = Math.pow(soft[k] / 255, 1.6) * 9 * K, isWing = (x - A[0]) * ay - (y - A[1]) * ax > 0 && y < 66;
-    if (isWing) { const rx = x - A[0], ry = y - A[1]; p.set([(rx * ax + ry * ay) * K, (rx * ay - ry * ax) * K, 0], i * 3); wing[i] = Math.random() > 0.5 ? 1 : -1; }
-    else p.set([X(x), Y(y), (Math.random() + Math.random() - 1) * thick], i * 3);
-    col.set([...(Math.random() < (isWing ? 0.42 : 0.05) ? SIGNAL : INK), 110 + Math.random() * 110], i * 4); i++;
+    const x = px / S, y = py / S + 24, thick = Math.pow(soft[k] / 255, 1.6) * 9, isWing = onWing(x, y);
+    if (isWing) { const rx = x - A[0], ry = y - A[1]; p.set([rx * ax + ry * ay, rx * ay - ry * ax, 0], i * 3); wing[i] = Math.random() > 0.5 ? 1 : -1; }
+    else p.set([x, y, (Math.random() + Math.random() - 1) * thick], i * 3);
+    col.set([...(Math.random() < (isWing ? 0.42 : 0.06 * Math.min(1, Math.max(0, (y - 62) / 26))) ? SIGNAL : INK), 110 + Math.random() * 110], i * 4); i++;
   }
-  return { p, c: col, wing, hinge: new THREE.Vector4(X(A[0]), Y(A[1]), ax, -ay) };
+  return { p, c: col, wing, hinge: new THREE.Vector4(A[0], A[1], ax, ay) };
 }
 
 export class Dots {
@@ -121,14 +123,20 @@ export class Dots {
       vertexShader: `
         attribute vec3 p1, p2, p3; attribute vec4 c0, c1, c2, c3; attribute float seed, wing;
         uniform float time, shape, born, cut, dpr, glass, aspect; uniform vec2 mouse; uniform vec4 hinge; varying vec4 tint;
+        ${BIRD_LIFE}
         float turn(float t){ return smoothstep(seed*.4, .6 + seed*.4, t); }
         void main(){
           vec3 p0 = position;
-          if (wing != 0.) {
-            float beat = .5 + sin(time*10. - position.y*.7)*.6, r = position.y*1.12;
-            p0 = vec3(hinge.x + hinge.z*position.x - hinge.w*r*cos(beat), hinge.y + hinge.w*position.x + hinge.z*r*cos(beat), r*sin(beat)*wing + wing*.1);
+          if (wing > 2.) {
+            p0 += vec3(sin(time*.9 + p0.y*1.4), sin(time*1.1 + p0.x*.55)*1.6, 0.)*.09; // the stream drifts
+          } else {
+            if (wing != 0.) {
+              float beat = .42 + sin(time*10. - position.y*.045)*.43, r = position.y*1.12;
+              p0 = vec3(hinge.x + hinge.z*position.x + hinge.w*r*cos(beat), hinge.y + hinge.w*position.x - hinge.z*r*cos(beat), r*sin(beat)*wing + wing*1.6);
+            } else p0 = birdLife(p0, time);
+            p0 = birdHover(p0, time);
+            p0 = vec3((p0.x - 47.)*.064, (76. - p0.y)*.064 + 2.35, p0.z*.064);
           }
-          p0.y += sin(time*1.3)*.09;
           float f1 = turn(shape), f2 = turn(shape-1.), f3 = turn(shape-2.), f0 = smoothstep(seed*.5, .5+seed*.5, born);
           vec3 a = vec3(-15. + fract(seed*7.)*9., fract(seed*31.)*9. - 3., fract(seed*53.)*6. - 3.);
           vec3 q = mix(mix(mix(mix(a, p0, f0), p1, f1), p2, f2), p3, f3);

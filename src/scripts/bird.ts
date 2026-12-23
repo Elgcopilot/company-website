@@ -1,6 +1,6 @@
 /** The ELG hummingbird, assembled from ink and signal dots, wings beating. */
 import * as THREE from 'three';
-import { BIRD_PATH } from '@/data/bird';
+import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 
 export function mountBird(host: HTMLElement) {
   const S = 6, W = 96 * S, H = 104 * S;
@@ -13,14 +13,14 @@ export function mountBird(host: HTMLElement) {
   const soft = c.getImageData(0, 0, W, H).data;
 
   // wing hinge, in mark units
-  const A = [48.7, 55.5], B = [57, 64.5], L = Math.hypot(B[0] - A[0], B[1] - A[1]), ax = (B[0] - A[0]) / L, ay = (B[1] - A[1]) / L;
+  const A = HINGE.a, B = HINGE.b, L = Math.hypot(B[0] - A[0], B[1] - A[1]), ax = (B[0] - A[0]) / L, ay = (B[1] - A[1]) / L;
   const target: number[] = [], start: number[] = [], wing: number[] = [], seed: number[] = [];
   const small = host.clientWidth < 700, want = small ? 7000 : 15000;
   for (let tries = 0; target.length / 3 < want && tries < 900000; tries++) {
     const px = (Math.random() * W) | 0, py = (Math.random() * H) | 0, i = (py * W + px) * 4 + 3;
     if (solid[i] < 128) continue;
     const x = px / S, y = py / S + 24, thick = Math.pow(soft[i] / 255, 1.6) * 9;
-    const side = (x - A[0]) * ay - (y - A[1]) * ax, isWing = side > 0 && y < 66;
+    const isWing = onWing(x, y);
     if (isWing) {
       const rx = x - A[0], ry = y - A[1];
       target.push(rx * ax + ry * ay, rx * ay - ry * ax, 0); wing.push(Math.random() > 0.5 ? 1 : -1);
@@ -36,19 +36,20 @@ export function mountBird(host: HTMLElement) {
     uniforms: { time: { value: 0 }, form: { value: 0 }, scale: { value: 1 }, hinge: { value: new THREE.Vector4(A[0], A[1], ax, ay) } },
     vertexShader: `
       attribute vec3 start; attribute float wing, seed; uniform float time, form, scale; uniform vec4 hinge; varying float lit; varying float f; varying float hot;
+      ${BIRD_LIFE}
       void main(){
-        hot = step(wing != 0. ? .6 : .95, fract(seed*91.7));
+        hot = step(wing != 0. ? .6 : 1. - .06*clamp((position.y - 62.)/26., 0., 1.), fract(seed*91.7));
         vec3 p = position;
         if (wing != 0.) {
-          float beat = .62 + sin(time*11. - position.y*.05)*.62, b = position.y*1.16;
+          float beat = .42 + sin(time*11. - position.y*.05)*.43, b = position.y*1.16;
           float inPlane = b*cos(beat), z = b*sin(beat)*wing;
           p = vec3(hinge.x + hinge.z*position.x + hinge.w*inPlane, hinge.y + hinge.w*position.x - hinge.z*inPlane, z + wing*2.);
-        }
+        } else p = birdLife(p, time);
+        p = birdHover(p, time);
         p = vec3(p.x - 46., -(p.y - 72.), p.z);
         f = smoothstep(seed*.45, .55 + seed*.45, form);
         vec3 q = mix(start, p, f);
         q += (1.-f)*vec3(sin(time*.5+seed*20.), cos(time*.4+seed*30.), 0.)*2.;
-        q.y += sin(time*1.3)*1.6*f;
         vec4 mv = modelViewMatrix*vec4(q,1.); gl_Position = projectionMatrix*mv;
         lit = .45 + .55*fract(seed*7.3) + .35*smoothstep(-6.,8.,p.z);
         gl_PointSize = scale*(1.5+seed*2.3)*(260./-mv.z);
@@ -71,7 +72,7 @@ export function mountBird(host: HTMLElement) {
   };
   const draw = (t: number) => {
     mat.uniforms.time.value = reduced ? 0.9 : t; mat.uniforms.form.value = reduced ? 1 : near;
-    pts.rotation.y = -0.35 + tx * 0.7; pts.rotation.x = ty * 0.35; renderer.render(scene, camera);
+    pts.rotation.y = -0.3 + tx * 0.45; pts.rotation.x = ty * 0.35; renderer.render(scene, camera);
   };
   const loop = (now: number) => {
     raf = 0; if (!on || document.hidden) return; const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
