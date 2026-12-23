@@ -1,4 +1,4 @@
-/** The ELG hummingbird, assembled from gold points, wings beating. */
+/** The ELG hummingbird, assembled from ink and signal dots, wings beating. */
 import * as THREE from 'three';
 import { BIRD_PATH } from '@/data/bird';
 
@@ -15,7 +15,7 @@ export function mountBird(host: HTMLElement) {
   // wing hinge, in mark units
   const A = [48.7, 55.5], B = [57, 64.5], L = Math.hypot(B[0] - A[0], B[1] - A[1]), ax = (B[0] - A[0]) / L, ay = (B[1] - A[1]) / L;
   const target: number[] = [], start: number[] = [], wing: number[] = [], seed: number[] = [];
-  const small = host.clientWidth < 700, want = small ? 5200 : 9500;
+  const small = host.clientWidth < 700, want = small ? 7000 : 15000;
   for (let tries = 0; target.length / 3 < want && tries < 900000; tries++) {
     const px = (Math.random() * W) | 0, py = (Math.random() * H) | 0, i = (py * W + px) * 4 + 3;
     if (solid[i] < 128) continue;
@@ -35,8 +35,9 @@ export function mountBird(host: HTMLElement) {
     transparent: true, depthWrite: false,
     uniforms: { time: { value: 0 }, form: { value: 0 }, scale: { value: 1 }, hinge: { value: new THREE.Vector4(A[0], A[1], ax, ay) } },
     vertexShader: `
-      attribute vec3 start; attribute float wing, seed; uniform float time, form, scale; uniform vec4 hinge; varying float lit; varying float f;
+      attribute vec3 start; attribute float wing, seed; uniform float time, form, scale; uniform vec4 hinge; varying float lit; varying float f; varying float hot;
       void main(){
+        hot = step(wing != 0. ? .6 : .95, fract(seed*91.7));
         vec3 p = position;
         if (wing != 0.) {
           float beat = .62 + sin(time*11. - position.y*.05)*.62, b = position.y*1.16;
@@ -50,13 +51,12 @@ export function mountBird(host: HTMLElement) {
         q.y += sin(time*1.3)*1.6*f;
         vec4 mv = modelViewMatrix*vec4(q,1.); gl_Position = projectionMatrix*mv;
         lit = .45 + .55*fract(seed*7.3) + .35*smoothstep(-6.,8.,p.z);
-        gl_PointSize = scale*(1.1+seed*1.5)*(260./-mv.z);
+        gl_PointSize = scale*(1.5+seed*2.3)*(260./-mv.z);
       }`,
     fragmentShader: `
-      varying float lit; varying float f;
+      varying float lit; varying float f; varying float hot;
       void main(){ float d = length(gl_PointCoord-.5); if(d>.5) discard;
-        vec3 g = mix(vec3(.34,.13,.008), vec3(.95,.52,.09), clamp(lit,0.,1.)); gl_FragColor = vec4(g, smoothstep(.5,.32,d)*mix(.32,.95,f));
-        #include <colorspace_fragment>
+        vec3 g = mix(mix(vec3(.08,.094,.114), vec3(.24,.28,.33), clamp(lit-.8,0.,.6)), vec3(1.,.294,.122), hot); gl_FragColor = vec4(g, smoothstep(.5,.36,d)*mix(.3,.95,f));
       }`,
   });
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); host.appendChild(renderer.domElement);

@@ -15,7 +15,7 @@ const groups = INDUSTRIES.map((i) => ({ ...i, n: all.filter((c) => c.data.indust
   description="12 field-deployed ELG systems with photos: race telemetry for ISUZU and Toyota Gazoo Racing Thailand, smart laundry for LG, energy sites and edge AI boards."
   jsonLd={[breadcrumbs([['Projects', '/case-studies']]), { '@type': 'ItemList', name: 'ELG projects', itemListElement: all.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.data.title, url: url(`/case-studies/${c.slug}`) })) }]}
 >
-  <section class="top on-silk">
+  <section class="top on-mist">
     <div class="wrap">
       <h1 class="t-xl"><span class="rise"><span>Twelve systems,</span></span> <span class="rise" style="--d:1"><span>all built, all delivered.</span></span></h1>
       <p class="lede fade" style="--d:2">Race control, laundromats, gas sites, farms, homes and a product you can buy on Amazon. Pick an industry, or browse them all.</p>
@@ -26,7 +26,7 @@ const groups = INDUSTRIES.map((i) => ({ ...i, n: all.filter((c) => c.data.indust
       <p class="sr" aria-live="polite" data-count></p>
     </div>
   </section>
-  <section class="on-silk list" aria-labelledby="all-projects">
+  <section class="on-mist list" aria-labelledby="all-projects">
     <h2 class="sr" id="all-projects">All projects</h2>
     <ul class="wrap grid" data-grid>
       {all.map((c, i) => <li data-industry={c.data.industry}><ProjectCard project={c} eager={i < 2} wide={[0, 6, 10].includes(i)} /></li>)}
@@ -57,9 +57,9 @@ const groups = INDUSTRIES.map((i) => ({ ...i, n: all.filter((c) => c.data.indust
 <style>
   .top { padding-block: clamp(8.5rem, 15vw, 13rem) clamp(2rem, 4vw, 3.5rem); } .top .wrap { display: grid; gap: 1.5rem; }
   .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-  .chips button { min-height: 2.85rem; padding: .5rem 1rem; border: 1.5px solid #8aa89c; border-radius: 8px; background: transparent; font-weight: 560; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms var(--ease); }
+  .chips button { min-height: 2.85rem; padding: .5rem 1rem; border: 1.5px solid var(--edge); border-radius: 99px; background: transparent; font-weight: 560; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms var(--ease); }
   .chips button:active { transform: scale(.97); } .chips span { color: var(--ink-2); margin-left: .2em; font-variant-numeric: tabular-nums; }
-  .chips [aria-pressed='true'] { background: var(--mask); border-color: var(--mask); color: #fff; } .chips [aria-pressed='true'] span { color: var(--gold); }
+  .chips [aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; } .chips [aria-pressed='true'] span { color: #ff8a6b; }
   .list { padding-bottom: clamp(5rem, 9vw, 9rem); }
   .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(2.5rem, 4vw, 4rem) clamp(1rem, 2vw, 1.75rem); }
   .grid li { grid-column: span 2; } .grid li:is(:nth-child(1), :nth-child(7), :nth-child(11)) { grid-column: span 4; }

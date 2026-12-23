@@ -14,13 +14,13 @@ const WAYS = [
 ];
 ---
 <Layout title="About ELG: Embedded Linux Group, Bangkok, Thailand" description="Embedded Linux Group (ELG) is a Bangkok engineering company that builds hardware, firmware, embedded Linux, connectivity and dashboards as one system." jsonLd={[{ '@type': 'AboutPage', url: url('/about'), name: 'About ELG', mainEntity: { '@id': ORG_ID } }, breadcrumbs([['About', '/about']])]}>
-  <section class="top on-mask castle" style="--next: var(--silk)"><div class="wrap">
+  <section class="top on-steel halftone" style="--next: var(--mist)"><div class="wrap">
     <h1 class="t-xl"><span class="rise"><span>We go to</span></span> <span class="rise" style="--d:1"><span>the machine.</span></span></h1>
     <p class="lede fade" style="--d:2">Embedded Linux Group is an engineering company in Bangkok. We design the electronics, write the software and build the dashboard. Then we are there in the pit lane, the plant or the shop when it is switched on.</p>
   </div></section>
-  <section class="on-silk wall"><ul class="wrap">{WALL.map((p, i) => <li class={`w${i}`}><div class="photo" data-unveil><Image src={p.image} alt={p.caption} widths={[480, 900, 1400]} sizes="(max-width: 800px) 100vw, 50vw" format="webp" quality={70} /></div><p class="small soft">{p.caption}</p></li>)}</ul></section>
+  <section class="on-mist wall"><ul class="wrap">{WALL.map((p, i) => <li class={`w${i}`}><div class="photo" data-unveil><Image src={p.image} alt={p.caption} widths={[480, 900, 1400]} sizes="(max-width: 800px) 100vw, 50vw" format="webp" quality={70} /></div><p class="small soft">{p.caption}</p></li>)}</ul></section>
   <section class="on-paper sect"><div class="wrap ways"><h2 class="t-l">How we work</h2><ul>{WAYS.map((w) => <li><h3 class="t-m">{w.t}</h3><p class="lede">{w.p}</p></li>)}</ul></div></section>
-  <section class="on-mask sect facts"><div class="wrap">
+  <section class="on-steel sect facts"><div class="wrap">
     <h2 class="t-m">The company</h2>
     <dl>
       <div><dt>Registered name</dt><dd>{COMPANY.legalName}</dd></div>
@@ -35,9 +35,9 @@ const WAYS = [
 </Layout>
 <style>
   .top { padding-block: clamp(9rem, 16vw, 14rem) clamp(5rem, 9vw, 8rem); } .top .wrap { display: grid; gap: 2rem; } .top .lede { max-width: 50ch; }
-  .wall { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); } .wall ul { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2.5rem 1.25rem; align-items: start; } .wall li p { margin-top: .7rem; } .photo { border-radius: 12px; --r: 12px; aspect-ratio: 3/2; }
+  .wall { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); } .wall ul { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2.5rem 1.25rem; align-items: start; } .wall li p { margin-top: .7rem; } .photo { border-radius: 22px; --r: 22px; aspect-ratio: 3/2; }
   .w0 { grid-column: span 8; } .w1 { grid-column: span 4; } .w1 .photo { aspect-ratio: 4/5.35; } .w2 { grid-column: span 4; } .w2 .photo { aspect-ratio: 4/5.35; } .w3 { grid-column: span 8; } .w4 { grid-column: span 5; } .w4 .photo { aspect-ratio: 5/5.15; } .w5 { grid-column: span 7; } .w5 .photo { aspect-ratio: 7/5; }
   .ways { display: grid; gap: clamp(2rem, 4vw, 3.5rem); } .ways li { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; padding-block: clamp(1.75rem, 3vw, 2.75rem); border-top: 1.5px solid var(--line); } .ways h3 { max-width: 16ch; }
-  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.25rem 3rem; margin-top: 2.5rem; } dt { color: var(--mint); } dd { margin: .25rem 0 0; font-size: 1.1875rem; font-weight: 560; line-height: 1.4; }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.25rem 3rem; margin-top: 2.5rem; } dt { color: var(--ink-2); } dd { margin: .25rem 0 0; font-size: 1.1875rem; font-weight: 560; line-height: 1.4; }
   @media (max-width: 800px) { .wall li { grid-column: 1 / -1; } .wall .photo { aspect-ratio: 4/3 !important; } .ways li, dl { grid-template-columns: 1fr; } }
 </style>

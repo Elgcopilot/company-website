@@ -1,8 +1,9 @@
 /**
  * The ELG unit: one procedural 3D object that explains the company.
  * Five layers (sensor board, controller, Linux board, radio, screen) in a
- * milled enclosure, standing on a giant circuit board. No model files: all
- * geometry and board textures are generated here.
+ * white enclosure, standing on a giant circuit board. No model files: all
+ * geometry and board textures are generated here. On the home page a cloud
+ * of dots (dots.ts) shares this scene and turns into the unit.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -21,17 +22,25 @@ export interface Pose {
   look: number;
   floor: number;
   signal: number;
+  /** dot cloud: 0 hummingbird, 1 race car, 2 the unit, 3 the dashboard */
+  shape: number;
+  /** 0 the unit is only dots, 1 it is solid */
+  solid: number;
+  screen: number;
 }
 
 const F = (i: number): Pose['focus'] => [0, 1, 2, 3, 4].map((k) => (k === i ? 1 : 0)) as Pose['focus'];
 export const POSES: Record<string, Pose> = {
-  whole: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.4, dist: 12.2, look: 1.62, floor: 0.85, signal: 1 },
-  opened: { open: 1, focus: F(-1), yaw: -0.5, pitch: 0.3, dist: 14.6, look: 2.5, floor: 0.4, signal: 0 },
-  sensors: { open: 1, focus: F(0), yaw: -0.28, pitch: 0.62, dist: 10.2, look: 0.9, floor: 0.2, signal: 0 },
-  controller: { open: 1, focus: F(1), yaw: 0.1, pitch: 0.62, dist: 10, look: 1.8, floor: 0.1, signal: 0 },
-  linux: { open: 1, focus: F(2), yaw: 0.42, pitch: 0.6, dist: 10, look: 2.75, floor: 0, signal: 0 },
-  radio: { open: 1, focus: F(3), yaw: 0.16, pitch: 0.46, dist: 10.6, look: 3.95, floor: 0, signal: 0.6 },
-  screen: { open: 0, focus: F(4), yaw: -0.34, pitch: 0.2, dist: 11.2, look: 2.05, floor: 0.6, signal: 1 },
+  bird: { open: 0, focus: F(-1), yaw: -0.3, pitch: 0.05, dist: 14.6, look: 2.62, floor: 0, signal: 0, shape: 0, solid: 0, screen: 0 },
+  car: { open: 0, focus: F(-1), yaw: 0.66, pitch: 0.2, dist: 15, look: 1.5, floor: 0.45, signal: 0, shape: 1, solid: 0, screen: 0 },
+  unit: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.34, dist: 12.8, look: 1.35, floor: 0.7, signal: 0, shape: 2, solid: 1, screen: 0 },
+  whole: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.4, dist: 12.2, look: 1.62, floor: 0.85, signal: 1, shape: 2, solid: 1, screen: 1 },
+  opened: { open: 1, focus: F(-1), yaw: -0.5, pitch: 0.3, dist: 14.6, look: 2.5, floor: 0.4, signal: 0, shape: 2, solid: 1, screen: 1 },
+  sensors: { open: 1, focus: F(0), yaw: -0.28, pitch: 0.62, dist: 10.2, look: 0.9, floor: 0.2, signal: 0, shape: 2, solid: 1, screen: 1 },
+  controller: { open: 1, focus: F(1), yaw: 0.1, pitch: 0.62, dist: 10, look: 1.8, floor: 0.1, signal: 0, shape: 2, solid: 1, screen: 1 },
+  linux: { open: 1, focus: F(2), yaw: 0.42, pitch: 0.6, dist: 10, look: 2.75, floor: 0, signal: 0, shape: 2, solid: 1, screen: 1 },
+  radio: { open: 1, focus: F(3), yaw: 0.16, pitch: 0.46, dist: 10.6, look: 3.95, floor: 0, signal: 0.6, shape: 2, solid: 1, screen: 1 },
+  screen: { open: 0, focus: F(4), yaw: -0.34, pitch: 0.2, dist: 11.2, look: 2.05, floor: 0.6, signal: 1, shape: 3, solid: 1, screen: 1 },
 };
 
 export function mixPose(a: Pose, b: Pose, t: number): Pose {
@@ -39,6 +48,7 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
   return {
     open: m(a.open, b.open), yaw: m(a.yaw, b.yaw), pitch: m(a.pitch, b.pitch), dist: m(a.dist, b.dist),
     look: m(a.look, b.look), floor: m(a.floor, b.floor), signal: m(a.signal, b.signal),
+    shape: m(a.shape, b.shape), solid: m(a.solid, b.solid), screen: m(a.screen, b.screen),
     focus: a.focus.map((v, i) => m(v, b.focus[i])) as Pose['focus'],
   };
 }
@@ -110,11 +120,16 @@ function boardTextures(seed: number, label: string) {
 export class Device {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-  private root = new THREE.Group();
+  readonly camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
+  readonly root = new THREE.Group();
   private layers: THREE.Group[] = [];
   private lid = new THREE.Group();
-  private screen = new THREE.Group();
+  readonly screen = new THREE.Group();
+  /** outer parts: what the dots draw when they gather into the unit */
+  readonly shell: THREE.Object3D[] = [];
+  private cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);
+  private screenParts: THREE.Material[] = [];
+  cloud?: { update(p: Pose, time: number, dt: number, cut: number, pointer: { x: number; y: number }): void };
   private floor!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private shade!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private pulses!: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
@@ -136,8 +151,9 @@ export class Device {
   private still: boolean;
   private cleanups: (() => void)[] = [];
 
-  constructor(private host: HTMLElement, opts: { still?: boolean; pose?: Pose } = {}) {
+  constructor(private host: HTMLElement, opts: { still?: boolean; pose?: Pose; greet?: boolean } = {}) {
     this.still = !!opts.still;
+    if (opts.greet === false) this.hello = 1;
     if (opts.pose) { this.pose = structuredClone(opts.pose); this.goal = structuredClone(opts.pose); }
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -145,10 +161,10 @@ export class Device {
     host.appendChild(this.renderer.domElement);
     const pm = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.7;
+    this.scene.environmentIntensity = 0.78;
     pm.dispose();
-    const key = new THREE.DirectionalLight('#fff3dc', 2.6); key.position.set(-4, 9, 6);
-    const rim = new THREE.DirectionalLight('#8affd2', 1.5); rim.position.set(6, 4, -7);
+    const key = new THREE.DirectionalLight('#ffffff', 1.9); key.position.set(-4, 9, 6);
+    const rim = new THREE.DirectionalLight('#dfe9f2', 1.2); rim.position.set(6, 4, -7);
     this.scene.add(key, rim, this.root);
     this.build();
     this.bind();
@@ -158,10 +174,10 @@ export class Device {
 
   // -------------------------------------------------------------- geometry
   private build() {
-    const alu = new THREE.MeshStandardMaterial({ color: '#aab6b1', metalness: 1, roughness: 0.27 });
+    const alu = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.08, roughness: 0.4 });
     const dark = new THREE.MeshStandardMaterial({ color: '#15201d', metalness: 0.35, roughness: 0.5 });
     const chip = new THREE.MeshStandardMaterial({ color: '#121716', metalness: 0.1, roughness: 0.42 });
-    const gold = new THREE.MeshStandardMaterial({ color: '#f0b94c', metalness: 1, roughness: 0.24 });
+    const gold = new THREE.MeshStandardMaterial({ color: '#ff5226', metalness: 0.3, roughness: 0.34 });
     const steel = new THREE.MeshStandardMaterial({ color: '#dfe5e2', metalness: 1, roughness: 0.28 });
     const tan = new THREE.MeshStandardMaterial({ color: '#8d6f45', roughness: 0.55 });
     const terminal = new THREE.MeshStandardMaterial({ color: '#0b7a3c', roughness: 0.5 });
@@ -193,9 +209,9 @@ export class Device {
       add(base, box(0.42, 0.09, 0.5, 0.04), alu, sx * 2.15, 0.05, z);
       add(base, new THREE.CylinderGeometry(0.1, 0.1, 0.05, 20), gold, sx * 2.2, 0.11, z);
     }
-    this.led = new THREE.MeshStandardMaterial({ color: '#0b3', emissive: '#7df5c0', emissiveIntensity: 2 });
+    this.led = new THREE.MeshStandardMaterial({ color: '#ff7a55', emissive: '#ff4b1f', emissiveIntensity: 2 });
     add(base, new THREE.SphereGeometry(0.045, 16, 12), this.led, 1.68, 0.62, 1.47);
-    this.root.add(base);
+    this.root.add(base); this.shell.push(base);
 
     // Boards
     const boardGeo = box(3.5, 0.075, 2.4, 0.03);
@@ -254,15 +270,15 @@ export class Device {
     for (let k = 0; k < 9; k++) add(this.lid, box(1.5, 0.1, 0.055, 0.02), alu, 0.98, 0.16, -1.05 + k * 0.262);
     const [mEl, mc] = canvas(512, 512); mc.scale(4.9, 4.9); mc.translate(6, -21); mc.fillStyle = '#fff'; mc.fill(new Path2D(BIRD_PATH));
     const mark = new THREE.CanvasTexture(mEl); mark.anisotropy = 8;
-    const markMesh = add(this.lid, new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ color: '#f0b440', metalness: 1, roughness: 0.2, alphaMap: mark, transparent: true }), -0.95, 0.125, 0.05);
+    const markMesh = add(this.lid, new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ color: '#ff4b1f', metalness: 0.1, roughness: 0.4, alphaMap: mark, transparent: true }), -0.95, 0.125, 0.05);
     markMesh.rotation.x = -Math.PI / 2;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(this.lid, new THREE.CylinderGeometry(0.075, 0.075, 0.03, 20), gold, sx * 1.82, 0.13, sz * 1.27);
-    this.root.add(this.lid);
+    this.root.add(this.lid); this.shell.push(this.lid);
     // antennas travel with the radio board
     for (const x of [-0.9, 0.9]) {
       const a = new THREE.Group();
       add(a, new THREE.CylinderGeometry(0.095, 0.095, 0.24, 6), gold, 0, 0, 0); add(a, new THREE.CylinderGeometry(0.075, 0.1, 0.34, 20), dark, 0, 0.27); add(a, new THREE.CapsuleGeometry(0.068, 1.35, 6, 18), dark, 0, 1.05);
-      a.position.set(x, 0.05, -1.62); a.rotation.z = x > 0 ? -0.12 : 0.12; rad.add(a);
+      a.position.set(x, 0.05, -1.62); a.rotation.z = x > 0 ? -0.12 : 0.12; rad.add(a); this.shell.push(a);
     }
 
     // Screen: ELG's own race dashboard
@@ -273,6 +289,11 @@ export class Device {
     add(this.screen, box(4.56, 0.03, 0.12, 0.014), gold, 0, -1.34, 0);
     this.root.add(this.screen);
 
+    this.screen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { const c = (m.material as THREE.Material).clone(); c.transparent = true; m.material = c; this.screenParts.push(c); } });
+    this.screenMat = this.screenParts[1] as THREE.MeshBasicMaterial;
+    // everything solid is revealed from the ground up by one clipping plane
+    this.renderer.localClippingEnabled = true;
+    this.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !this.screenParts.includes(m.material as THREE.Material)) (m.material as THREE.Material).clippingPlanes = [this.cut]; });
     this.buildFloor(); this.buildSignal();
   }
 
@@ -280,15 +301,15 @@ export class Device {
     const S = 2048, SIZE = 46, rand = rng(5), [el, c] = canvas(S, S);
     c.lineCap = c.lineJoin = 'round';
     const lines = routeBuses(S, S, 90, 13, rand);
-    c.strokeStyle = '#1f8063'; c.lineWidth = 4; lines.forEach((l) => strokeLine(c, l));
+    c.strokeStyle = '#cbd3da'; c.lineWidth = 4; lines.forEach((l) => strokeLine(c, l));
     // power feeds that run straight to the unit
     const feeds: Line[] = [];
     for (let i = 0; i < 9; i++) { const x = S * 0.462 + i * 19; feeds.push([[x - 420 + i * 6, S], [x - 420 + i * 6, S * 0.8], [x, S * 0.8 - 420 + i * 6], [x, S * 0.54]]); }
     for (let i = 0; i < 7; i++) { const y = S * 0.47 + i * 19; feeds.push([[S, y + 260], [S * 0.76, y + 260], [S * 0.76 - 260, y], [S * 0.55, y]]); }
     for (let i = 0; i < 6; i++) { const y = S * 0.48 + i * 19; feeds.push([[0, y - 200], [S * 0.22, y - 200], [S * 0.22 + 200, y], [S * 0.45, y]]); }
-    c.strokeStyle = '#2b9a78'; c.lineWidth = 6; feeds.forEach((l) => strokeLine(c, l));
-    lines.forEach((l) => { for (const [x, y] of [l[0], l[3]]) { c.fillStyle = '#c9983f'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); c.fillStyle = '#073b2f'; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } });
-    c.strokeStyle = '#d9a648'; c.lineWidth = 7; c.strokeRect(S * 0.446, S * 0.458, S * 0.108, S * 0.084);
+    c.strokeStyle = '#b9c3cc'; c.lineWidth = 6; feeds.forEach((l) => strokeLine(c, l));
+    lines.forEach((l) => { for (const [x, y] of [l[0], l[3]]) { c.fillStyle = '#a9b4be'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); c.fillStyle = '#eef1f4'; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } });
+    c.strokeStyle = '#ff4b1f'; c.lineWidth = 6; c.strokeRect(S * 0.446, S * 0.458, S * 0.108, S * 0.084);
     c.globalCompositeOperation = 'destination-in';
     const g = c.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S * 0.5);
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.45, 'rgba(0,0,0,.62)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -298,7 +319,7 @@ export class Device {
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -0.03; this.root.add(this.floor);
 
     const [sEl, sc] = canvas(256, 256), sg = sc.createRadialGradient(128, 128, 10, 128, 128, 128);
-    sg.addColorStop(0, 'rgba(1,20,15,.85)'); sg.addColorStop(0.5, 'rgba(1,20,15,.45)'); sg.addColorStop(1, 'rgba(1,20,15,0)'); sc.fillStyle = sg; sc.fillRect(0, 0, 256, 256);
+    sg.addColorStop(0, 'rgba(30,40,52,.5)'); sg.addColorStop(0.5, 'rgba(30,40,52,.24)'); sg.addColorStop(1, 'rgba(30,40,52,0)'); sc.fillStyle = sg; sc.fillRect(0, 0, 256, 256);
     this.shade = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 5.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sEl), transparent: true, depthWrite: false }));
     this.shade.rotation.x = -Math.PI / 2; this.shade.position.y = -0.015; this.root.add(this.shade);
 
@@ -309,9 +330,9 @@ export class Device {
       this.routes.push({ line, len, t: rand(), v: 1.8 + rand() * 2.6 });
     });
     const [dEl, dc] = canvas(64, 64), dg = dc.createRadialGradient(32, 32, 0, 32, 32, 32);
-    dg.addColorStop(0, '#fff'); dg.addColorStop(0.25, 'rgba(255,214,130,.95)'); dg.addColorStop(1, 'rgba(255,190,80,0)'); dc.fillStyle = dg; dc.fillRect(0, 0, 64, 64);
+    dg.addColorStop(0, '#ff4b1f'); dg.addColorStop(0.42, '#ff4b1f'); dg.addColorStop(0.5, 'rgba(255,75,31,0)'); dc.fillStyle = dg; dc.fillRect(0, 0, 64, 64);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.routes.length * 12), 3));
-    this.pulses = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.3, map: new THREE.CanvasTexture(dEl), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    this.pulses = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.2, map: new THREE.CanvasTexture(dEl), transparent: true, depthWrite: false, toneMapped: false }));
     this.pulses.frustumCulled = false; this.root.add(this.pulses);
   }
 
@@ -322,7 +343,7 @@ export class Device {
       new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, amount: { value: 1 } },
         vertexShader: 'varying float u; void main(){ u = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-        fragmentShader: 'varying float u; uniform float time, amount; void main(){ float p = fract(u*3. - time*.9); float a = smoothstep(.0,.9,p)*smoothstep(1.,.93,p); gl_FragColor = vec4(mix(vec3(.93,.7,.3),vec3(.6,1.,.82),a), (.22+a)*amount); }',
+        fragmentShader: 'varying float u; uniform float time, amount; void main(){ float p = fract(u*3. - time*.9); float a = smoothstep(.0,.9,p)*smoothstep(1.,.93,p); gl_FragColor = vec4(mix(vec3(.62,.67,.72),vec3(1.,.29,.12),a), (.3+a)*amount); }',
       }),
     );
     this.root.add(this.signal);
@@ -394,9 +415,14 @@ export class Device {
     this.screen.position.set(0.1 - s * 0.1, 2.72 + p.open * 4.2 - s * 0.35 + Math.sin(time * 0.8) * 0.035, -1.15 + s * 1.7);
     this.screen.rotation.x = -0.1 + s * 0.04; this.screen.scale.setScalar(1 - hide * 0.5 + s * 0.08); this.screen.visible = hide < 0.98;
     this.screenMat.color.setScalar(1 - hide);
-    this.signal.visible = p.signal > 0.02 && p.open < 0.4; this.signal.material.uniforms.time.value = time; this.signal.material.uniforms.amount.value = p.signal * (1 - s);
+    this.signal.visible = p.signal > 0.02 && p.open < 0.4 && p.screen > 0.98 && p.shape > (this.cloud ? 2.98 : 1); this.signal.material.uniforms.time.value = time; this.signal.material.uniforms.amount.value = p.signal * (1 - s);
     this.led.emissiveIntensity = 1.6 + Math.sin(time * 5) * 1.2;
-    this.floor.material.opacity = p.floor; this.shade.material.opacity = Math.min(1, p.floor * 1.3);
+    const solid = p.solid * THREE.MathUtils.smoothstep(p.shape, 1.55, 2), cut = solid > 0.985 ? 99 : -0.4 + solid * 4.2;
+    this.cut.constant = cut;
+    const glass = p.screen * (this.cloud ? THREE.MathUtils.smoothstep(p.shape, 2.84, 3) : 1);
+    this.screenParts.forEach((m) => { m.opacity = glass; m.depthWrite = glass > 0.99; }); this.screen.visible &&= glass > 0.01;
+    this.floor.material.opacity = p.floor; this.shade.material.opacity = Math.min(1, p.floor * 1.5) * (p.shape < 0.5 ? 0 : 1);
+    this.cloud?.update(p, time, dt, cut, this.pointer);
 
     const pos = this.pulses.geometry.attributes.position as THREE.BufferAttribute; let n = 0;
     for (const r of this.routes) {

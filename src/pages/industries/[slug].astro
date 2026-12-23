@@ -18,15 +18,15 @@ const conditions = [...new Set(cases.flatMap((c) => c.data.environmentConstraint
 const s = SOLUTIONS.find((x) => x.slug === i.solution)!, others = INDUSTRIES.filter((o) => o.slug !== i.slug);
 ---
 <Layout title={`${i.title}: Embedded Systems | ELG`} description={describe(`${i.headline} ${i.intro}`)} jsonLd={[breadcrumbs([['Industries', '/industries'], [i.title, `/industries/${i.slug}`]]), { '@type': 'CollectionPage', name: `${i.title} projects by ELG`, url: url(`/industries/${i.slug}`), hasPart: cases.map((c) => ({ '@type': 'Article', headline: c.data.title, url: url(`/case-studies/${c.slug}`) })) }]}>
-  <section class="top on-mask castle" style="--next: var(--silk)">
+  <section class="top on-steel halftone" style="--next: var(--mist)">
     <div class="wrap">
       <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/industries">Industries</a></li><li aria-current="page">{i.title}</li></ol></nav>
       <h1 class="t-l"><span class="rise"><span>{i.headline}</span></span></h1>
-      <div class="intro"><p class="lede fade" style="--d:1">{i.intro}</p><div class="row fade" style="--d:2"><a class="btn btn-gold" href={`/contact?need=${s.slug}#book`}>{CTA.book}</a></div></div>
+      <div class="intro"><p class="lede fade" style="--d:1">{i.intro}</p><div class="row fade" style="--d:2"><a class="btn btn-signal" href={`/contact?need=${s.slug}#book`}>{CTA.book}</a></div></div>
     </div>
     <div class="photo pano" data-unveil><Image src={pic.image} alt={pic.caption} widths={[700, 1200, 1800]} sizes="100vw" format="webp" quality={72} loading="eager" style={`object-position:${focusFor(slug)}`} /></div>
   </section>
-  <section class="on-silk sect"><div class="wrap">
+  <section class="on-mist sect"><div class="wrap">
     <h2 class="t-l">{cases.length === 1 ? 'The project' : `${cases.length} projects`}</h2>
     <ul class:list={['cases', cases.length === 1 && 'one', cases.length > 1 && cases.length % 2 && 'odd']}>{cases.map((c) => <li><ProjectCard project={c} wide={cases.length < 3} /></li>)}</ul>
   </div></section>
@@ -40,10 +40,10 @@ const s = SOLUTIONS.find((x) => x.slug === i.solution)!, others = INDUSTRIES.fil
 </Layout>
 <style>
   .top { padding-top: clamp(7.5rem, 12vw, 10rem); } .top .wrap { display: grid; gap: 1.5rem; } h1 { max-width: 18ch; } .intro { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 3rem; align-items: end; } .intro .lede { max-width: 58ch; }
-  .pano { margin: clamp(2.5rem, 5vw, 4rem) 12px 0; height: clamp(18rem, 58vh, 40rem); border-radius: 14px 14px 0 0; }
+  .pano { margin: clamp(2.5rem, 5vw, 4rem) 12px 0; height: clamp(18rem, 58vh, 40rem); border-radius: var(--round) 14px 0 0; }
   .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 1.75rem; margin-top: clamp(2rem, 4vw, 3.5rem); } .cases.one { grid-template-columns: minmax(0, 52rem); }
   .cases.odd li:first-child { grid-column: 1 / -1; } .cases.odd li:first-child :global(.photo) { aspect-ratio: 21/9; }
   .cond { display: grid; gap: 2rem; } .cond ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 3rem; } .cond li { padding: 1.1rem 0; border-top: 1.5px solid var(--line); font-weight: 560; font-size: 1.125rem; }
-  .other { padding-block: 0 clamp(4rem, 7vw, 7rem); } .other ul { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; } .other a { display: block; padding: .65rem 1rem; border: 1.5px solid #8aa89c; border-radius: 8px; text-decoration: none; font-weight: 560; transition: background-color 160ms ease, color 160ms ease; } @media (hover: hover) { .other a:hover { background: var(--mask); color: #fff; } }
+  .other { padding-block: 0 clamp(4rem, 7vw, 7rem); } .other ul { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; } .other a { display: block; padding: .65rem 1rem; border: 1.5px solid var(--edge); border-radius: 99px; text-decoration: none; font-weight: 560; transition: background-color 160ms ease, color 160ms ease; } @media (hover: hover) { .other a:hover { background: var(--ink); color: #fff; } }
   @media (max-width: 800px) { .intro, .cases { grid-template-columns: 1fr; } .cases.odd li:first-child :global(.photo) { aspect-ratio: 4/3; } }
 </style>

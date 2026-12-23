@@ -19,18 +19,18 @@ const others = SOLUTIONS.filter((o) => o.slug !== s.slug);
     breadcrumbs([['What we build', '/solutions'], [s.name, `/solutions/${s.slug}`]]),
   ]}
 >
-  <section class="top on-mask castle" style="--next: var(--silk)" data-device-area>
+  <section class="top on-steel halftone" style="--next: var(--mist)" data-device-area>
     <div class="wrap top-in">
       <div class="say">
         <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/solutions">What we build</a></li><li aria-current="page">{s.name}</li></ol></nav>
         <h1 class="t-l"><span class="rise"><span>{s.headline}</span></span></h1>
         <p class="lede fade" style="--d:1">{s.summary}</p>
-        <div class="row fade" style="--d:2"><a class="btn btn-gold" href={`/contact?need=${s.slug}#book`}>{CTA.book}</a><a class="btn btn-line" href="#proof">See it in use</a></div>
+        <div class="row fade" style="--d:2"><a class="btn btn-signal" href={`/contact?need=${s.slug}#book`}>{CTA.book}</a><a class="btn btn-line" href="#proof">See it in use</a></div>
       </div>
       <Stage pose={s.pose} />
     </div>
   </section>
-  <section class="on-silk sect">
+  <section class="on-mist sect">
     <div class="wrap fit">
       <h2 class="t-m">You probably need this if</h2>
       <ul>{s.signs.map((x) => <li class="t-s wide">{x}</li>)}</ul>
@@ -42,7 +42,7 @@ const others = SOLUTIONS.filter((o) => o.slug !== s.slug);
       <dl>{s.get.map((g) => <div><dt class="t-s wide">{g.title}</dt><dd>{g.text}</dd></div>)}</dl>
     </div>
   </section>
-  <section class="on-silk sect" id="proof">
+  <section class="on-mist sect" id="proof">
     <div class="wrap">
       <h2 class="t-l">Already in use</h2>
       <ul class:list={['proof', cases.length > 2 && 'many']}>{cases.map((c) => <li><ProjectCard project={c} wide={cases.length < 3} /></li>)}</ul>
@@ -54,8 +54,8 @@ const others = SOLUTIONS.filter((o) => o.slug !== s.slug);
 <style>
   .top { overflow: clip; } .top-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 1rem; min-height: min(100svh, 56rem); padding-block: 6rem 3rem; } .say { position: relative; z-index: 2; display: grid; gap: 1.5rem; }
   .fit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem 4rem; } .fit h2 { max-width: 12ch; } .fit li { padding: 1.5rem 0; border-top: 1.5px solid var(--line); max-width: 44ch; } .fit li:first-child { border: 0; padding-top: .35rem; }
-  .get { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); } dl { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 6vw, 7rem); } dl > div { padding-top: 1.35rem; border-top: 5px solid var(--gold); } dd { margin: .6rem 0 0; color: var(--ink-2); font-size: 1.125rem; max-width: 46ch; }
+  .get { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); } dl { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 6vw, 7rem); } dl > div { padding-top: 1.35rem; border-top: 5px solid var(--signal); } dd { margin: .6rem 0 0; color: var(--ink-2); font-size: 1.125rem; max-width: 46ch; }
   .proof { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 1.75rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
-  .other { padding-block: clamp(3.5rem, 6vw, 6rem); } .other ul { margin-top: 1.25rem; } .other a { display: block; padding: .5rem 0; text-decoration: underline transparent 3px; text-underline-offset: .16em; transition: text-decoration-color 200ms ease, transform 320ms var(--ease); } @media (hover: hover) { .other a:hover { text-decoration-color: var(--gold); transform: translateX(10px); } }
+  .other { padding-block: clamp(3.5rem, 6vw, 6rem); } .other ul { margin-top: 1.25rem; } .other a { display: block; padding: .5rem 0; text-decoration: underline transparent 3px; text-underline-offset: .16em; transition: text-decoration-color 200ms ease, transform 320ms var(--ease); } @media (hover: hover) { .other a:hover { text-decoration-color: var(--signal); transform: translateX(10px); } }
   @media (max-width: 900px) { .top-in { grid-template-columns: 1fr; padding-top: 7rem; min-height: 0; } .fit, dl, .proof { grid-template-columns: 1fr; } }
 </style>

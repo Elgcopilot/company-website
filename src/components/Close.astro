@@ -4,12 +4,12 @@ import { COMPANY, CTA } from '@/data/company';
 interface Props { title?: string; text?: string; }
 const { title = 'Tell us about the machine. We will tell you how to connect it.', text = 'Thirty minutes with an engineer. Bring a signal list, a sketch, or just the problem.' } = Astro.props;
 ---
-<section class="close on-mask" aria-labelledby="close-title">
+<section class="close on-steel" aria-labelledby="close-title">
   <div class="nest" data-bird aria-hidden="true"></div>
   <div class="wrap close-in">
     <h2 id="close-title" class="t-l">{title}</h2>
     <p class="lede">{text}</p>
-    <div class="row"><a class="btn btn-gold" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href={COMPANY.lineUrl}>{CTA.line}</a></div>
+    <div class="row"><a class="btn btn-signal" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href={COMPANY.lineUrl}>{CTA.line}</a></div>
     <p class="soft">Not ready to talk? <a class="link" href={CTA.checkHref}>{CTA.check}</a>. An engineer replies within one business day.</p>
   </div>
 </section>

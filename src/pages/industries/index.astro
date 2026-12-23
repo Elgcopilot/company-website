@@ -14,11 +14,11 @@ const rows = INDUSTRIES.map((i) => { const cs = all.filter((c) => c.data.industr
   description="Where ELG systems run: motorsport, energy, commercial IoT, agriculture, smart buildings, education and live events. Each industry links to its real projects."
   jsonLd={[breadcrumbs([['Industries', '/industries']]), { '@type': 'ItemList', itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.title, url: url(`/industries/${r.slug}`) })) }]}
 >
-  <section class="top on-silk"><div class="wrap">
+  <section class="top on-mist"><div class="wrap">
     <h1 class="t-xl"><span class="rise"><span>Seven industries,</span></span> <span class="rise" style="--d:1"><span>one kind of problem.</span></span></h1>
     <p class="lede fade" style="--d:2">Something important is happening on a machine or a site, and the people who need to know cannot see it. Here is where we have fixed that.</p>
   </div></section>
-  <section class="on-silk rows"><ul class="wrap">
+  <section class="on-mist rows"><ul class="wrap">
     {rows.map((r) => (
       <li><a href={`/industries/${r.slug}`}>
         <div class="photo" data-unveil><Image src={leadFor(r.pic).image} alt="" width={520} format="webp" quality={68} style={`object-position:${focusFor(r.pic)}`} /></div>
@@ -32,7 +32,7 @@ const rows = INDUSTRIES.map((i) => { const cs = all.filter((c) => c.data.industr
   .top { padding-block: clamp(8.5rem, 15vw, 13rem) clamp(2.5rem, 5vw, 4.5rem); } .top .wrap { display: grid; gap: 1.5rem; } .top .lede { max-width: 46ch; }
   .rows { padding-bottom: clamp(5rem, 9vw, 9rem); }
   li a { display: grid; grid-template-columns: minmax(0, 16rem) 1fr auto; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: center; padding: 1.25rem 0; border-top: 1.5px solid var(--line); text-decoration: none; } li:last-child a { border-bottom: 1.5px solid var(--line); }
-  .photo { aspect-ratio: 26/17; border-radius: 10px; --r: 10px; } h2 { transition: transform 360ms var(--ease); } .lede { margin-top: .35rem; } .n { font-weight: 560; white-space: nowrap; }
+  .photo { aspect-ratio: 26/17; border-radius: 18px; --r: 18px; } h2 { transition: transform 360ms var(--ease); } .lede { margin-top: .35rem; } .n { font-weight: 560; white-space: nowrap; }
   @media (hover: hover) { li a:hover h2 { transform: translateX(12px); } li a:hover .photo :global(img) { transform: scale(1.06); } }
   @media (max-width: 700px) { li a { grid-template-columns: 1fr; } .photo { aspect-ratio: 16/9; } }
 </style>

@@ -3,7 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import { COMPANY } from '@/data/company';
 ---
 <Layout dock={false} noindex title="Private Investor Access | ELG" description="Request private access to ELG's investor pitch, roadmap and current initiatives. Materials are reviewed and shared individually.">
-  <section class="top on-mask castle" style="--next: var(--paper)"><div class="wrap"><h1 class="t-l"><span class="rise"><span>Investor materials are shared privately.</span></span></h1><p class="lede fade" style="--d:1">Request access to ELG’s pitch deck, roadmap and current initiatives. We review each request before sharing confidential material.</p></div></section>
+  <section class="top on-steel halftone" style="--next: var(--paper)"><div class="wrap"><h1 class="t-l"><span class="rise"><span>Investor materials are shared privately.</span></span></h1><p class="lede fade" style="--d:1">Request access to ELG’s pitch deck, roadmap and current initiatives. We review each request before sharing confidential material.</p></div></section>
   <section class="on-paper sect"><div class="wrap split">
     <div class="say"><h2 class="t-m">What happens next</h2><ol><li>We review your identity and investment context.</li><li>If there is a fit, we arrange a short introductory conversation.</li><li>Approved materials reach you through a controlled private channel.</li></ol><p class="soft">This website holds no pitch deck, financial information, private roadmap or direct document link. Prefer email? Write to <a class="link" href={`mailto:${COMPANY.email}?subject=Private%20investor%20access%20request`}>{COMPANY.email}</a>.</p></div>
     <form class="form" data-form="investor" novalidate>
@@ -12,7 +12,7 @@ import { COMPANY } from '@/data/company';
       <label>Why would you like access?<textarea name="context" rows="5" required placeholder="A short introduction and the context for your request"></textarea></label>
       <label class="agree"><input type="checkbox" name="confidentiality" value="Acknowledged" required /><span>I understand ELG’s pitch deck, roadmap and current initiatives are confidential, and access is granted individually.</span></label>
       <p class="err" role="alert" data-error hidden></p>
-      <button class="btn btn-gold" type="submit">Request private access</button>
+      <button class="btn btn-signal" type="submit">Request private access</button>
     </form>
     <div class="done" data-done hidden tabindex="-1" role="status"><h3 class="t-m" data-done-title></h3><p class="lede" data-done-text></p></div>
   </div></section>
@@ -21,7 +21,7 @@ import { COMPANY } from '@/data/company';
 <style>
   .top { padding-block: clamp(8.5rem, 14vw, 12rem) clamp(4rem, 7vw, 6rem); } .top .wrap { display: grid; gap: 1.5rem; } h1 { max-width: 16ch; }
   .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; } .say { display: grid; gap: 1.5rem; } ol { list-style: decimal; padding-left: 1.3em; display: grid; gap: .75rem; font-size: 1.125rem; } ol ::marker { font-weight: 700; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; } .form .btn { justify-self: start; } .agree { display: grid; grid-template-columns: auto 1fr; gap: .85rem; font-weight: 400 !important; } .agree input { width: 1.4rem; height: 1.4rem; accent-color: var(--mask); }
-  .err { padding: .85rem 1rem; border-radius: 8px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; } .done { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 14px; background: var(--silk); outline: none; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; } .form .btn { justify-self: start; } .agree { display: grid; grid-template-columns: auto 1fr; gap: .85rem; font-weight: 400 !important; } .agree input { width: 1.4rem; height: 1.4rem; accent-color: var(--ink); }
+  .err { padding: .85rem 1rem; border-radius: 14px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; } .done { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--round); background: var(--mist); outline: none; }
   @media (max-width: 900px) { .split { grid-template-columns: 1fr; } } @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
 </style>

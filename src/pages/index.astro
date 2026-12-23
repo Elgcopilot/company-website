@@ -14,7 +14,7 @@ const get = (slug: string) => cases.find((c) => c.slug === slug)!;
 
 // The five layers, bottom to top, each tied to a project that proves it.
 const LAYERS = [
-  { pose: 'sensors', nav: 'Sensors', title: 'It starts on the machine.', text: 'We design the circuit boards and sensor inputs for the heat, vibration and wiring you actually have.', proof: ['kmitl-edge-ai-agri-board', 'See the board we built with KMITL'] },
+  { pose: 'sensors', nav: 'Sensors', title: 'It starts with the right board.', text: 'We design the circuit boards and sensor inputs for the heat, vibration and wiring you actually have.', proof: ['kmitl-edge-ai-agri-board', 'See the board we built with KMITL'] },
   { pose: 'controller', nav: 'Firmware', title: 'Firmware keeps every signal on time.', text: 'Control loops and drivers written to meet hard deadlines, so readings from different sensors line up.', proof: ['pt-racing-emission-telemetry', 'See the smoke detector for PT Racing Series'] },
   { pose: 'linux', nav: 'Linux', title: 'It keeps working when the link drops.', text: 'Embedded Linux processes and stores data on site, then catches up when the connection returns.', proof: ['lng-solar-farm-monitoring', 'See the LNG and solar farm sites'] },
   { pose: 'radio', nav: 'Radio and cloud', title: 'Data gets out, even from difficult places.', text: 'Cellular, serial, CAN-Bus or Modbus in; a live stream and a searchable history out.', proof: ['lg-smart-laundry-iot', 'See the laundry platform for LG'] },
@@ -44,7 +44,7 @@ const STEPS = [
   description="ELG builds the circuit boards, firmware, embedded Linux and dashboards that put your machines live on one screen. Clients include ISUZU and LG."
   jsonLd={[{ '@type': 'WebSite', '@id': `${COMPANY.domain}/#website`, url: COMPANY.domain, name: COMPANY.name, publisher: { '@id': ORG_ID }, inLanguage: 'en' }, faqPage(FAQ)]}
 >
-  <section class="journey on-mask castle" data-journey data-device-area style="--next: var(--silk)">
+  <section class="journey on-mist" data-journey data-device-area>
     <div class="stage" data-stage-home aria-hidden="true">
       <picture><source media="(max-width: 900px)" srcset="/textures/unit-home-tall.webp" width="780" height="1688" /><img class="poster" src="/textures/unit-home.webp" width="1600" height="1000" alt="" fetchpriority="high" /></picture>
       <div class="live" data-live></div>
@@ -55,19 +55,25 @@ const STEPS = [
     </ol>
 
     <div class="beats">
-      <div class="beat hero" data-pose="whole">
+      <div class="beat hero" data-pose="bird">
         <div class="wrap">
           <h1 class="t-xl"><span class="rise"><span>Your machines,</span></span> <span class="rise" style="--d:1"><span>live on</span></span> <span class="rise" style="--d:2"><span>one screen.</span></span></h1>
           <p class="lede fade" style="--d:3">ELG designs the circuit boards, firmware, embedded Linux and dashboards that get reliable data out of race cars, laundromats, gas sites and farms. One Bangkok team, from first prototype to working system.</p>
-          <div class="row fade" style="--d:4"><a class="btn btn-gold" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href="/case-studies">See 12 projects</a></div>
+          <div class="row fade" style="--d:4"><a class="btn btn-signal" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href="/case-studies">See 12 projects</a></div>
           <p class="who soft fade" style="--d:5">Trusted by ISUZU, LG and Toyota Gazoo Racing Thailand</p>
         </div>
       </div>
 
-      <div class="beat" data-pose="opened">
+      <div class="beat" data-pose="car">
         <div class="wrap"><div class="say">
-          <h2 class="t-l">Five layers sit between a machine and a useful screen.</h2>
-          <p class="lede">Split them between suppliers and nobody owns the fault. We build all five, so one team answers for the whole system.</p>
+          <h2 class="t-l">A machine never stops giving off signals.</h2>
+          <p class="lede">Speed, temperature, pressure, position. If nothing catches them, nobody can act on them.</p>
+        </div></div>
+      </div>
+      <div class="beat" data-pose="unit">
+        <div class="wrap"><div class="say">
+          <h2 class="t-l">We build what catches them.</h2>
+          <p class="lede">Five layers sit between a machine and a useful screen. Split them between suppliers and nobody owns the fault. One team here builds all five.</p>
         </div></div>
       </div>
 
@@ -83,7 +89,7 @@ const STEPS = [
     </div>
   </section>
 
-  <section class="work on-silk">
+  <section class="work on-steel">
     <div class="wrap work-head">
       <h2 class="t-l">Running today, not on a slide.</h2>
       <ul class="logos" aria-label="Clients and partners">
@@ -150,18 +156,18 @@ const STEPS = [
     </div>
   </section>
 
-  <section class="how on-mask castle sect" style="--next: var(--silk)">
+  <section class="how on-steel halftone sect" style="--next: var(--mist)">
     <div class="wrap">
       <h2 class="t-l">Start with a call. Prove it with five units.</h2>
       <ol class="steps" data-steps>
-        <svg class="trace" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="t0" pathLength="1" d="M20 90 H270 L320 40 H570 L620 90 H870 L920 40 H1190" /><path class="t1" data-trace pathLength="1" d="M20 90 H270 L320 40 H570 L620 90 H870 L920 40 H1190" /></svg>
+        <svg class="trace" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="t0" d="M20 90 H270 L320 40 H570 L620 90 H870 L920 40 H1190" /><path class="t1" data-trace d="M20 90 H270 L320 40 H570 L620 90 H870 L920 40 H1190" /></svg>
         {STEPS.map((s, i) => <li data-step><i aria-hidden="true">{i + 1}</i><h3 class="t-s">{s.title}</h3><p class="soft">{s.text}</p></li>)}
       </ol>
-      <div class="row"><a class="btn btn-gold" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href={CTA.checkHref}>{CTA.check}</a></div>
+      <div class="row"><a class="btn btn-signal" href={CTA.bookHref}>{CTA.book}</a><a class="btn btn-line" href={CTA.checkHref}>{CTA.check}</a></div>
     </div>
   </section>
 
-  <section class="faq on-silk sect">
+  <section class="faq on-mist sect">
     <div class="wrap faq-grid">
       <div><h2 class="t-l">Before you book</h2><p class="soft">Something else on your mind? <a class="link" href={COMPANY.lineUrl}>Ask us on LINE</a>.</p></div>
       <div class="qa">{FAQ.map((f, i) => <details name="faq" open={i === 0}><summary class="t-s wide">{f.q}<span aria-hidden="true"></span></summary><p>{f.a}</p></details>)}</div>
@@ -176,11 +182,12 @@ const STEPS = [
 <style>
   .journey { --pad: 6.5rem; }
   .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; cursor: grab; }
-  .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--mask) 4%, rgb(7 59 47 / .82) 26%, transparent 52%); }
-  .stage .live { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
+  .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--mist) 2%, rgb(243 245 247 / .8) 24%, transparent 46%); }
+  .stage .live { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease; }
   .stage .live :global(canvas) { width: 100%; height: 100%; }
   .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; transition: opacity 900ms ease; }
-  .stage[data-ready] .live { opacity: 1; } .stage[data-ready] .poster { opacity: 0; }
+  .stage[data-ready] .live { opacity: 1; }
+  :global(.js) .stage:not([data-still]) picture { display: none; }
   .beats { position: relative; margin-top: -100svh; pointer-events: none; }
   .beats :is(a, h1, h2, h3, p) { pointer-events: auto; }
   .beat { min-height: 118svh; display: grid; align-items: center; }
@@ -188,16 +195,16 @@ const STEPS = [
   .hero .wrap { display: grid; gap: 1.5rem; }
   .hero .lede { max-width: 35rem; } .hero .row { margin-top: .5rem; }
   .who { font-weight: 560; }
-  .say { max-width: 31rem; display: grid; gap: 1.15rem; justify-items: start; }
+  .say > p { max-width: 31rem; } .say { max-width: 36rem; display: grid; gap: 1.15rem; justify-items: start; }
   .beat:last-child { min-height: 130svh; }
 
   .pads { position: sticky; z-index: 3; top: 50svh; height: 0; margin: 0 clamp(1rem, 2vw, 2rem) 0 auto; width: max-content; display: grid; align-content: center; gap: .1rem; opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms; }
-  .pads::before { content: ''; position: absolute; inset: 50% -1rem auto -1.25rem; height: 13.6rem; translate: 0 -50%; border-radius: 12px; background: var(--mask-deep); }
+  .pads::before { content: ''; position: absolute; inset: 50% -1rem auto -1.25rem; height: 13.6rem; translate: 0 -50%; border-radius: var(--round); background: rgb(255 255 255 / .82); backdrop-filter: blur(14px); }
   .pads li { position: relative; }
   .pads[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
-  .pads a { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; padding: .5rem 0; text-decoration: none; font-size: .9375rem; font-weight: 560; color: var(--mint); transition: color 200ms ease; }
-  .pads a::after { content: ''; width: 15px; height: 15px; border-radius: 50%; border: 3px solid var(--gold); background: var(--mask); transition: background-color 200ms ease, transform 260ms var(--ease); }
-  .pads a[aria-current] { color: #fff; } .pads a[aria-current]::after { background: var(--gold); transform: scale(1.35); }
+  .pads a { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; padding: .5rem 0; text-decoration: none; font-size: .9375rem; font-weight: 560; color: var(--ink-2); transition: color 200ms ease; }
+  .pads a::after { content: ''; width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--edge); background: var(--paper); transition: background-color 200ms ease, transform 260ms var(--ease); }
+  .pads a[aria-current] { color: var(--ink); } .pads a[aria-current]::after { background: var(--signal); border-color: var(--signal); transform: scale(1.35); }
 
   .work { padding-top: clamp(5rem, 9vw, 9rem); }
   .work-head { display: grid; gap: 2.5rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
@@ -205,7 +212,7 @@ const STEPS = [
   .logos img { height: 46px; width: auto; max-width: 150px; object-fit: contain; mix-blend-mode: multiply; }
   .deck { padding-inline: 12px; }
   .plate { position: sticky; top: calc(12px + var(--i) * 10px); margin-bottom: 12px; }
-  .plate-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: min(calc(100svh - 64px), 52rem); border-radius: 14px; overflow: hidden; background: var(--paper); text-decoration: none; transform-origin: 50% 0; box-shadow: 0 -1px 0 var(--line), 0 -24px 48px -32px rgb(4 38 30 / .35); will-change: transform; }
+  .plate-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: min(calc(100svh - 64px), 52rem); border-radius: var(--round); overflow: hidden; background: var(--paper); text-decoration: none; transform-origin: 50% 0; box-shadow: 0 -1px 0 var(--line), 0 -24px 48px -32px rgb(20 24 29 / .3); will-change: transform; }
   .plate-say { display: grid; align-content: end; justify-items: start; gap: 1.1rem; padding: clamp(1.5rem, 4vw, 4rem); }
   .plate-say h3 { color: var(--ink); } .plate-say .t-s { max-width: 20ch; }
   .plate-say .btn { margin-top: .75rem; }
@@ -221,22 +228,22 @@ const STEPS = [
 
   .picker { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 5vw, 5rem); margin-top: clamp(2rem, 4vw, 4rem); align-items: start; }
   .tabs { position: relative; display: grid; }
-  .tabs button { position: relative; z-index: 1; padding: 1.15rem 1.35rem; border: 0; background: none; text-align: left; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 600; font-stretch: 108%; letter-spacing: -.02em; line-height: 1.2; border-radius: 10px; transition: color 220ms ease; }
+  .tabs button { position: relative; z-index: 1; padding: 1.15rem 1.35rem; border: 0; background: none; text-align: left; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.2; border-radius: 18px; transition: color 220ms ease; }
   .tabs button[aria-selected='true'] { color: #fff; }
-  .mark { position: absolute; left: 0; right: 0; top: 0; height: 25%; border-radius: 10px; background: var(--mask); box-shadow: inset 5px 0 0 var(--gold); transition: transform 420ms var(--ease), height 420ms var(--ease); }
+  .mark { position: absolute; left: 0; right: 0; top: 0; height: 25%; border-radius: 18px; background: var(--ink); transition: transform 420ms var(--ease), height 420ms var(--ease); }
   .panels { display: grid; } .panel { grid-area: 1/1; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; transition: opacity 260ms ease 80ms, transform 420ms var(--ease) 80ms, visibility 0s; }
   :global(.js) .panel[data-off] { opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity 120ms ease, visibility 0s 120ms; }
   .panel > div:first-child { display: grid; gap: 1.1rem; align-content: start; }
-  .panel-pic { min-height: 26rem; border-radius: 12px; position: relative; } .panel-pic :global(img) { position: absolute; inset: 0; }
+  .panel-pic { min-height: 26rem; border-radius: 22px; position: relative; } .panel-pic :global(img) { position: absolute; inset: 0; }
   .ticks { display: grid; gap: .6rem; margin-block: .35rem .75rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; font-weight: 560; }
-  .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; border: 3.5px solid var(--gold); background: var(--ink); }
+  .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; background: var(--signal); }
 
   .how .wrap { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); } .how h2 { max-width: 17ch; }
   .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; padding-top: 7.5rem; }
   .trace { position: absolute; inset: 0 0 auto; width: 100%; height: 110px; overflow: visible; } .trace path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-  .t0 { stroke: var(--trace); stroke-width: 5; } .t1 { stroke: var(--gold); stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .trace path { stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 15; } .t0 { stroke: #b4bec8; } .t1 { stroke: var(--signal); }
   .steps li { position: relative; display: grid; gap: .6rem; align-content: start; }
-  .steps i { position: absolute; top: calc(-7.5rem + var(--y, 62px)); left: 0; width: 42px; height: 42px; border-radius: 50%; border: 9px solid var(--gold); background: var(--mask); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .9375rem; box-shadow: 0 0 0 8px var(--mask); }
+  .steps i { position: absolute; top: calc(-7.5rem + var(--y, 62px)); left: 0; width: 42px; height: 42px; border-radius: 50%; background: var(--signal); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 1.0625rem; box-shadow: 0 0 0 9px var(--steel); }
   .steps li:nth-of-type(even) { --y: 16px; }
 
   .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 2.5rem 4rem; } .faq-grid > div:first-child { display: grid; gap: 1rem; align-content: start; }
@@ -251,16 +258,16 @@ const STEPS = [
     .panel { grid-template-columns: 1fr; } .panel-pic { min-height: 0; aspect-ratio: 16/10; }
   }
   @media (max-width: 900px) {
-    .stage::after { background: linear-gradient(0deg, var(--mask) 30%, transparent 58%); }
+    .stage::after { background: linear-gradient(0deg, var(--mist) 26%, transparent 52%); }
     .poster { object-position: 50% 0; }
     .hero { align-items: end; padding-block: 48svh 1.5rem; margin-bottom: 20svh; min-height: 100svh; } .hero .wrap { gap: 1.05rem; } .hero .btn { flex: 1 1 auto; padding-inline: 1rem; white-space: nowrap; }
     .beat:not(.hero) { align-items: end; min-height: 108svh; padding-bottom: 7rem; }
-    .say { max-width: none; padding: 1.35rem; border-radius: 14px; background: var(--mask-deep); gap: .8rem; }
+    .say { max-width: none; padding: 1.35rem; border-radius: var(--round); background: rgb(255 255 255 / .92); gap: .8rem; }
     .pads { display: none; }
     .logos img { height: 36px; max-width: 116px; }
     .plate { position: static; } .plate-in { grid-template-columns: 1fr; min-height: 0; } .plate-pic { order: -1; aspect-ratio: 4/3; }
     .more, .picker, .faq-grid { grid-template-columns: 1fr; } .more li a { grid-template-columns: 1fr; } .more :global(.peek) { display: none; }
-    .steps { grid-template-columns: 1fr; padding: 0; gap: 2.25rem; } .steps li { padding-left: 4.25rem; } .steps i { top: 0; } .steps li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 42px; bottom: -2.25rem; width: 4px; background: var(--gold); } .trace { display: none; }
+    .steps { grid-template-columns: 1fr; padding: 0; gap: 2.25rem; } .steps li { padding-left: 4.25rem; } .steps i { top: 0; } .steps li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 42px; bottom: -2.25rem; width: 4px; background: var(--signal); } .trace { display: none; }
     details p { padding-right: 0; }
   }
 </style>

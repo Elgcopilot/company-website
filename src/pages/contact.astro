@@ -8,7 +8,7 @@ import { breadcrumbs, faqPage, ORG_ID, url } from '@/data/seo';
 const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
 ---
 <Layout dock={false} title="Book an Engineering Call | Embedded Linux Group, Bangkok" description="Book a 30-minute call with an ELG engineer in Bangkok, send a short brief for a free feasibility check, or message us on LINE. Reply within one business day." jsonLd={[{ '@type': 'ContactPage', url: url('/contact'), name: 'Contact ELG', mainEntity: { '@id': ORG_ID } }, breadcrumbs([['Contact', '/contact']]), faqPage(faq)]}>
-  <section class="top on-mask castle" style="--next: var(--silk)"><div class="wrap">
+  <section class="top on-steel halftone" style="--next: var(--mist)"><div class="wrap">
     <h1 class="t-xl"><span class="rise"><span>Talk to an engineer.</span></span></h1>
     <p class="lede fade" style="--d:1">Pick whichever is easiest. The first conversation is free, and it is with someone who builds these systems.</p>
     <ul class="ways fade" style="--d:2">
@@ -19,7 +19,7 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
     </ul>
   </div></section>
 
-  <section class="on-silk sect" id="book"><div class="wrap split">
+  <section class="on-mist sect" id="book"><div class="wrap split">
     <div class="say"><h2 class="t-l">Pick a time</h2><p class="lede">The calendar shows live availability. A confirmation lands in your inbox.</p>
       <h3 class="t-s">On the call</h3><ul class="ticks"><li>You describe the machine, the site and what you need to know</li><li>We ask about signals, power, connectivity and conditions</li><li>You leave knowing the next step</li></ul>
       <a class="link" href={COMPANY.calendarUrl}>Open the calendar in a new page</a></div>
@@ -40,23 +40,23 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
       </div>
       <label>Company <span class="opt">(optional)</span><input name="company" autocomplete="organization" /></label>
       <p class="err" role="alert" data-error hidden></p>
-      <button class="btn btn-gold" type="submit">Send to an engineer</button>
+      <button class="btn btn-signal" type="submit">Send to an engineer</button>
     </form>
     <div class="done" data-done hidden tabindex="-1" role="status"><h3 class="t-m" data-done-title></h3><p class="lede" data-done-text></p><div class="row"><a class="btn btn-ink" href="#book">Book a time now</a><a class="btn btn-line" href="/case-studies">Browse projects</a></div></div>
   </div></section>
 
-  <section class="on-silk sect"><div class="wrap split"><h2 class="t-l">Common questions</h2><dl class="qa">{faq.map((f) => <div><dt class="t-s wide">{f.q}</dt><dd>{f.a}</dd></div>)}</dl></div></section>
+  <section class="on-mist sect"><div class="wrap split"><h2 class="t-l">Common questions</h2><dl class="qa">{faq.map((f) => <div><dt class="t-s wide">{f.q}</dt><dd>{f.a}</dd></div>)}</dl></div></section>
 </Layout>
 <script>import '@/scripts/forms';</script>
 <style>
   .top { padding-block: clamp(8.5rem, 14vw, 12rem) clamp(4rem, 7vw, 6rem); } .top .wrap { display: grid; gap: 1.5rem; }
-  .ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-top: 1.5rem; } .ways a { display: grid; gap: .4rem; height: 100%; align-content: space-between; min-height: 10rem; padding: 1.25rem; border-radius: 12px; background: var(--mask-lift); text-decoration: none; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease); } .ways span { color: #d2e6dd; } .ways a:active { transform: scale(.98); }
-  .ways li:first-child a { background: var(--gold); color: var(--ink); } .ways li:first-child span { color: var(--ink); } @media (hover: hover) { .ways a:hover { background: #fff; color: var(--ink); } .ways a:hover span { color: var(--ink-2); } }
+  .ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-top: 1.5rem; } .ways a { display: grid; gap: .4rem; height: 100%; align-content: space-between; min-height: 10rem; padding: 1.25rem; border-radius: 22px; background: var(--paper); text-decoration: none; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease); } .ways span { color: var(--ink-2); } .ways a:active { transform: scale(.98); }
+  .ways li:first-child a { background: var(--signal); color: var(--ink); } .ways li:first-child span { color: var(--ink); } @media (hover: hover) { .ways a:hover { background: var(--ink); color: #fff; } .ways a:hover span { color: #c9d1d9; } }
   .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; } .say { display: grid; gap: 1.25rem; justify-items: start; }
-  .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; border: 3.5px solid var(--gold); background: var(--ink); }
-  .cal { border-radius: 14px; overflow: hidden; background: #fff; border: 1.5px solid var(--line); } iframe { width: 100%; height: 44rem; border: 0; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; } .form .btn { justify-self: start; } .err { padding: .85rem 1rem; border-radius: 8px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; }
-  .done { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 14px; background: var(--silk); outline: none; animation: land 500ms var(--ease); } @keyframes land { from { opacity: 0; transform: translateY(16px); } }
+  .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; background: var(--signal); }
+  .cal { border-radius: var(--round); overflow: hidden; background: #fff; border: 1.5px solid var(--line); } iframe { width: 100%; height: 44rem; border: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; } .form .btn { justify-self: start; } .err { padding: .85rem 1rem; border-radius: 14px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; }
+  .done { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--round); background: var(--mist); outline: none; animation: land 500ms var(--ease); } @keyframes land { from { opacity: 0; transform: translateY(16px); } }
   .qa { display: grid; gap: 1.75rem; } .qa dd { margin: .5rem 0 0; color: var(--ink-2); max-width: 60ch; }
   @media (max-width: 1000px) { .ways { grid-template-columns: 1fr 1fr; } } @media (max-width: 900px) { .split { grid-template-columns: 1fr; } } @media (max-width: 560px) { .two, .ways { grid-template-columns: 1fr; } .ways a { min-height: 0; } .form .btn { width: 100%; } }
 </style>

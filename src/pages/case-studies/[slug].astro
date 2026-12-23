@@ -30,7 +30,7 @@ const layers = [...d.architectureLayers].reverse();
     breadcrumbs([['Projects', '/case-studies'], [d.title, `/case-studies/${project.slug}`]]),
   ]}
 >
-  <section class="hero on-mask castle" style="--next: var(--paper)">
+  <section class="hero on-steel halftone" style="--next: var(--paper)">
     <div class="wrap hero-in">
       <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/case-studies">Projects</a></li><li><a href={`/industries/${industry.slug}`}>{d.industry}</a></li></ol></nav>
       <h1 class="t-l title"><span class="rise"><span>{d.title}</span></span></h1>
@@ -56,14 +56,14 @@ const layers = [...d.architectureLayers].reverse();
         <div class="ask">
           <h2 class="t-s">Need something like this?</h2>
           <p>Talk it through with an ELG engineer. No preparation needed.</p>
-          <a class="btn btn-gold" href={`/contact?need=${solution.slug}#book`}>{CTA.book}</a>
+          <a class="btn btn-signal" href={`/contact?need=${solution.slug}#book`}>{CTA.book}</a>
           <a class="link small" href={`/contact?need=${solution.slug}#brief`}>{CTA.check}</a>
         </div>
       </aside>
     </div>
   </section>
 
-  <section class="on-silk figures sect">
+  <section class="on-mist figures sect">
     <div class="wrap">
       <h2 class="t-m">What it had to cope with, and what we delivered</h2>
       <div class="pair">
@@ -77,7 +77,7 @@ const layers = [...d.architectureLayers].reverse();
     </div>
   </section>
 
-  <section class="shots on-mask" aria-label="Photos from the project">
+  <section class="shots on-steel" aria-label="Photos from the project">
     <div class="wrap shots-head"><h2 class="t-m">From the site</h2><div class="nudge" data-nudge hidden><button type="button" class="btn btn-line" data-dir="-1">Back</button><button type="button" class="btn btn-line" data-dir="1">Next</button></div></div>
     <ul class="strip" data-strip tabindex="0" aria-label="Project photos, scrollable">
       {more.map((p, i) => <li><button type="button" class="photo" data-zoom={i + 1} aria-label={`Enlarge photo: ${p.caption}`}><Image src={p.image} alt={p.caption} height={520} width={Math.round((520 * p.image.width) / p.image.height)} densities={[1, 1.6]} format="webp" quality={72} loading="lazy" /></button><p>{p.caption}</p></li>)}
@@ -85,7 +85,7 @@ const layers = [...d.architectureLayers].reverse();
   </section>
 
   {layers.length > 0 && (
-    <section class="on-mask arch sect" data-arch>
+    <section class="on-steel arch sect" data-arch>
       <div class="wrap arch-grid">
         <div class="stack" aria-hidden="true">{layers.map((l, i) => <span style={`--n:${layers.length - 1 - i}`} data-sheet={i}><b>{l.layerName}</b></span>)}</div>
         <div>
@@ -97,51 +97,51 @@ const layers = [...d.architectureLayers].reverse();
     </section>
   )}
 
-  <section class="on-silk sect">
+  <section class="on-mist sect">
     <div class="wrap">
       <div class="next-head"><h2 class="t-m">Related projects</h2><a class="link" href="/case-studies">All 12 projects</a></div>
       <ul class="rel">{related.map((c) => <li><ProjectCard project={c} /></li>)}</ul>
     </div>
   </section>
-  <section class="on-mask last"><div class="wrap"><h2 class="t-l">Want {short ? 'one of these' : 'this'} for your {d.industry.includes('Motorsport') ? 'machines' : 'site'}?</h2><div class="row"><a class="btn btn-gold" href={`/contact?need=${solution.slug}#book`}>{CTA.book}</a><a class="btn btn-line" href={`/solutions/${solution.slug}`}>How {solution.name.replace(/^[A-Z](?!I)/, (m) => m.toLowerCase())} works</a></div></div></section>
+  <section class="on-steel last"><div class="wrap"><h2 class="t-l">Want {short ? 'one of these' : 'this'} for your {d.industry.includes('Motorsport') ? 'machines' : 'site'}?</h2><div class="row"><a class="btn btn-signal" href={`/contact?need=${solution.slug}#book`}>{CTA.book}</a><a class="btn btn-line" href={`/solutions/${solution.slug}`}>How {solution.name.replace(/^[A-Z](?!I)/, (m) => m.toLowerCase())} works</a></div></div></section>
 
   <dialog class="viewer" data-viewer aria-label="Photo viewer">
     <figure><img alt="" data-view-img /><figcaption><span data-view-cap></span><span class="n" data-view-n></span></figcaption></figure>
-    <div class="view-acts"><button type="button" class="btn btn-line" data-view="-1">Back</button><button type="button" class="btn btn-line" data-view="1">Next</button><button type="button" class="btn btn-gold" data-view-close>Close</button></div>
+    <div class="view-acts"><button type="button" class="btn btn-line" data-view="-1">Back</button><button type="button" class="btn btn-line" data-view="1">Next</button><button type="button" class="btn btn-signal" data-view-close>Close</button></div>
     <script type="application/json" data-view-data set:html={JSON.stringify(photos.map((p, i) => ({ src: large[i].src, cap: p.caption })))} />
   </dialog>
 </Layout>
 <script>import '@/scripts/project';</script>
 <style>
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: min(100svh, 56rem); }
-  .hero-in { width: auto; margin: 0; padding: 8.5rem clamp(1.5rem, 3vw, 3rem) 4.5rem var(--gut); display: grid; gap: 1.5rem; align-content: end; }
-  .title { font-size: clamp(2.1rem, 3.7vw, 3.7rem); } .result { color: #ffe0a0; max-width: 26ch; }
-  dl { display: grid; gap: .75rem; margin-top: 1rem; } .hero dl > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; } .hero dt { color: var(--mint); } dd { margin: 0; font-weight: 560; }
-  .hero-pic { position: relative; border: 0; padding: 0; margin: 84px 12px 28px 0; border-radius: 14px; cursor: zoom-in; } .hero-pic :global(img) { position: absolute; inset: 0; }
+  .hero-in { width: auto; margin: 0; padding: 8.5rem clamp(1.5rem, 3vw, 3rem) 7rem var(--gut); display: grid; gap: 1.5rem; align-content: end; }
+  .title { font-size: clamp(2.1rem, 3.7vw, 3.7rem); } .result { color: var(--ink-2); max-width: 26ch; }
+  dl { display: grid; gap: .75rem; margin-top: 1rem; } .hero dl > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; } .hero dt { color: var(--ink-2); } dd { margin: 0; font-weight: 560; }
+  .hero-pic { position: relative; border: 0; padding: 0; margin: 88px 12px 92px 0; border-radius: var(--round); cursor: zoom-in; } .hero-pic :global(img) { position: absolute; inset: 0; }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 3rem clamp(3rem, 8vw, 8rem); }
   .prose { display: grid; gap: 1.1rem; justify-items: start; } .prose .lede { max-width: 44ch; margin-bottom: 1.5rem; color: var(--ink); }
   .prose :global(h2) { font-size: clamp(1.5rem, 2.1vw, 2rem); margin-top: 1.75rem; } .prose :global(p) { font-size: 1.125rem; line-height: 1.65; }
-  .ask { position: sticky; top: 6.5rem; display: grid; gap: 1rem; padding: 1.75rem; border-radius: 14px; background: var(--mask); color: #fff; justify-items: start; } .ask .btn { width: 100%; }
+  .ask { position: sticky; top: 6.5rem; display: grid; gap: 1rem; padding: 1.75rem; border-radius: var(--round); background: var(--mist); justify-items: start; } .ask .btn { width: 100%; }
   .figures .wrap { display: grid; gap: 2.5rem; } .figures h2 { max-width: 24ch; }
   .pair { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem clamp(1.5rem, 4vw, 4rem); } .pair h3 { margin-bottom: 1.1rem; }
-  .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; border: 3.5px solid var(--gold); background: var(--ink); }
+  .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; background: var(--signal); }
   .nums { gap: 1.35rem; margin: 0; } .nums > div { display: grid; } .nums dd { font-size: clamp(1.375rem, 1.9vw, 1.875rem); font-weight: 620; } .nums dt { grid-row: 2; color: var(--ink-2); }
   .shots { padding-top: clamp(4rem, 8vw, 7rem); overflow: clip; } .shots-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; } .nudge { display: flex; gap: .5rem; }
-  .strip { display: flex; gap: 1rem; padding: 0 var(--gut) 1.5rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-color: var(--trace) transparent; }
-  .strip li { flex: none; scroll-snap-align: start; } .strip button { border: 0; padding: 0; border-radius: 12px; cursor: zoom-in; display: block; height: clamp(17rem, 40vw, 30rem); } .strip :global(img) { height: 100%; width: auto; max-width: none; transition: transform 700ms var(--ease); }
-  .strip p { margin-top: .75rem; max-width: 34ch; color: #d2e6dd; font-size: .9875rem; }
+  .strip { display: flex; gap: 1rem; padding: 0 var(--gut) 1.5rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-color: var(--edge) transparent; }
+  .strip li { flex: none; scroll-snap-align: start; } .strip button { border: 0; padding: 0; border-radius: 22px; cursor: zoom-in; display: block; height: clamp(17rem, 40vw, 30rem); } .strip :global(img) { height: 100%; width: auto; max-width: none; transition: transform 700ms var(--ease); }
+  .strip p { margin-top: .75rem; max-width: 34ch; color: var(--ink-2); font-size: .9875rem; }
   @media (hover: hover) { .strip button:hover :global(img) { transform: scale(1.03); } }
   .arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; } .arch h2 { margin-bottom: 1.75rem; }
-  .layers li { padding: 1rem 0 1rem 1.25rem; border-left: 3px solid var(--mask-lift); transition: border-color 220ms ease; } .layers li[data-on] { border-color: var(--gold); } .layers p { margin-top: .25rem; } .layers + p { margin-top: 1.5rem; }
+  .layers li { padding: 1rem 0 1rem 1.25rem; border-left: 3px solid var(--line); transition: border-color 220ms ease; } .layers li[data-on] { border-color: var(--signal); } .layers p { margin-top: .25rem; } .layers + p { margin-top: 1.5rem; }
   .stack { position: relative; height: 30rem; perspective: 1400px; transform-style: preserve-3d; }
-  .stack span { position: absolute; left: 14%; top: 42%; width: 64%; aspect-ratio: 3/2; border-radius: 12px; border: 3px solid var(--gold); background: linear-gradient(var(--trace), var(--trace)) 12% 30% / 45% 3px no-repeat, linear-gradient(var(--trace), var(--trace)) 80% 66% / 50% 3px no-repeat, radial-gradient(circle, var(--gold) 4px, transparent 5px) 0 0 / 25% 33%, var(--mask-lift); display: grid; align-items: end; padding: .9rem 1.1rem; transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc(var(--n) * var(--gap, 14px) - 40px)); transition: transform 700ms var(--ease), background-color 220ms ease; }
-  .stack b { white-space: nowrap; font-size: clamp(.8rem, 1.2vw, 1.05rem); font-weight: 620; background: var(--mask-lift); justify-self: start; padding: .1em .4em; margin-left: -.4em; }
-  .arch[data-in] .stack span { --gap: 74px; } .stack span[data-on] { background-color: #147257; transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc(var(--n) * var(--gap, 14px) - 40px)) translate(-5%, 8%); }
+  .stack span { position: absolute; left: 14%; top: 42%; width: 64%; aspect-ratio: 3/2; border-radius: 22px; border: 1.5px solid var(--edge); background: radial-gradient(circle, var(--edge) 1.6px, transparent 2.2px) 0 0 / 18px 18px, var(--paper); box-shadow: -18px 22px 40px -18px rgb(20 24 29 / .28); display: grid; align-items: end; padding: .9rem 1.1rem; transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc(var(--n) * var(--gap, 14px) - 40px)); transition: transform 700ms var(--ease), background-color 220ms ease; }
+  .stack b { white-space: nowrap; font-size: clamp(.8rem, 1.2vw, 1.05rem); font-weight: 620; background: inherit; background-image: none; border-radius: 6px; justify-self: start; padding: .15em .5em; margin-left: -.5em; }
+  .arch[data-in] .stack span { --gap: 74px; } .stack span[data-on] { background-color: var(--signal); border-color: var(--signal); transform: rotateX(56deg) rotateZ(-38deg) translateZ(calc(var(--n) * var(--gap, 14px) - 40px)) translate(-5%, 8%); }
   .next-head a { white-space: nowrap; } .next-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 2rem; } .rel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem 1.5rem; }
   .last { padding-block: clamp(5rem, 9vw, 8rem); } .last .wrap { display: grid; gap: 2rem; }
-  .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 1rem; background: var(--mask-deep); color: #fff; } .viewer[open] { display: grid; grid-template-rows: 1fr auto; gap: 1rem; animation: dim 220ms ease; } @keyframes dim { from { opacity: 0; } }
+  .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 1rem; background: var(--paper); } .viewer[open] { display: grid; grid-template-rows: 1fr auto; gap: 1rem; animation: dim 220ms ease; } @keyframes dim { from { opacity: 0; } }
   .viewer figure { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .75rem; justify-items: center; } .viewer img { max-height: 100%; min-height: 0; object-fit: contain; border-radius: 10px; }
-  figcaption { display: flex; gap: 1.5rem; } .n { color: var(--mint); font-variant-numeric: tabular-nums; } .view-acts { display: flex; justify-content: center; gap: .5rem; } .viewer .btn-line:hover { background: #fff; color: var(--ink); }
+  figcaption { display: flex; gap: 1.5rem; } .n { color: var(--ink-2); font-variant-numeric: tabular-nums; } .view-acts { display: flex; justify-content: center; gap: .5rem; } .viewer .btn-line:hover { background: #fff; color: var(--ink); }
   @media (max-width: 1000px) {
     .hero { grid-template-columns: 1fr; min-height: 0; } .hero-in { padding: 7rem var(--gut) 2rem; } .hero-pic { margin: 0 var(--gut) 3rem; aspect-ratio: 4/3; }
     .cols, .arch-grid { grid-template-columns: 1fr; } .ask { position: static; } .pair { grid-template-columns: 1fr; } .stack { height: 24rem; } .rel { grid-template-columns: 1fr; }

@@ -22,11 +22,12 @@ const track = () => {
   const t = Math.min(1, Math.max(0, (raw - 0.2) / 0.6)), ease = t * t * (3 - 2 * t);
   if (device) {
     const from = POSES[beats[i].dataset.pose!], to = POSES[beats[i + 1].dataset.pose!];
-    device.to(calm ? (raw > 0.5 ? to : from) : mix(from, to, ease));
+    const via = POSES[beats[i + 1].dataset.via ?? ''];
+    device.to(calm ? (raw > 0.5 ? to : from) : via ? (ease < 0.5 ? mix(from, via, ease * 2) : mix(via, to, ease * 2 - 1)) : mix(from, to, ease));
   }
   const now = raw > 0.5 ? i + 1 : i;
-  pads.toggleAttribute('data-on', now >= 1 && mid < marks[marks.length - 1] + innerHeight * 0.45);
-  padLinks.forEach((a, k) => (k === now - 2 ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+  pads.toggleAttribute('data-on', now >= 2 && mid < marks[marks.length - 1] + innerHeight * 0.45);
+  padLinks.forEach((a, k) => (k === now - 3 ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
 };
 measure(); track();
 addEventListener('scroll', track, { passive: true });
@@ -34,16 +35,17 @@ addEventListener('resize', () => { measure(); track(); });
 addEventListener('load', () => { measure(); track(); });
 document.fonts?.ready.then(() => { measure(); track(); });
 
-const start = () => import('./device').then((m) => {
+const start = () => Promise.all([import('./device'), import('./dots')]).then(async ([m, { Dots }]) => {
   POSES = m.POSES; mix = m.mixPose;
   const live = stage.querySelector<HTMLElement>('[data-live]')!;
-  device = new m.Device(live, { still: calm });
-  const place = () => (narrow.matches ? device!.place(0, -0.25) : device!.place(0.2, 0.03));
+  device = new m.Device(live, { still: calm, pose: m.POSES.bird, greet: false });
+  const dots = await Dots.create(device, narrow.matches ? 13000 : 27000); if (calm) dots.settle();
+  const place = () => (narrow.matches ? device!.place(0, -0.25) : device!.place(0.215, 0.03));
   place(); narrow.addEventListener('change', place);
   stage.setAttribute('data-ready', ''); track();
-}).catch(() => { /* no WebGL: the still render stays */ });
-if ((navigator as any).connection?.saveData) { /* data saver: keep the still render */ }
-else if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 800 });
+}).catch(() => stage.setAttribute('data-still', ''));
+if ((navigator as any).connection?.saveData) stage.setAttribute('data-still', '');
+else if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 500 });
 else setTimeout(start, 150);
 
 if (!calm) {
@@ -58,7 +60,7 @@ if (!calm) {
     });
     // --- the process trace draws itself and each pad lands as the current reaches it
     const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-steps]', start: 'top 78%', end: 'top 28%', scrub: 0.6 } });
-    tl.fromTo('[data-trace]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', duration: 1 }, 0);
+    tl.fromTo('[data-trace]', { clipPath: 'inset(-20px 100% -20px -10px)' }, { clipPath: 'inset(-20px -10px -20px -10px)', ease: 'none', duration: 1 }, 0);
     gsap.utils.toArray<HTMLElement>('[data-step] i').forEach((d, i) => tl.from(d, { scale: 0.4, opacity: 0, duration: 0.14, ease: 'back.out(2)' }, i * 0.26));
   });
 }

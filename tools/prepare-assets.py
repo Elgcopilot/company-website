@@ -26,7 +26,7 @@ for slug,files in SEL.items():
     for i,f in enumerate(files):
         im=ImageOps.exif_transpose(Image.open(P+(f%slug if '%s' in f else f)+'.jpg')).convert('RGB')
         if (slug,i) in ROUND:
-            m=int(min(im.size)*.045); im=im.crop((m,m,im.width-m,im.height-m))
+            m=int(min(im.size)*(.085 if 'pt-racing' in slug else .045)); im=im.crop((m,m,im.width-m,im.height-m))
         a=np.asarray(im.convert('L')).astype(int)            # trim black screenshot bars
         rows=np.where(a.max(1)>40)[0]; cols=np.where(a.max(0)>40)[0]
         if slug in('s63-motorsport-telemetry','pt-racing-emission-telemetry') and (rows[0]>40 or cols[0]>20):

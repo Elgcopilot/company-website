@@ -3,6 +3,6 @@ import Layout from '@/layouts/Layout.astro';
 import { COMPANY } from '@/data/company';
 ---
 <Layout dock={false} noindex title="Client Access | ELG" description="Live telemetry and documentation access for ELG clients is set up per project.">
-  <section class="on-mask one"><div class="wrap"><h1 class="t-l">Client access is set up per project.</h1><p class="lede">Your project lead gives you a direct link and credentials for your telemetry and board documentation. Lost them, or need access for a colleague? We will sort it out.</p><div class="row"><a class="btn btn-gold" href={`mailto:${COMPANY.email}?subject=Client%20access%20request`}>Email us for access</a><a class="btn btn-line" href={COMPANY.lineUrl}>Message us on LINE</a></div></div></section>
+  <section class="on-steel one"><div class="wrap"><h1 class="t-l">Client access is set up per project.</h1><p class="lede">Your project lead gives you a direct link and credentials for your telemetry and board documentation. Lost them, or need access for a colleague? We will sort it out.</p><div class="row"><a class="btn btn-signal" href={`mailto:${COMPANY.email}?subject=Client%20access%20request`}>Email us for access</a><a class="btn btn-line" href={COMPANY.lineUrl}>Message us on LINE</a></div></div></section>
 </Layout>
 <style>.one { min-height: 86svh; display: grid; align-items: end; padding-block: 9rem 5rem; } .wrap { display: grid; gap: 1.5rem; } h1 { max-width: 14ch; }</style>

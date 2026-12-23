@@ -13,12 +13,12 @@ import { breadcrumbs, url } from '@/data/seo';
   description="Four things ELG builds in Bangkok: live machine telemetry, remote site monitoring, connected products and AI on the device. Pilot runs start from 5 units."
   jsonLd={[breadcrumbs([['What we build', '/solutions']]), { '@type': 'ItemList', itemListElement: SOLUTIONS.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: url(`/solutions/${s.slug}`) })) }]}
 >
-  <section class="top on-mask castle" style="--next: var(--paper)" data-device-area>
+  <section class="top on-steel halftone" style="--next: var(--paper)" data-device-area>
     <div class="wrap top-in">
       <div class="say">
         <h1 class="t-l"><span class="rise"><span>We build the whole system, not a piece of it.</span></span></h1>
         <p class="lede fade" style="--d:1">Board, firmware, embedded Linux, connectivity, cloud and dashboard from one team. Clients come to us for one of four reasons.</p>
-        <div class="row fade" style="--d:2"><a class="btn btn-gold" href={CTA.bookHref}>{CTA.book}</a></div>
+        <div class="row fade" style="--d:2"><a class="btn btn-signal" href={CTA.bookHref}>{CTA.book}</a></div>
       </div>
       <Stage pose="opened" />
     </div>
@@ -41,6 +41,6 @@ import { breadcrumbs, url } from '@/data/seo';
   .say { position: relative; z-index: 2; display: grid; gap: 1.5rem; }
   .four { display: grid; gap: clamp(3.5rem, 7vw, 7rem); }
   article a { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: center; text-decoration: none; } article:nth-child(even) .photo { order: 2; }
-  .photo { aspect-ratio: 16/10; border-radius: 14px; } article a > div:last-child { display: grid; gap: 1rem; justify-items: start; } .link { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+  .photo { aspect-ratio: 16/10; border-radius: var(--round); } article a > div:last-child { display: grid; gap: 1rem; justify-items: start; } .link { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; }
   @media (max-width: 900px) { .top-in { grid-template-columns: 1fr; padding-top: 7rem; min-height: 0; } article a { grid-template-columns: 1fr; } article:nth-child(even) .photo { order: 0; } }
 </style>
