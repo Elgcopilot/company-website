@@ -38,7 +38,7 @@ Legal name: Embedded Linux Group Co., Ltd. Short name: ELG. Website: https://www
 
 - [Book a call or send a brief](https://www.embeddedlinuxgroup.com/contact)
 - Email: elg.info@embeddedlinuxgroup.com
-- Phone: +66 83-644-5519
+- Phone: +66 82-419-1956
 - LINE: @embeddedlinuxgroup
 - Address: 141/638 Rama 9 Road, Huai Khwang, Bangkok 10310, Thailand
 
