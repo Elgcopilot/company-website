@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { leadFor, focusFor } from '@/data/photos';
+interface Props { project: CollectionEntry<'case-studies'>; wide?: boolean; eager?: boolean; morph?: boolean; }
+const { project, wide = false, eager = false, morph = true } = Astro.props;
+const d = project.data, lead = leadFor(project.slug);
+const client = d.clientPartner?.replace(/^King.*\((KMITL)\)$/, '$1');
+---
+<article class:list={['card', wide && 'wide-card']}>
+  <a href={`/case-studies/${project.slug}`}>
+    <div class="photo" style={morph ? `view-transition-name: photo-${project.slug}` : undefined}>
+      <Image src={lead.image} alt={lead.caption} widths={[480, 800, 1200]} sizes={wide ? '(max-width: 700px) 100vw, 66vw' : '(max-width: 700px) 100vw, 33vw'} loading={eager ? 'eager' : 'lazy'} format="webp" quality={70} style={`object-position:${focusFor(project.slug)}`} />
+    </div>
+    <h3 class="t-s">{d.title}</h3>
+    <p>{d.result}</p>
+    <p class="meta small">{[client, d.industry].filter(Boolean).join(', ')}</p>
+  </a>
+</article>
+<style>
+  a { display: block; text-decoration: none; }
+  .photo { aspect-ratio: 4/3; border-radius: 22px; margin-bottom: 1.1rem; }
+  .wide-card .photo { aspect-ratio: 16/9; }
+  .photo :global(img) { transition: transform 700ms var(--ease); }
+  h3 { text-decoration: underline transparent 2px; text-underline-offset: .2em; transition: text-decoration-color 200ms ease; }
+  p { margin-top: .45rem; } .meta { color: var(--ink-2); }
+  @media (hover: hover) { a:hover .photo :global(img) { transform: scale(1.045); } a:hover h3 { text-decoration-color: var(--signal); } }
+  a:active .photo :global(img) { transform: scale(1.015); }
+</style>

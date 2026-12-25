@@ -1,67 +1,42 @@
-// ELG company facts — single source of truth for contact details.
-// Values verified against the live site (Sep 2026). Copywriting is
-// ORIGINAL to this build; nothing is lifted from the old WordPress copy.
+// ELG company facts: the single source for contact details and shared links.
 export const COMPANY = {
   name: 'Embedded Linux Group',
+  legalName: 'Embedded Linux Group Co., Ltd.',
   shortName: 'ELG',
-  tagline: 'Hardware & Software House',
+  street: '141/638 Rama 9 Road, Huai Khwang',
+  city: 'Bangkok',
+  postalCode: '10310',
   address: '141/638 Rama 9 Road, Huai Khwang, Bangkok 10310, Thailand',
   email: 'elg.info@embeddedlinuxgroup.com',
-  phone: '+66 83-644-5519',
-  phoneHref: 'tel:+66836445519',
+  phone: '+66 82-419-1956',
+  phoneHref: 'tel:+66824191956',
   lineId: '@embeddedlinuxgroup',
   lineUrl: 'https://line.me/R/ti/p/@embeddedlinuxgroup',
-  hours: 'Mon–Fri 9:00AM – 5:00PM (ICT)',
+  hours: 'Monday to Friday, 9:00 to 17:00 (ICT)',
   domain: 'https://www.embeddedlinuxgroup.com',
+  positioning:
+    'ELG designs and builds complete connected systems, from the circuit board and firmware to embedded Linux, connectivity, cloud and the dashboard, for machines that work in harsh places.',
   socials: [
     { label: 'Facebook', href: 'https://www.facebook.com/embeddedlinuxgroup' },
     { label: 'Instagram', href: 'https://www.instagram.com/embeddedlinuxgroup' },
     { label: 'X', href: 'https://x.com/embeddedlinuxgroup' },
     { label: 'LINE', href: 'https://line.me/R/ti/p/@embeddedlinuxgroup' },
   ],
+  calendarUrl:
+    'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0ykdY5a2sozv3ORdUVbPhhHaCzABq7AWFojngeJBtFE-3uJU5dSwtmPp0jHjEwv3O2eQzkOWmM?gv=true',
 } as const;
 
-// Capability modules: the reusable building blocks ELG combines per
-// client engagement. Shown on solution pages and as tags on case studies.
-export const CAPABILITY_MODULES = [
-  {
-    slug: 'embedded-linux',
-    name: 'Embedded Linux',
-    blurb: 'Custom Yocto BSPs, kernel tuning and rock-solid industrial OS builds.',
-  },
-  {
-    slug: 'embedded-ai',
-    name: 'Embedded AI',
-    blurb: 'On-device inference and smart detection that decide without the cloud.',
-  },
-  {
-    slug: 'iot-connectivity',
-    name: 'IoT & Connectivity',
-    blurb: 'Gateways, protocol translation and resilient links for remote sites.',
-  },
-  {
-    slug: 'rtos-firmware',
-    name: 'RTOS & Firmware',
-    blurb: 'Deterministic real-time control, drivers and power-optimized firmware.',
-  },
-  {
-    slug: 'ux-ui',
-    name: 'UX / UI & HMI',
-    blurb: 'Operator touchscreens, mission-control dashboards and mobile apps.',
-  },
-  {
-    slug: 'cloud-backend',
-    name: 'Cloud Backend',
-    blurb: 'High-throughput ingestion, real-time streaming and time-series storage.',
-  },
-] as const;
+export const CTA = {
+  book: 'Book a 30-min call',
+  bookHref: '/contact#book',
+  check: 'Get a free feasibility check',
+  checkHref: '/contact#brief',
+  line: 'Message us on LINE',
+} as const;
 
-// Overview architecture layers — safe to show publicly. Per-client
-// internals (chips, BOMs, protocol specifics) are never published.
-export const ARCHITECTURE_LAYERS = [
-  { name: 'Physical & Sensors', blurb: 'Custom PCBs, sensors and actuator interfaces built for the site.' },
-  { name: 'Firmware & Real-Time OS', blurb: 'Deterministic control loops and drivers that meet hard deadlines.' },
-  { name: 'Embedded Linux & Edge Logic', blurb: 'Local processing and buffering that survive link outages.' },
-  { name: 'Cloud Ingestion & Analytics', blurb: 'Real-time pipelines that turn raw telemetry into decisions.' },
-  { name: 'Mission Control & HMI', blurb: 'Dashboards and controls operators trust under pressure.' },
+export const NAV = [
+  { label: 'Projects', href: '/case-studies' },
+  { label: 'What we build', href: '/solutions' },
+  { label: 'Industries', href: '/industries' },
+  { label: 'About', href: '/about' },
 ] as const;

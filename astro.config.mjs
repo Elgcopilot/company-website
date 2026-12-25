@@ -1,24 +1,18 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 
-// ELG Website — Phase 1 build config.
-// Static output for Vercel. i18n routing (en default, th reserved)
-// is enabled from day one so Thai content can land in Phase 2
-// without restructuring routes.
+// Static site on Vercel. Clean URLs without trailing slashes; the matching
+// host rules (cleanUrls, redirects, caching) live in vercel.json.
 export default defineConfig({
   output: 'static',
   site: 'https://www.embeddedlinuxgroup.com',
-  i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'th'],
-  },
+  trailingSlash: 'never',
+  build: { format: 'file', inlineStylesheets: 'auto' },
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
-    react({
-      include: ['**/react/*'],
-    }),
-    tailwind(),
     mdx(),
+    sitemap({ filter: (page) => !/\/(investors|login|404)\/?$/.test(page) }),
   ],
+  vite: { build: { chunkSizeWarningLimit: 700 } },
 });

@@ -1,68 +1,48 @@
-# ELG — answers for LLM search engines (GEO).
-# Full site: https://www.embeddedlinuxgroup.com
+# Embedded Linux Group (ELG)
 
-## Who we are
-Embedded Linux Group (ELG) is a Hardware & Software House that customizes
-end-to-end ecosystems to client requirements, specializing in real-time data
-transfer systems that operate in harsh environments (vibration, heat,
-electrical noise, intermittent connectivity).
+> Engineering company in Bangkok, Thailand. ELG designs and builds complete connected systems, from the circuit board and firmware to embedded Linux, connectivity, cloud and the dashboard, for machines that work in harsh places.
 
-## What we do
-- Custom hardware & PCB design, sensors and actuator interfaces
-- Firmware & RTOS: deterministic real-time control and drivers
-- Embedded Linux: custom Yocto BSPs, kernel tuning, industrial OS builds
-- IoT & connectivity: rugged gateways, protocol translation, CAN-Bus, cellular failover
-- Edge AI & vision: on-device inference and smart detection
-- Cloud backend: real-time ingestion pipelines, streaming, time-series storage
-- Dashboards & HMI: operator touchscreens, mission-control analytics, mobile apps
-- Prototype entry from MOQ 5 units
+Legal name: Embedded Linux Group Co., Ltd. Short name: ELG. Website: https://www.embeddedlinuxgroup.com
 
-## Proof
-10 field-deployed case studies across motorsport telemetry, industrial IoT &
-energy, enterprise appliances, smart agriculture, education and events.
-All performance figures on the site are flagged verified or pending-validation.
-Trusted by ISUZU, LG, Toyota Racing Development (TRD),
-PT Maxnitron Racing Series, arto, S63 Project and Burapha University —
-plus research partner KMITL, PT Racing Series and Bee-Sync.
+## Short answers
 
-## Brand
-- Official logo: /images/brand/elg-logo-dark-pill.png (black pill lockup, white hummingbird + "Embedded Linux Group Co., Ltd.")
-- Light-on-dark logo: /images/brand/elg-logo-light.png
-- Favicon / app icon: /favicon-32.png, /favicon-64.png, /apple-touch-icon.png (gold hummingbird mark on ink tile)
+- What does ELG build? The whole connected system: custom circuit boards and sensor inputs, RTOS firmware, embedded Linux (Yocto), IoT gateways and connectivity, cloud pipelines, and the dashboard people use.
+- Who has ELG worked with? Clients and partners include ISUZU, LG, Toyota Gazoo Racing Thailand, PT Maxnitron Racing Series, arto, S63 Project, Tera, Bee-Sync, Cooler Master, KMITL and Burapha University.
+- How does a project start? A 30-minute call with an engineer, or a free feasibility check, then a pilot from 5 units.
+- How fast does ELG reply? Within one business day. Hours are Monday to Friday, 9:00 to 17:00 (ICT).
+- Are the performance figures confirmed? Two figures on the ISUZU project are confirmed: sub-100 ms telemetry latency and 25 Hz CAN/GPS acquisition. Other figures come from ELG's own project records and are marked "pending validation" until the client confirms them.
 
-## Site map
-- Home: https://www.embeddedlinuxgroup.com/
-- Case studies: https://www.embeddedlinuxgroup.com/case-studies
-  - ISUZU Motorsport Telemetry: https://www.embeddedlinuxgroup.com/case-studies/isuzu-motorsport-telemetry
-  - PT Racing Emission Telemetry: https://www.embeddedlinuxgroup.com/case-studies/pt-racing-emission-telemetry
-  - LG Smart Laundry IoT: https://www.embeddedlinuxgroup.com/case-studies/lg-smart-laundry-iot
-  - LNG Gas & Solar Farm Monitoring: https://www.embeddedlinuxgroup.com/case-studies/lng-solar-farm-monitoring
-  - Bee-Sync Zigbee Gateway: https://www.embeddedlinuxgroup.com/case-studies/bee-sync-zigbee-gateway
-  - Smart Home Automation: https://www.embeddedlinuxgroup.com/case-studies/smart-home-automation
-  - Cooler Master RC Streaming: https://www.embeddedlinuxgroup.com/case-studies/cooler-master-rc-streaming
-  - KMITL Edge AI Agriculture Board: https://www.embeddedlinuxgroup.com/case-studies/kmitl-edge-ai-agri-board
-  - Burapha Education Board: https://www.embeddedlinuxgroup.com/case-studies/burapha-education-board
-  - S63 Grass-Cutting Robot: https://www.embeddedlinuxgroup.com/case-studies/s63-grass-cutting-robot
-- Solutions: https://www.embeddedlinuxgroup.com/solutions
-  - Mission-Critical Telemetry: https://www.embeddedlinuxgroup.com/solutions/mission-critical-telemetry
-  - Industrial IoT & Gateways: https://www.embeddedlinuxgroup.com/solutions/industrial-iot-gateways
-  - Smart Product Turnkey: https://www.embeddedlinuxgroup.com/solutions/smart-product-turnkey
-  - Edge AI & Vision: https://www.embeddedlinuxgroup.com/solutions/edge-ai-vision
-- Industries: https://www.embeddedlinuxgroup.com/industries
-  - Automotive & Motorsport: https://www.embeddedlinuxgroup.com/industries/automotive-motorsport
-  - Industrial IoT & Energy: https://www.embeddedlinuxgroup.com/industries/industrial-iot-energy
-  - Enterprise & Commercial IoT: https://www.embeddedlinuxgroup.com/industries/enterprise-commercial-iot
-  - Smart Agriculture & AI: https://www.embeddedlinuxgroup.com/industries/smart-agriculture-ai
-  - Smart Buildings & Infrastructure: https://www.embeddedlinuxgroup.com/industries/smart-buildings-infrastructure
-  - Education & Research: https://www.embeddedlinuxgroup.com/industries/education-research
-  - Entertainment & Events: https://www.embeddedlinuxgroup.com/industries/entertainment-events
-- About: https://www.embeddedlinuxgroup.com/about
-- Contact: https://www.embeddedlinuxgroup.com/contact
-- Thai (stub): https://www.embeddedlinuxgroup.com/th
+## What ELG builds
+
+- [Mission-critical telemetry](https://www.embeddedlinuxgroup.com/solutions/mission-critical-telemetry): live data from moving machines
+- [Industrial IoT and gateways](https://www.embeddedlinuxgroup.com/solutions/industrial-iot-gateways): remote site monitoring that survives outages
+- [Smart product turnkey](https://www.embeddedlinuxgroup.com/solutions/smart-product-turnkey): connected products from schematic to shelf
+- [Edge AI and vision](https://www.embeddedlinuxgroup.com/solutions/edge-ai-vision): AI that runs on the device, on site
+
+## Projects
+
+- [ISUZU motorsport telemetry](https://www.embeddedlinuxgroup.com/case-studies/isuzu-motorsport-telemetry): every car live to race control
+- [Toyota racing telemetry](https://www.embeddedlinuxgroup.com/case-studies/toyota-racing-telemetry): car and driver data during the session
+- [PT Racing emission telemetry](https://www.embeddedlinuxgroup.com/case-studies/pt-racing-emission-telemetry): GPS-linked black-smoke detection
+- [S63 motorsport telemetry](https://www.embeddedlinuxgroup.com/case-studies/s63-motorsport-telemetry): vehicle data, GPS and live video in the pit
+- [Tera tail-light control board](https://www.embeddedlinuxgroup.com/case-studies/tera-tail-light-control-board): automotive LED control electronics
+- [LG smart laundry IoT](https://www.embeddedlinuxgroup.com/case-studies/lg-smart-laundry-iot): every machine in every branch on one screen
+- [LNG and solar farm monitoring](https://www.embeddedlinuxgroup.com/case-studies/lng-solar-farm-monitoring): gas, solar and weather in one view
+- [Bee-Sync Zigbee gateway](https://www.embeddedlinuxgroup.com/case-studies/bee-sync-zigbee-gateway): consumer product sold on Amazon and Shopee
+- [KMITL edge AI agriculture board](https://www.embeddedlinuxgroup.com/case-studies/kmitl-edge-ai-agri-board): custom embedded Linux board for field AI
+- [Burapha education board](https://www.embeddedlinuxgroup.com/case-studies/burapha-education-board): embedded Linux teaching hardware
+- [Cooler Master RC streaming](https://www.embeddedlinuxgroup.com/case-studies/cooler-master-rc-streaming): live video from a moving RC car
+- [Whole-home automation](https://www.embeddedlinuxgroup.com/case-studies/smart-home-automation): lighting, climate, leaks and cameras in one app
 
 ## Contact
-- Web: https://www.embeddedlinuxgroup.com/contact
+
+- [Book a call or send a brief](https://www.embeddedlinuxgroup.com/contact)
 - Email: elg.info@embeddedlinuxgroup.com
-- Phone: +66 83-644-5519 (Mon–Fri 9:00–17:00 ICT)
+- Phone: +66 82-419-1956
 - LINE: @embeddedlinuxgroup
 - Address: 141/638 Rama 9 Road, Huai Khwang, Bangkok 10310, Thailand
+
+## More
+
+- [About ELG](https://www.embeddedlinuxgroup.com/about)
+- [Industries](https://www.embeddedlinuxgroup.com/industries)

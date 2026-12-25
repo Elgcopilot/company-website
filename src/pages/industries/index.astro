@@ -1,63 +1,38 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/PageHero.astro';
-import CtaBand from '@/components/CtaBand.astro';
-import ClientLogos from '@/components/ClientLogos.astro';
-
-const industries = (await getCollection('industries'))
-  .sort((a, b) => a.data.order - b.data.order);
-const cases = await getCollection('case-studies');
-const countFor = (title: string) => cases.filter((c) => c.data.industry === title).length;
+import Layout from '@/layouts/Layout.astro';
+import Close from '@/components/Close.astro';
+import { INDUSTRIES } from '@/data/industries';
+import { leadFor, focusFor } from '@/data/photos';
+import { breadcrumbs, url } from '@/data/seo';
+const all = await getCollection('case-studies');
+const rows = INDUSTRIES.map((i) => { const cs = all.filter((c) => c.data.industry === i.title); return { ...i, cs, pic: ({ 'automotive-motorsport': 's63-motorsport-telemetry', 'enterprise-commercial-iot': 'lg-smart-laundry-iot' } as Record<string, string>)[i.slug] ?? cs[0].slug }; });
 ---
-
-<BaseLayout
-  title="Industries — Where ELG Systems Operate"
-  description="Seven operating realities ELG builds for: motorsport, energy, enterprise IoT, agriculture AI, smart buildings, education and events."
+<Layout
+  title="Embedded Systems by Industry: Racing, Energy, IoT | ELG"
+  description="Where ELG systems run: motorsport, energy, commercial IoT, agriculture, smart buildings, education and live events. Each industry links to its real projects."
+  jsonLd={[breadcrumbs([['Industries', '/industries']]), { '@type': 'ItemList', itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.title, url: url(`/industries/${r.slug}`) })) }]}
 >
-  <PageHero
-    eyebrow="Industries"
-    title="Built for the operating reality, not the bench."
-    lede="Seven environments where ELG systems earn their keep — each one linked to the deployments that prove it."
-  />
-  <section class="border-b border-brand-line bg-white">
-    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-      <ol class="divide-y divide-brand-line border-y border-brand-line">
-        {industries.map((ind, i) => {
-          const n = countFor(ind.data.title);
-          return (
-            <li data-reveal>
-              <a
-                href={`/industries/${ind.slug}`}
-                class="group grid items-center gap-2 px-2 py-7 transition-colors duration-200 hover:bg-brand-paper sm:grid-cols-12 sm:gap-4 sm:px-4 sm:py-8"
-              >
-                <span class="font-mono text-xs font-bold text-brand-orange sm:col-span-1">0{i + 1}</span>
-                <span class="sm:col-span-6">
-                  <span class="block text-xl font-semibold tracking-[-0.02em] text-brand-ink transition-colors group-hover:text-brand-ember sm:text-2xl">
-                    {ind.data.title}
-                  </span>
-                  <span class="mt-1.5 block max-w-lg text-sm leading-relaxed text-neutral-600">{ind.data.tagline}</span>
-                </span>
-                <span class="font-mono text-[11px] leading-relaxed text-neutral-500 sm:col-span-3">
-                  {ind.data.heroMetric ? (
-                    <span class="block text-xs font-bold text-brand-ink">
-                      {ind.data.heroMetric.value} <span class="font-medium text-neutral-500">— {ind.data.heroMetric.label}</span>
-                    </span>
-                  ) : (
-                    <span class="block">Proof on request — NDA</span>
-                  )}
-                </span>
-                <span class="font-mono text-[11px] font-medium text-neutral-500 sm:col-span-1">
-                  {n} case{n === 1 ? '' : 's'}
-                </span>
-                <span aria-hidden="true" class="hidden size-9 place-items-center rounded-full border border-brand-line text-sm transition-all duration-200 group-hover:border-brand-ember group-hover:bg-brand-ember group-hover:text-white sm:col-span-1 sm:grid sm:justify-self-end">→</span>
-              </a>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  </section>
-  <ClientLogos />
-  <CtaBand />
-</BaseLayout>
+  <section class="top on-mist"><div class="wrap">
+    <h1 class="t-xl"><span class="rise"><span>Seven industries,</span></span> <span class="rise" style="--d:1"><span>one kind of problem.</span></span></h1>
+    <p class="lede fade" style="--d:2">Something important is happening on a machine or a site, and the people who need to know cannot see it. Here is where we have fixed that.</p>
+  </div></section>
+  <section class="on-mist rows"><ul class="wrap">
+    {rows.map((r) => (
+      <li><a href={`/industries/${r.slug}`}>
+        <div class="photo" data-unveil><Image src={leadFor(r.pic).image} alt="" width={520} format="webp" quality={68} style={`object-position:${focusFor(r.pic)}`} /></div>
+        <div><h2 class="t-m">{r.title}</h2><p class="lede">{r.headline}</p></div>
+        <p class="n">{r.cs.length} {r.cs.length === 1 ? 'project' : 'projects'}</p>
+      </a></li>))}
+  </ul></section>
+  <Close title="Different industry? The problem is probably the same." text="Heat, vibration, bad signal, old equipment. If a machine or site has to report in, ask us." />
+</Layout>
+<style>
+  .top { padding-block: clamp(8.5rem, 15vw, 13rem) clamp(2.5rem, 5vw, 4.5rem); } .top .wrap { display: grid; gap: 1.5rem; } .top .lede { max-width: 46ch; }
+  .rows { padding-bottom: clamp(5rem, 9vw, 9rem); }
+  li a { display: grid; grid-template-columns: minmax(0, 16rem) 1fr auto; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: center; padding: 1.25rem 0; border-top: 1.5px solid var(--line); text-decoration: none; } li:last-child a { border-bottom: 1.5px solid var(--line); }
+  .photo { aspect-ratio: 26/17; border-radius: 18px; --r: 18px; } h2 { transition: transform 360ms var(--ease); } .lede { margin-top: .35rem; } .n { font-weight: 560; white-space: nowrap; }
+  @media (hover: hover) { li a:hover h2 { transform: translateX(12px); } li a:hover .photo :global(img) { transform: scale(1.06); } }
+  @media (max-width: 700px) { li a { grid-template-columns: 1fr; } .photo { aspect-ratio: 16/9; } }
+</style>

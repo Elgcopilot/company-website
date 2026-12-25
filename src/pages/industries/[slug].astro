@@ -1,107 +1,49 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import CaseStudyCard from '@/components/CaseStudyCard.astro';
-import Prose from '@/components/Prose.astro';
-import CtaBand from '@/components/CtaBand.astro';
-
-export async function getStaticPaths() {
-  const items = await getCollection('industries');
-  return items.map((s) => ({ params: { slug: s.slug }, props: { slug: s.slug } }));
-}
-
-const { slug } = Astro.props;
-const all = await getCollection('industries');
-const entry = all.find((s) => s.slug === slug)!;
-const cases = (await getCollection('case-studies'))
-  .filter((c) => c.data.industry === entry.data.title);
-const { Content } = await entry.render();
-const d = entry.data;
+import Layout from '@/layouts/Layout.astro';
+import Close from '@/components/Close.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { CTA } from '@/data/company';
+import { INDUSTRIES } from '@/data/industries';
+import { SOLUTIONS } from '@/data/solutions';
+import { photosFor, focusFor } from '@/data/photos';
+import { breadcrumbs, describe, url } from '@/data/seo';
+export function getStaticPaths() { return INDUSTRIES.map((i) => ({ params: { slug: i.slug }, props: { i } })); }
+const { i } = Astro.props;
+const cases = (await getCollection('case-studies')).filter((c) => c.data.industry === i.title).sort((a, b) => Number(b.slug === 'isuzu-motorsport-telemetry') - Number(a.slug === 'isuzu-motorsport-telemetry') || +b.data.publishedAt - +a.data.publishedAt);
+const PIC: Record<string, [string, number]> = { 'automotive-motorsport': ['s63-motorsport-telemetry', 1], 'industrial-iot-energy': ['lng-solar-farm-monitoring', 5], 'enterprise-commercial-iot': ['lg-smart-laundry-iot', 1], 'education-research': ['burapha-education-board', 1], 'entertainment-events': ['cooler-master-rc-streaming', 2] };
+const [slug, n] = PIC[i.slug] ?? [cases[0].slug, 0], pic = photosFor(slug)[n];
+const conditions = [...new Set(cases.flatMap((c) => c.data.environmentConstraints))].slice(0, 6);
+const s = SOLUTIONS.find((x) => x.slug === i.solution)!, others = INDUSTRIES.filter((o) => o.slug !== i.slug);
 ---
-
-<BaseLayout title={d.title} description={d.tagline}>
-  <!-- Editorial industry hero with mono spec row -->
-  <section class="border-b border-brand-line bg-white">
-    <div class="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28">
-      <p class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em]">
-        <a href="/industries" class="text-brand-ember hover:underline">Industries</a>
-        <span class="text-neutral-300" aria-hidden="true">/</span>
-        <span class="text-neutral-500">{cases.length} deployment{cases.length === 1 ? '' : 's'}</span>
-      </p>
-      <h1 class="mt-5 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-brand-ink sm:text-5xl md:text-6xl">{d.title}</h1>
-      <p class="mt-5 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">{d.tagline}</p>
-      {d.heroMetric && (
-        <dl class="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-brand-line pt-5 font-mono">
-          <div>
-            <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">{d.heroMetric.label}</dt>
-            <dd class="mt-1 text-sm font-bold text-brand-ink">
-              {d.heroMetric.value}{!d.heroMetric.verified && <span class="text-brand-orange" aria-hidden="true">*</span>}
-            </dd>
-          </div>
-          {d.heroMetric.subtext && (
-            <div class="max-w-xs">
-              <dt class="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-500">Note</dt>
-              <dd class="mt-1 text-xs leading-relaxed text-neutral-500">{d.heroMetric.subtext}</dd>
-            </div>
-          )}
-        </dl>
-      )}
+<Layout title={`${i.title}: Embedded Systems | ELG`} description={describe(`${i.headline} ${i.intro}`)} jsonLd={[breadcrumbs([['Industries', '/industries'], [i.title, `/industries/${i.slug}`]]), { '@type': 'CollectionPage', name: `${i.title} projects by ELG`, url: url(`/industries/${i.slug}`), hasPart: cases.map((c) => ({ '@type': 'Article', headline: c.data.title, url: url(`/case-studies/${c.slug}`) })) }]}>
+  <section class="top on-steel halftone" style="--next: var(--mist)">
+    <div class="wrap">
+      <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/industries">Industries</a></li><li aria-current="page">{i.title}</li></ol></nav>
+      <h1 class="t-l"><span class="rise"><span>{i.headline}</span></span></h1>
+      <div class="intro"><p class="lede fade" style="--d:1">{i.intro}</p><div class="row fade" style="--d:2"><a class="btn btn-signal" href={`/contact?need=${s.slug}#book`}>{CTA.book}</a></div></div>
     </div>
+    <div class="photo pano" data-unveil><Image src={pic.image} alt={pic.caption} widths={[700, 1200, 1800]} sizes="100vw" format="webp" quality={72} loading="eager" style={`object-position:${focusFor(slug)}`} /></div>
   </section>
-  <section class="bg-white">
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-3">
-      <article class="lg:col-span-2" data-reveal>
-        <Prose><Content /></Prose>
-      </article>
-      <aside class="lg:sticky lg:top-24 lg:self-start" data-reveal data-reveal-delay="0.1">
-        <div class="rounded-2xl bg-brand-ink p-6 text-white sm:p-7">
-          <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">This reality</p>
-          <h2 class="mt-3 text-xl font-semibold tracking-[-0.02em]">Operating in these conditions?</h2>
-          <p class="mt-2 text-sm leading-relaxed text-neutral-400">Describe the environment. We engineer around it.</p>
-          <a href="/contact" class="group mt-6 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-brand-ink transition-all duration-200 hover:-translate-y-px active:scale-[0.98]">
-            Talk to our Team
-            <span aria-hidden="true" class="grid size-5 place-items-center rounded-full bg-brand-orange text-xs leading-none text-white transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-          </a>
-        </div>
-      </aside>
-    </div>
-  </section>
-  <section class="border-t border-brand-line bg-brand-paper">
-    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-        <h2 class="text-2xl font-semibold tracking-[-0.02em] text-brand-ink sm:text-3xl">
-          Deployments in {d.title} ({cases.length})
-        </h2>
-        <a href="/case-studies" class="text-sm font-semibold text-brand-ember hover:underline">All case studies →</a>
-      </div>
-      {cases.length > 0 ? (
-        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cases.map((s) => (
-            <CaseStudyCard
-              slug={s.slug}
-              title={s.data.title}
-              subtitle={s.data.subtitle}
-              industry={s.data.industry}
-              projectType={s.data.projectType}
-              clientPartner={s.data.clientPartner}
-              status={s.data.status}
-              featuredImage={s.data.featuredImage}
-              isPlaceholderImage={s.data.isPlaceholderImage}
-              environmentConstraints={s.data.environmentConstraints}
-            />
-          ))}
-        </div>
-      ) : (
-        <div class="mt-8 rounded-2xl border border-brand-line bg-white p-8 sm:p-10" data-reveal>
-          <p class="max-w-2xl text-sm leading-relaxed text-neutral-600">
-            No public deployment in this industry yet — details under NDA.
-            If your environment is harsher than what you see in our case studies,
-            that is exactly the conversation to have.
-            <a href="/contact" class="font-semibold text-brand-ember hover:underline"> Talk to our team →</a>
-          </p>
-        </div>
-      )}
-    </div>
-  </section>
-  <CtaBand />
-</BaseLayout>
+  <section class="on-mist sect"><div class="wrap">
+    <h2 class="t-l">{cases.length === 1 ? 'The project' : `${cases.length} projects`}</h2>
+    <ul class:list={['cases', cases.length === 1 && 'one', cases.length > 1 && cases.length % 2 && 'odd']}>{cases.map((c) => <li><ProjectCard project={c} wide={cases.length < 3} /></li>)}</ul>
+  </div></section>
+  <section class="on-paper sect"><div class="wrap cond">
+    <h2 class="t-m">Conditions we have designed for here</h2>
+    <ul>{conditions.map((c) => <li>{c}</li>)}</ul>
+    <p class="lede">The usual starting point is <a class="link" href={`/solutions/${s.slug}`}>{s.name.replace(/^[A-Z](?!I)/, (m) => m.toLowerCase())}</a>.</p>
+  </div></section>
+  <section class="on-paper other"><div class="wrap"><h2 class="t-s">Other industries</h2><ul>{others.map((o) => <li><a href={`/industries/${o.slug}`}>{o.title}</a></li>)}</ul></div></section>
+  <Close />
+</Layout>
+<style>
+  .top { padding-top: clamp(7.5rem, 12vw, 10rem); } .top .wrap { display: grid; gap: 1.5rem; } h1 { max-width: 18ch; } .intro { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 3rem; align-items: end; } .intro .lede { max-width: 58ch; }
+  .pano { margin: clamp(2.5rem, 5vw, 4rem) 12px 0; height: clamp(18rem, 58vh, 40rem); border-radius: var(--round) 14px 0 0; }
+  .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 1.75rem; margin-top: clamp(2rem, 4vw, 3.5rem); } .cases.one { grid-template-columns: minmax(0, 52rem); }
+  .cases.odd li:first-child { grid-column: 1 / -1; } .cases.odd li:first-child :global(.photo) { aspect-ratio: 21/9; }
+  .cond { display: grid; gap: 2rem; } .cond ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 3rem; } .cond li { padding: 1.1rem 0; border-top: 1.5px solid var(--line); font-weight: 560; font-size: 1.125rem; }
+  .other { padding-block: 0 clamp(4rem, 7vw, 7rem); } .other ul { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; } .other a { display: block; padding: .65rem 1rem; border: 1.5px solid var(--edge); border-radius: 99px; text-decoration: none; font-weight: 560; transition: background-color 160ms ease, color 160ms ease; } @media (hover: hover) { .other a:hover { background: var(--ink); color: #fff; } }
+  @media (max-width: 800px) { .intro, .cases { grid-template-columns: 1fr; } .cases.odd li:first-child :global(.photo) { aspect-ratio: 4/3; } }
+</style>

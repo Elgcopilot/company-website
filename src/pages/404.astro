@@ -1,0 +1,8 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Stage from '@/components/Stage.astro';
+---
+<Layout dock={false} noindex title="Page not found | ELG" description="This page does not exist. Find projects, services and industries from here.">
+  <section class="on-steel one" data-device-area><div class="wrap in"><div class="say"><h1 class="t-l">No signal at this address.</h1><p class="lede">The page has moved or never existed. Search the site, or start from the projects.</p><div class="row"><a class="btn btn-signal" href="/case-studies">See 12 projects</a><button class="btn btn-line" type="button" data-index-open>Search the site</button></div></div><Stage pose="opened" /></div></section>
+</Layout>
+<style>.one { overflow: clip; } .in { min-height: 100svh; display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; padding-block: 6rem 3rem; } .say { position: relative; z-index: 2; display: grid; gap: 1.5rem; } @media (max-width: 900px) { .in { grid-template-columns: 1fr; padding-top: 7rem; } }</style>
