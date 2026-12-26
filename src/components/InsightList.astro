@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '@/layouts/Layout.astro';
+import Close from '@/components/Close.astro';
+import { leadFor } from '@/data/photos';
+import { longDate } from '@/data/insights';
+import { ORG_ID, breadcrumbs, url } from '@/data/seo';
+const { all } = Astro.props as { all: CollectionEntry<'insights'>[] };
+---
+<Layout title="Insights: embedded Linux, telemetry and IoT | ELG" description="Engineering notes from Embedded Linux Group in Bangkok on telemetry, embedded Linux, IoT gateways and connected products, written from work on real sites." noindex={all.every((a) => a.data.draft)}
+  jsonLd={[{ '@type': 'Blog', '@id': url('/insights'), name: 'ELG Insights', publisher: { '@id': ORG_ID }, blogPost: all.filter((a) => !a.data.draft).map((a) => ({ '@type': 'BlogPosting', headline: a.data.title, url: url(`/insights/${a.slug}`), datePublished: a.data.publishedAt.toISOString().slice(0, 10) })) }, breadcrumbs([['Insights', '/insights']])]}>
+  <section class="top on-steel halftone" style="--next: var(--paper)"><div class="wrap">
+    <h1 class="t-xl"><span class="rise"><span>Notes from</span></span> <span class="rise" style="--d:1"><span>the field.</span></span></h1>
+    <p class="lede fade" style="--d:2">How connected machines really work, written by the people who install them.</p>
+  </div></section>
+  <section class="on-paper sect"><ul class="wrap list">{all.map((a) => (
+    <li><a href={`/insights/${a.slug}`}>
+      <div class="photo"><Image src={leadFor(a.data.cases[0]).image} alt="" widths={[480, 900]} sizes="(max-width: 800px) 100vw, 40vw" format="webp" quality={70} /></div>
+      <div class="txt"><p class="small soft">{a.data.topic} · <time datetime={a.data.publishedAt.toISOString().slice(0, 10)}>{longDate(a.data.publishedAt)}</time>{a.data.draft && <> <span class="pending">draft</span></>}</p><h2 class="t-m">{a.data.title}</h2><p class="soft">{a.data.description}</p></div>
+    </a></li>))}</ul></section>
+  <Close title="Got a machine with a story like this?" />
+</Layout>
+<style>
+  .top { padding-block: clamp(9rem, 16vw, 14rem) clamp(6rem, 10vw, 9rem); } .top .wrap { display: grid; gap: 2rem; } .top .lede { max-width: 40ch; }
+  .list { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); } .list a { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: center; text-decoration: none; }
+  .photo { border-radius: var(--round); aspect-ratio: 3/2; } .photo :global(img) { transition: transform 700ms var(--ease); } .txt { display: grid; gap: .8rem; } h2 { text-decoration: underline transparent 2px; text-underline-offset: .18em; transition: text-decoration-color 180ms ease; }
+  @media (hover: hover) { a:hover .photo :global(img) { transform: scale(1.03); } a:hover h2 { text-decoration-color: var(--signal); } }
+  @media (max-width: 800px) { .list a { grid-template-columns: 1fr; } }
+</style>

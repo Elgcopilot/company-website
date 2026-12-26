@@ -1,0 +1,85 @@
+---
+title: "How live race telemetry works: from CAN bus to race control"
+description: "What happens between a sensor on a race car and a dashboard in race control: capture, buffering, radio links and display, with the delays that matter."
+topic: "Telemetry"
+answer: "Live race telemetry reads signals from the car's CAN bus and GPS, stamps each one with a time, buffers it on board, sends it over a radio or mobile link, and draws it on a race-control dashboard. On ELG's ISUZU project, data is captured at 25 Hz and reaches the screen in under 100 milliseconds."
+solution: "mission-critical-telemetry"
+cases: ["isuzu-motorsport-telemetry", "toyota-racing-telemetry", "pt-racing-emission-telemetry"]
+faq:
+  - q: "What data does race telemetry collect?"
+    a: "Usually engine speed, throttle, fuel pressure, vehicle speed and GPS position. Extra sensors can be added for a specific rule, such as the black-smoke detector ELG built for PT Maxnitron Racing Series."
+  - q: "Does telemetry stop when the car loses signal?"
+    a: "The live view does, but the data should not. A unit that stores readings on board can send them once the link returns, so the session record stays complete."
+  - q: "Can the same system work outside racing?"
+    a: "Yes. A truck, a pump or a remote machine has the same four jobs: capture, buffer, send and show. Racing adds heat, vibration and crowded radio."
+sources:
+  - label: "CAN FD: the basic idea, CAN in Automation (CiA)"
+    url: "https://www.can-cia.org/can-knowledge/can-fd-the-basic-idea"
+  - label: "MQTT Version 5.0, OASIS Standard"
+    url: "https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html"
+draft: true
+publishedAt: 2026-12-28
+checks:
+  - "ISUZU: is the sub-100 ms figure measured from sensor to screen, or only over the link? The article says it reaches the screen."
+  - "Do ELG units store readings on board and resend them after a dropout, on which projects?"
+  - "Which link and protocol does ELG use at the track (mobile, private radio, MQTT or other)?"
+  - "Is 25 Hz the rate for both CAN and GPS, or only one of them?"
+---
+import Flow from '@/components/Flow.astro';
+
+<Flow label="Telemetry chain from car to race control" steps={[
+  { name: 'Capture', text: 'Read CAN bus, GPS and added sensors' },
+  { name: 'Stamp', text: 'Give every reading a shared time' },
+  { name: 'Buffer', text: 'Keep a copy on the car' },
+  { name: 'Send', text: 'Cross a crowded radio link' },
+  { name: 'Show', text: 'Draw it where people decide' },
+]} />
+
+## Where the data comes from
+
+Most of it is already in the car. Engine and chassis controllers talk to each other over a CAN bus, and a telemetry unit listens in. Classical CAN runs at up to 1 Mbit/s and carries up to 8 bytes in each message. CAN FD, the newer version, carries up to 64 bytes and sends them faster ([CAN in Automation](https://www.can-cia.org/can-knowledge/can-fd-the-basic-idea)).
+
+GPS adds position and speed. Anything the car doesn't measure needs its own sensor. For [PT Maxnitron Racing Series](/case-studies/pt-racing-emission-telemetry), ELG built a black-smoke detector with GPS inside, so each reading is tied to a place on the track.
+
+## How fast is fast enough?
+
+Fast enough that the car hasn't gone far before someone sees the data. This is simple arithmetic, and it is a useful way to set a target:
+
+| Delay | Distance at 100 km/h | Distance at 200 km/h |
+| --- | --- | --- |
+| 40 ms (one sample at 25 Hz) | 1.1 m | 2.2 m |
+| 100 ms | 2.8 m | 5.6 m |
+| 1 second | 28 m | 56 m |
+| 5 seconds | 139 m | 278 m |
+
+At 100 ms, race control sees the car within about one car length of where it is. At five seconds, it may already be through the next corner.
+
+## Where the delay hides
+
+The radio gets the blame, but delay builds up in every step:
+
+- **Sampling.** At 25 Hz, a change can wait up to 40 ms before it is even read.
+- **Batching.** Packing readings together saves bandwidth, but the first one waits for the last.
+- **The link.** Phones and radios crowd the same airwaves on race day.
+- **The dashboard.** A screen that redraws once a second adds up to a second.
+
+So measure the whole path, from the sensor to the screen. A fast link can't rescue a slow dashboard.
+
+## What happens when the signal drops
+
+Plan for it, because it will. The unit should keep recording and mark each reading with the time it was taken. When the link returns, it sends what was missed without holding up the live view.
+
+Messaging standards help here. In MQTT, for example, a message sent at quality level 1 is kept by the sender until the other side confirms it, so it arrives at least once and sometimes twice ([OASIS](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html)). The time stamp is what lets the receiver drop the duplicate and put late data in the right place.
+
+## What race control needs to see
+
+Not everything. An official needs to know which car crossed a limit, when and where. On the [ISUZU project](/case-studies/isuzu-motorsport-telemetry), the director's dashboard shows grid status, a live track map and an automatic breach log, so nobody has to watch thirty graphs at once.
+
+Engineers want the opposite: every trace, for one car. Build two views from the same data and don't make one screen do both jobs.
+
+## Questions to ask before you build one
+
+- Who acts on the data, and how quickly?
+- Which signals are already on the bus, and which need a new sensor?
+- What must survive a lost signal?
+- Who fits the units, and how long do they have between sessions?

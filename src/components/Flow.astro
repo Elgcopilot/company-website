@@ -1,0 +1,14 @@
+---
+/** A left-to-right chain of stages, for articles. */
+interface Props { steps: { name: string; text: string }[]; label: string }
+const { steps, label } = Astro.props;
+---
+<ol class="flow" aria-label={label}>{steps.map((s) => <li><b>{s.name}</b><span>{s.text}</span></li>)}</ol>
+<style>
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1.25rem .75rem; width: 100%; margin-block: .75rem 1rem; }
+  li { position: relative; display: grid; gap: .3rem; align-content: start; padding-top: 1.75rem; font-size: .9875rem; line-height: 1.45; }
+  li::before { content: ''; position: absolute; top: .45rem; left: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--signal); }
+  li::after { content: ''; position: absolute; top: calc(.45rem + 5px); left: 22px; right: 0; height: 3px; background: radial-gradient(circle, var(--edge) 1.4px, transparent 1.8px) 0 0 / 9px 3px; }
+  li:last-child::after { content: none; } b { font-weight: 640; letter-spacing: -.02em; } span { color: var(--ink-2); }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr; gap: 0; } li { padding: 0 0 1.1rem 1.75rem; } li::before { top: .35rem; } li::after { top: 1.6rem; bottom: 0; left: 5px; right: auto; width: 3px; height: auto; background-size: 3px 9px; } }
+</style>

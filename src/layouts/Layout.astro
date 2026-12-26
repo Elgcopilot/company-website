@@ -10,12 +10,15 @@ import { SOLUTIONS } from '@/data/solutions';
 import { INDUSTRIES } from '@/data/industries';
 import { leadFor } from '@/data/photos';
 import { organization, url } from '@/data/seo';
+import { listInsights } from '@/data/insights';
 
 interface Props { title: string; description: string; image?: string; noindex?: boolean; jsonLd?: Record<string, unknown>[]; dock?: boolean; type?: string; }
 const { title, description, image = '/og.jpg', noindex = false, jsonLd = [], dock = true, type = 'website' } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = url(path);
 const here = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+const insights = await listInsights();
+const nav = insights.length ? [...NAV, { label: 'Insights', href: '/insights' }] : NAV;
 const cases = (await getCollection('case-studies')).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
 const thumbs = await Promise.all(cases.map(async (c) => ({ slug: c.slug, src: (await getImage({ src: leadFor(c.slug).image, width: 560, format: 'webp', quality: 62 })).src })));
 const [brand, brandLight] = await Promise.all([logo, logoLight].map((src) => getImage({ src, width: 380, format: 'webp' })));
@@ -41,6 +44,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(image, COMPANY.domain).href} />
+    {insights.some((a) => !a.data.draft) && <link rel="alternate" type="application/rss+xml" title="ELG Insights" href="/feed.xml" />}
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
@@ -51,7 +55,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
     <header class="head" data-head>
       <a class="logo" href="/" aria-label="Embedded Linux Group, home"><img src={brand.src} width="509" height="143" alt="" /></a>
       <nav class="links" aria-label="Main">
-        {NAV.map((n) => <a href={n.href} aria-current={here(n.href)}>{n.label}</a>)}
+        {nav.map((n) => <a href={n.href} aria-current={here(n.href)}>{n.label}</a>)}
       </nav>
       <div class="acts">
         <button class="find" type="button" data-index-open aria-haspopup="dialog">
@@ -68,7 +72,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
           <input type="search" data-index-search placeholder="Search: racing, solar, laundry, Zigbee…" autocomplete="off" /></label>
         <button class="btn btn-line" type="button" data-index-close>Close</button>
       </div>
-      <nav class="ix-main" aria-label="Main pages">{NAV.map((n) => <a href={n.href} aria-current={here(n.href)}>{n.label}</a>)}</nav>
+      <nav class="ix-main" aria-label="Main pages">{nav.map((n) => <a href={n.href} aria-current={here(n.href)}>{n.label}</a>)}</nav>
       <div class="index-body">
         <section class="ix-work" data-index-group>
           <h2><a href="/case-studies">Projects</a></h2>
@@ -87,6 +91,10 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
             <h2><a href="/industries">Industries</a></h2>
             <ul>{INDUSTRIES.map((s) => <li data-index-item={key(s.title, s.headline, s.intro)}><a href={`/industries/${s.slug}`}>{s.title}</a></li>)}</ul>
           </section>
+          {insights.length > 0 && <section data-index-group>
+            <h2><a href="/insights">Insights</a></h2>
+            <ul>{insights.map((a) => <li data-index-item={key(a.data.title, a.data.topic, a.data.description)}><a href={`/insights/${a.slug}`}>{a.data.title}</a></li>)}</ul>
+          </section>}
           <section data-index-group>
             <h2>Talk to us</h2>
             <ul>
@@ -134,7 +142,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
       </div>
       <div class="wrap foot-end">
         <p>© 2026 {COMPANY.legalName}</p>
-        <ul>{COMPANY.socials.filter((s) => s.label !== 'LINE').map((s) => <li><a href={s.href}>{s.label}</a></li>)}<li><a href="/about">About</a></li><li><a href="/investors">Investors</a></li><li><a href="/login">Client access</a></li></ul>
+        <ul>{COMPANY.socials.filter((s) => s.label !== 'LINE').map((s) => <li><a href={s.href}>{s.label}</a></li>)}{insights.length > 0 && <li><a href="/insights">Insights</a></li>}<li><a href="/about">About</a></li><li><a href="/investors">Investors</a></li><li><a href="/login">Client access</a></li></ul>
       </div>
     </footer>
     <script>import '@/scripts/site';</script>
