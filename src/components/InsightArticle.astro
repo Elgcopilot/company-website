@@ -1,0 +1,76 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '@/layouts/Layout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import Close from '@/components/Close.astro';
+import { COMPANY, CTA } from '@/data/company';
+import { leadFor } from '@/data/photos';
+import { SOLUTIONS } from '@/data/solutions';
+import { longDate } from '@/data/insights';
+import { ORG_ID, breadcrumbs, faqPage, url } from '@/data/seo';
+
+const { article } = Astro.props as { article: CollectionEntry<'insights'> };
+const d = article.data, { Content, headings } = await article.render();
+const solution = SOLUTIONS.find((s) => s.slug === d.solution);
+const cases = await getCollection('case-studies');
+const linked = d.cases.map((slug) => cases.find((c) => c.slug === slug));
+if (!solution || linked.some((c) => !c)) throw new Error(`${article.id}: unknown solution or project slug`);
+const projects = linked as CollectionEntry<'case-studies'>[];
+const lead = leadFor(d.cases[0]), path = `/insights/${article.slug}`;
+const iso = (x: Date) => x.toISOString().slice(0, 10);
+const toc = headings.filter((h) => h.depth === 2);
+const title = `${d.title} | ELG`.length <= 62 ? `${d.title} | ELG` : d.title;
+---
+<Layout title={title} description={d.description} image={`/og/${d.cases[0]}.jpg`} type="article" noindex={d.draft}
+  jsonLd={[
+    { '@type': 'TechArticle', headline: d.title, description: d.description, abstract: d.answer, image: url(`/og/${d.cases[0]}.jpg`), inLanguage: 'en', datePublished: iso(d.publishedAt), dateModified: iso(d.updatedAt ?? d.publishedAt), author: d.author ? { '@type': 'Person', name: d.author.name, jobTitle: d.author.role, worksFor: { '@id': ORG_ID } } : { '@id': ORG_ID }, publisher: { '@id': ORG_ID }, mainEntityOfPage: url(path), articleSection: d.topic, citation: d.sources.map((s) => s.url) },
+    faqPage(d.faq), breadcrumbs([['Insights', '/insights'], [d.title, path]]),
+  ]}>
+  {d.draft && <aside class="draftbar on-paper" aria-label="Draft notes"><div class="wrap">
+    <p><b>Draft, shown on previews only.</b> It can't go live until an engineer confirms these points:</p><ul>{d.checks.map((c) => <li>{c}</li>)}</ul>
+  </div></aside>}
+  <section class:list={['top on-steel halftone', { 'after-bar': d.draft }]} style="--next: var(--paper)"><div class="wrap">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/insights">Insights</a></li><li>{d.topic}</li></ol></nav>
+    <h1 class="t-l"><span class="rise"><span>{d.title}</span></span></h1>
+    <p class="small soft fade" style="--d:1">{d.author ? `${d.author.name}, ${d.author.role}` : COMPANY.name} · <time datetime={iso(d.updatedAt ?? d.publishedAt)}>{d.updatedAt ? 'Updated ' : ''}{longDate(d.updatedAt ?? d.publishedAt)}</time>{d.reviewedBy && ` · Checked by ${d.reviewedBy.name}`}</p>
+  </div></section>
+
+  <section class="on-paper body"><div class="wrap cols">
+    <article class="prose">
+      <p class="answer">{d.answer}</p>
+      <div class="photo pic" data-unveil><Image src={lead.image} alt={lead.caption} widths={[640, 1100, 1600]} sizes="(max-width: 1000px) 100vw, 60vw" format="webp" quality={74} /></div>
+      <p class="small soft cap">{lead.caption}</p>
+      <Content />
+      <h2 id="questions">Common questions</h2>
+      {d.faq.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+      <h2 id="sources">Sources</h2>
+      <ul>{d.sources.map((s) => <li><a class="link" href={s.url}>{s.label}</a></li>)}</ul>
+    </article>
+    <aside><div class="stick">
+      <nav aria-label="On this page" class="toc"><h2 class="t-s">On this page</h2><ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}<li><a href="#questions">Common questions</a></li></ul></nav>
+      <div class="ask"><h2 class="t-s">Building something like this?</h2><p>Talk it through with an ELG engineer.</p><a class="btn btn-signal" href={`/contact?need=${solution.slug}#book`}>{CTA.book}</a><a class="link small" href={`/solutions/${solution.slug}`}>{solution.name}</a></div>
+    </div></aside>
+  </div></section>
+
+  <section class="on-mist sect"><div class="wrap"><h2 class="t-m rel-h">Projects behind this article</h2><ul class="rel">{projects.slice(0, 3).map((c) => <li><ProjectCard project={c} /></li>)}</ul></div></section>
+  <Close title="Bring us the machine nobody can see inside." />
+</Layout>
+<style>
+  .draftbar { padding-block: 6.5rem 1.5rem; } .draftbar .wrap { padding: 1.25rem 1.5rem; border: 1.5px dashed var(--signal); border-radius: 18px; } .draftbar ul { list-style: disc; padding-left: 1.25rem; margin-top: .5rem; }
+  .top { padding-block: clamp(9rem, 14vw, 12rem) clamp(6.5rem, 9vw, 8rem); } .top.after-bar { padding-top: 3.5rem; } .top .wrap { display: grid; gap: 1.5rem; } h1 { max-width: 20ch; }
+  .body { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(5rem, 9vw, 8rem); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem clamp(3rem, 7vw, 7rem); } .stick { position: sticky; top: 6.5rem; display: grid; gap: 2rem; }
+  .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } .answer { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.45; font-weight: 500; letter-spacing: -.015em; max-width: 46ch; }
+  .pic { margin-top: 1.5rem; aspect-ratio: 16/9; border-radius: var(--round); } .cap { margin-bottom: 1rem; }
+  .prose :global(h2) { font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.1; margin-top: 2.25rem; max-width: 24ch; } .prose :global(h3) { font-size: 1.25rem; line-height: 1.25; letter-spacing: -.025em; margin-top: 1rem; max-width: 40ch; }
+  .prose :global(p), .prose :global(li) { font-size: 1.125rem; line-height: 1.65; } .prose .small { font-size: .9375rem; } .prose .answer { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.45; }
+  .prose :global(ul:not([class])) { list-style: disc; padding-left: 1.3rem; display: grid; gap: .4rem; max-width: 66ch; } .prose :global(li::marker) { color: var(--signal); }
+  .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; margin-block: .5rem; } .prose :global(:is(th, td)) { text-align: left; vertical-align: top; padding: .8rem 1.5rem .8rem 0; border-bottom: 1.5px solid var(--line); line-height: 1.45; min-width: 8rem; } .prose :global(th) { font-weight: 640; }
+  .prose :global(p a) { text-decoration-color: var(--signal); text-underline-offset: .22em; text-decoration-thickness: 2px; }
+  .toc ul { display: grid; gap: .5rem; margin-top: .8rem; } .toc a { text-decoration: none; color: var(--ink-2); line-height: 1.35; display: inline-block; } @media (hover: hover) { .toc a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: .25em; } }
+  .ask { display: grid; gap: 1rem; padding: 1.75rem; border-radius: var(--round); background: var(--mist); justify-items: start; } .ask .btn { width: 100%; }
+  .rel-h { margin-bottom: 2rem; } .rel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem 1.5rem; }
+  @media (max-width: 1000px) { .cols, .rel { grid-template-columns: minmax(0, 1fr); } .stick { position: static; } .toc { display: none; } .pic { aspect-ratio: 4/3; } }
+</style>

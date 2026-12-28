@@ -1,0 +1,14 @@
+---
+import InsightArticle from '@/components/InsightArticle.astro';
+import InsightList from '@/components/InsightList.astro';
+import { listInsights } from '@/data/insights';
+
+// /insights and /insights/<article>. Neither exists until there is an article to show.
+export async function getStaticPaths() {
+  const all = await listInsights();
+  if (!all.length) return [];
+  return [{ params: { slug: undefined }, props: { article: undefined, all } }, ...all.map((article) => ({ params: { slug: article.slug as string | undefined }, props: { article, all } }))];
+}
+const { article, all } = Astro.props;
+---
+{article ? <InsightArticle article={article} /> : <InsightList all={all} />}

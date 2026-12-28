@@ -255,7 +255,7 @@ const STEPS = [
   details::details-content { height: 0; overflow: clip; transition: height 300ms var(--ease), content-visibility 300ms allow-discrete; } details[open]::details-content { height: auto; } details { interpolate-size: allow-keywords; }
 
   @media (max-width: 1000px) {
-    .panel { grid-template-columns: 1fr; } .panel-pic { min-height: 0; aspect-ratio: 16/10; }
+    .panel { grid-template-columns: minmax(0, 1fr); } .panel-pic { min-height: 0; aspect-ratio: 16/10; }
   }
   @media (max-width: 900px) {
     .stage::after { background: linear-gradient(0deg, var(--mist) 26%, transparent 52%); }

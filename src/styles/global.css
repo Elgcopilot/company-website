@@ -18,7 +18,9 @@ html { background: var(--mist); -webkit-text-size-adjust: 100%; scroll-padding-t
 html.is-locked { overflow: hidden; }
 html.is-spinning, html.is-spinning * { cursor: grabbing !important; user-select: none; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-body { font: 400 1.0625rem/1.6 'Hanken Grotesk', 'Noto Sans Thai', system-ui, sans-serif; color: var(--ink); overflow-x: clip; }
+/* Long words wrap instead of widening the page; controls only ever break between words. */
+button, .btn, .links, .dock { overflow-wrap: break-word; }
+body { font: 400 1.0625rem/1.6 'Hanken Grotesk', 'Noto Sans Thai', system-ui, sans-serif; color: var(--ink); overflow-x: clip; overflow-wrap: anywhere; }
 img, svg, canvas, iframe { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: inherit; }
@@ -61,7 +63,7 @@ p { max-width: 68ch; text-wrap: pretty; }
 }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 3.25rem; padding: .8rem 1.6rem; border-radius: 99px; border: 1.5px solid transparent;
+  max-width: 100%;   display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 3.25rem; padding: .8rem 1.6rem; border-radius: 99px; border: 1.5px solid transparent;
   font-weight: 640; letter-spacing: -.015em; text-decoration: none; text-align: center; line-height: 1.15;
   transition: transform 160ms var(--ease), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
@@ -80,6 +82,8 @@ p { max-width: 68ch; text-wrap: pretty; }
 @media (hover: hover) { .link:hover { text-underline-offset: .42em; } }
 .crumbs { display: flex; flex-wrap: wrap; gap: .35rem .6rem; font-size: .9375rem; }
 .crumbs a { text-underline-offset: .25em; }
+/* Short standalone links get a finger-sized target without moving the layout. */
+.crumbs a, .ask .link, .toc a, .prose ul .link { display: inline-block; padding-block: .4rem; margin-block: -.4rem; }
 .crumbs li + li::before { content: '/'; margin-right: .6rem; opacity: .5; }
 .pending { display: inline-block; font-size: .8125rem; font-weight: 560; letter-spacing: 0; line-height: 1.3; padding: .16em .65em; border-radius: 99px; border: 1px dashed currentColor; opacity: .85; vertical-align: middle; }
 .photo { overflow: hidden; background: var(--steel); }
@@ -109,7 +113,7 @@ p { max-width: 68ch; text-wrap: pretty; }
 }
 
 /* Forms */
-.form { display: grid; gap: 1.25rem; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .form label, .form legend { font-weight: 600; }
 .form :is(input:not([type=radio], [type=checkbox]), select, textarea) {
   width: 100%; margin-top: .4rem; padding: .85rem 1rem; min-height: 3.25rem; border: 1.5px solid var(--edge); border-radius: 14px; background: #fff; font-weight: 400; transition: border-color 150ms ease;

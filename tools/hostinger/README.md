@@ -1,0 +1,10 @@
+# Publishing to Hostinger
+
+The live site is served from `public_html` of embeddedlinuxgroup.com. The
+subdomains `weenoi` and `elg-platform` live in folders inside it, so never use a
+deploy that empties `public_html` (`hosting_deploy`, the static archive deploy).
+
+1. `npm run build`
+2. Move each `dist/<page>.html` to `dist/<page>/index.html`, except `index.html` and `404.html`.
+3. Upload over the existing files: `.htaccess` and assets first, pages next, `index.html` last.
+4. Clear the Hostinger cache, then check the pages and both subdomains.
