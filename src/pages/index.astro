@@ -260,7 +260,7 @@ const STEPS = [
   @media (max-width: 900px) {
     .stage::after { background: linear-gradient(0deg, var(--mist) 26%, transparent 52%); }
     .poster { object-position: 50% 0; }
-    .hero h1 { font-size: clamp(2.2rem, 12.2vw, 5rem); }
+    .hero h1 { font-size: min(clamp(2.2rem, 12.2vw, 5rem), 12.5vw); }
     .hero { align-items: end; padding-block: 48svh 1.5rem; margin-bottom: 20svh; min-height: 100svh; } .hero .wrap { gap: 1.05rem; } .hero .btn { flex: 1 1 auto; padding-inline: 1rem; white-space: nowrap; }
     .beat:not(.hero) { align-items: end; min-height: 108svh; padding-bottom: 7rem; }
     .say { max-width: none; padding: 1.35rem; border-radius: var(--round); background: rgb(255 255 255 / .92); gap: .8rem; }
