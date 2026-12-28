@@ -115,8 +115,8 @@ const layers = [...d.architectureLayers].reverse();
 <style>
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: min(100svh, 56rem); }
   .hero-in { width: auto; margin: 0; padding: 8.5rem clamp(1.5rem, 3vw, 3rem) 7rem var(--gut); display: grid; gap: 1.5rem; align-content: end; }
-  .title { font-size: clamp(2.1rem, 3.7vw, 3.7rem); } .result { color: var(--ink-2); max-width: 26ch; }
-  dl { display: grid; gap: .75rem; margin-top: 1rem; } .hero dl > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; } .hero dt { color: var(--ink-2); } dd { margin: 0; font-weight: 560; }
+  .title { font-size: min(clamp(2.1rem, 3.7vw, 3.7rem), 10.5vw); } .result { color: var(--ink-2); max-width: 26ch; }
+  dl { display: grid; gap: .75rem; margin-top: 1rem; } .hero dl > div { display: grid; grid-template-columns: min(6rem, 34%) minmax(0, 1fr); gap: 1rem; } .hero dt { color: var(--ink-2); } dd { margin: 0; font-weight: 560; }
   .hero-pic { position: relative; border: 0; padding: 0; margin: 88px 12px 92px 0; border-radius: var(--round); cursor: zoom-in; } .hero-pic :global(img) { position: absolute; inset: 0; }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 3rem clamp(3rem, 8vw, 8rem); }
   .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; justify-items: start; } .prose .lede { max-width: 44ch; margin-bottom: 1.5rem; color: var(--ink); }

@@ -34,9 +34,10 @@ main:focus { outline: none; }
 
 /* Type: one family. Headlines are large, medium weight and tightly set. */
 h1, h2, h3, .wide { font-weight: 580; letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
-.t-xl { font-size: clamp(3.1rem, 7.4vw, 7.6rem); line-height: .92; letter-spacing: -.055em; }
-.t-l { font-size: clamp(2.5rem, 5.2vw, 5.1rem); line-height: .97; letter-spacing: -.05em; }
-.t-m { font-size: clamp(1.75rem, 2.9vw, 2.75rem); line-height: 1.08; }
+/* The outer min() only matters with enlarged text: it keeps whole words on phones. */
+.t-xl { font-size: min(clamp(3.1rem, 7.4vw, 7.6rem), 15.5vw); line-height: .92; letter-spacing: -.055em; }
+.t-l { font-size: min(clamp(2.5rem, 5.2vw, 5.1rem), 12.5vw); line-height: .97; letter-spacing: -.05em; }
+.t-m { font-size: min(clamp(1.75rem, 2.9vw, 2.75rem), 9.5vw); line-height: 1.08; }
 .t-s { font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.18; letter-spacing: -.028em; }
 .lede { font-size: clamp(1.125rem, 1.45vw, 1.375rem); line-height: 1.5; text-wrap: pretty; }
 .small { font-size: .9375rem; line-height: 1.5; }
