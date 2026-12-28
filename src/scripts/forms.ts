@@ -40,5 +40,5 @@ form.addEventListener('submit', async (e) => {
   done.querySelector('[data-done-text]')!.textContent = sent
     ? kind === 'investor' ? 'We review each request individually and reply by email.' : 'An ELG engineer will read it and reply by email.'
     : `Your message is written out and ready. If no email window opened, write to ${COMPANY.email}.`;
-  form.hidden = true; done.hidden = false; done.focus();
+  form.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'start' });
 });

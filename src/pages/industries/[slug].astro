@@ -43,7 +43,7 @@ const s = SOLUTIONS.find((x) => x.slug === i.solution)!, others = INDUSTRIES.fil
   .pano { margin: clamp(2.5rem, 5vw, 4rem) 12px 0; height: clamp(18rem, 58vh, 40rem); border-radius: var(--round) 14px 0 0; }
   .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 1.75rem; margin-top: clamp(2rem, 4vw, 3.5rem); } .cases.one { grid-template-columns: minmax(0, 52rem); }
   .cases.odd li:first-child { grid-column: 1 / -1; } .cases.odd li:first-child :global(.photo) { aspect-ratio: 21/9; }
-  .cond { display: grid; gap: 2rem; } .cond ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 3rem; } .cond li { padding: 1.1rem 0; border-top: 1.5px solid var(--line); font-weight: 560; font-size: 1.125rem; }
+  .cond { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; } .cond ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 0 3rem; } .cond li { padding: 1.1rem 0; border-top: 1.5px solid var(--line); font-weight: 560; font-size: 1.125rem; }
   .other { padding-block: 0 clamp(4rem, 7vw, 7rem); } .other ul { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; } .other a { display: block; padding: .65rem 1rem; border: 1.5px solid var(--edge); border-radius: 99px; text-decoration: none; font-weight: 560; transition: background-color 160ms ease, color 160ms ease; } @media (hover: hover) { .other a:hover { background: var(--ink); color: #fff; } }
   @media (max-width: 800px) { .intro, .cases { grid-template-columns: 1fr; } .cases.odd li:first-child :global(.photo) { aspect-ratio: 4/3; } }
 </style>

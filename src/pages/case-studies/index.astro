@@ -21,7 +21,7 @@ const groups = INDUSTRIES.map((i) => ({ ...i, n: all.filter((c) => c.data.indust
       <p class="lede fade" style="--d:2">Race control, laundromats, gas sites, farms, homes and a product you can buy on Amazon. Pick an industry, or browse them all.</p>
       <div class="chips fade" style="--d:3" role="group" aria-label="Filter by industry" data-filter hidden>
         <button type="button" aria-pressed="true" data-f="">All <span>{all.length}</span></button>
-        {groups.map((g) => <button type="button" aria-pressed="false" data-f={g.title}>{g.title} <span>{g.n}</span></button>)}
+        {groups.map((g) => <button type="button" aria-pressed="false" data-f={g.title}>{g.title}{'\u00a0'}<span>{g.n}</span></button>)}
       </div>
       <p class="sr" aria-live="polite" data-count></p>
     </div>
@@ -42,7 +42,7 @@ const groups = INDUSTRIES.map((i) => ({ ...i, n: all.filter((c) => c.data.indust
     const run = () => {
       let n = 0; cells.forEach((c) => { c.hidden = !!f && c.dataset.industry !== f; if (!c.hidden) n++; });
       grid.toggleAttribute('data-filtered', !!f);
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f))); count.textContent = `${n} projects shown`;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f))); count.textContent = `${n} ${n === 1 ? 'project' : 'projects'} shown`;
     };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (animate && !calm && 'startViewTransition' in document) {
