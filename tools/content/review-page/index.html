@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตรวจบทความ ELG</title>
+<meta name="claude:search" content="Article review and approval page. A reviewer reads a draft website article, confirms each technical fact, then approves it for publishing or asks for changes. Light layout with orange accents, a list of articles on the left and the draft on the right. Also: editorial approval, content sign-off, publishing queue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;560;640&family=Noto+Sans+Thai:wght@400;500;650&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--side:light-dark(#e6eaee,#1c2229);--ink:light-dark(#14181d,#f0f3f6);--soft:light-dark(#4c555f,#aab4be);--line:light-dark(#d3dae0,#37414b);--card:light-dark(#f3f5f7,#1f262e);--hot:#ff4b1f;--bad:light-dark(#8a1c0b,#ffb4a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hanken Grotesk','Noto Sans Thai',system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+.app{display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);padding:28px 20px}
+aside h1{font-size:32px;line-height:1.1;letter-spacing:-.03em;margin:0 0 8px;font-weight:640}
+aside p{margin:0 0 20px;color:var(--soft)}
+#list{display:grid;gap:8px}
+#list a{display:block;padding:14px 16px;border-radius:16px;color:inherit;text-decoration:none;line-height:1.35}
+#list a[aria-current]{background:var(--bg)}
+#list b{font-weight:600;display:block}#list span{font-size:14px;color:var(--soft)}
+main{padding:28px clamp(16px,5vw,64px) 80px}
+article{max-width:44rem}
+h2{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.035em;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h3{font-size:24px;line-height:1.15;letter-spacing:-.025em;margin:36px 0 8px;font-weight:600}
+h4{font-size:18px;margin:20px 0 4px}
+article p,article ul{margin:0 0 14px}article ul{padding-left:20px}article li::marker{color:var(--hot)}
+.lead{font-size:20px;line-height:1.5}
+.meta{color:var(--soft)}
+a{color:inherit;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:.2em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;margin:0 0 14px}th,td{text-align:left;padding:10px 24px 10px 0;border-bottom:1.5px solid var(--line);vertical-align:top}
+.flow{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:16px}
+.flow li::before{content:'';display:block;width:13px;height:13px;border-radius:50%;background:var(--hot);margin-bottom:8px}.flow b{display:block}.flow span{color:var(--soft);font-size:15px}
+.panel{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,32px);margin:40px 0 0;max-width:48rem}
+.panel h3{margin-top:0}
+fieldset{border:0;border-top:1.5px solid var(--line);margin:0;padding:18px 0}
+legend{float:left;width:100%;padding:0;font-weight:560}legend+*{clear:both}
+.pick{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
+.pick label{position:relative;cursor:pointer}.pick input{position:absolute;opacity:0;inset:0}
+.pick span{display:flex;align-items:center;min-height:44px;padding:8px 18px;border:1.5px solid var(--soft);border-radius:99px}
+.pick input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick input:focus-visible+span,button:focus-visible,a:focus-visible,textarea:focus-visible,.f:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+label.t{display:block;font-weight:560;margin-top:14px}
+textarea,.f{width:100%;margin-top:6px;padding:12px 14px;border:1.5px solid var(--soft);border-radius:14px;background:var(--bg);color:inherit;font:inherit}
+textarea{min-height:88px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:0 16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{min-height:48px;padding:10px 24px;border-radius:99px;border:1.5px solid var(--ink);background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+button.go{background:var(--hot);border-color:var(--hot);color:#14181d}button:disabled{opacity:.45;cursor:not-allowed}
+.why{margin:12px 0 0;color:var(--soft)}.err{color:var(--bad);font-weight:560}
+.note{background:var(--side);border-radius:18px;padding:16px 20px;margin:0 0 28px;max-width:48rem}.note p{margin:0}.note p+p{margin-top:6px}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{padding:24px 16px 16px}aside p{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside><h1>ตรวจบทความ</h1><p>อ่าน ยืนยันข้อเท็จจริง แล้วกดอนุมัติก่อนขึ้นเว็บ ELG</p><nav id="list" aria-label="บทความ"></nav></aside>
+<main id="main" tabindex="-1"><p id="state" role="status">กำลังโหลดบทความ…</p><div id="note" class="note" hidden></div><article id="art" lang="en"></article><form id="form" class="panel" hidden novalidate></form></main>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const SITE='https://www.embeddedlinuxgroup.com';
+let db,user,me=null,canWrite=null,arts=null,revs={},open=null,shown='',busy=false,names={};
+/* text with **bold** and [links](url), built as nodes, never as markup */
+const rich=(host,s)=>{let last=0;for(const m of String(s).matchAll(/\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g)){host.append(s.slice(last,m.index));if(m[1])host.append(el('b',m[1]));else{const u=m[3].startsWith('/')?SITE+m[3]:m[3];if(u.startsWith('https://')){const a=el('a',m[2]);a.href=u;host.append(a)}else host.append(m[2])}last=m.index+m[0].length}host.append(s.slice(last));return host};
+const day=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})};
+const mine=a=>revs[me]?.[a.id];
+/* the newest decision anyone made on this exact version */
+const latest=a=>Object.entries(revs).map(([by,r])=>({by,...(r[a.id]||{})})).filter(r=>r.hash===a.hash&&r.at).sort((x,y)=>y.at<x.at?-1:1)[0];
+const status=a=>{if(a.status==='published')return'ขึ้นเว็บแล้ว';const r=latest(a);return!r?'รอตรวจ':r.decision==='approved'?'อนุมัติแล้ว รอขึ้นเว็บ':'ขอให้แก้ไข'};
+const key=a=>'elg-review:'+a.id+':'+a.hash;
+const load=a=>{try{return JSON.parse(localStorage.getItem(key(a)))||{}}catch{return{}}};
+const save=(a,d)=>{try{localStorage.setItem(key(a),JSON.stringify(d))}catch{}};
+
+function list(){const n=$('list');n.replaceChildren(...arts.map(a=>{const l=el('a');l.href='#'+a.id;if(a.id===open)l.setAttribute('aria-current','page');l.append(el('b',a.title),el('span',status(a)));return l}))}
+function note(a){const n=$('note'),r=latest(a);n.replaceChildren();n.hidden=true;
+  const say=(...x)=>{n.append(...x.filter(Boolean).map(t=>el('p',t)));n.hidden=false};
+  if(a.status==='published'){say('บทความนี้ขึ้นเว็บแล้ว');if(String(a.url||'').startsWith('https://')){const p=el('p'),l=el('a','เปิดดูบนเว็บ');l.href=a.url;p.append(l);n.append(p)}return}
+  if(r){const who=names[r.by]||r.name||'ผู้ตรวจ';r.decision==='approved'?say(`${who} อนุมัติเมื่อ ${day(r.at)}`,'ขั้นต่อไป: Claude ตรวจความถูกต้องอีกครั้ง แล้วนำขึ้นเว็บ'):say(`${who} ขอให้แก้ไขเมื่อ ${day(r.at)}`,r.note)}
+}
+function article(a){const h=$('art');h.replaceChildren(el('h2',a.title),el('p',a.topic,'meta'),el('p',a.answer,'lead'));
+  for(const b of a.blocks||[]){
+    if(b.t==='h2')h.append(el('h3',b.x));else if(b.t==='h3')h.append(el('h4',b.x));else if(b.t==='p')h.append(rich(el('p'),b.x));
+    else if(b.t==='ul'){const u=el('ul');u.append(...b.items.map(i=>rich(el('li'),i)));h.append(u)}
+    else if(b.t==='flow'){const u=el('ol',null,'flow');u.append(...b.items.map(i=>{const l=el('li');l.append(el('b',i.name),el('span',i.text));return l}));h.append(u)}
+    else if(b.t==='table'){const w=el('div',null,'scroll'),t=el('table');b.rows.forEach((r,i)=>{const tr=el('tr');tr.append(...r.c.map(c=>rich(el(i?'td':'th'),c)));t.append(tr)});w.append(t);h.append(w)}}
+  h.append(el('h3','Common questions'));for(const f of a.faq||[])h.append(el('h4',f.q),el('p',f.a));
+  h.append(el('h3','Sources'));const u=el('ul');for(const s of a.sources||[]){const l=el('li');if(String(s.url).startsWith('https://')){const k=el('a',s.label);k.href=s.url;l.append(k)}else l.textContent=s.label;u.append(l)}h.append(u,el('h4','ข้อความที่ขึ้นในผลค้นหา'),el('p',a.description,'meta'));
+}
+function form(a){const f=$('form');f.replaceChildren();f.hidden=a.status==='published';if(f.hidden)return;
+  const saved=mine(a)?.hash===a.hash?mine(a):null,last=Object.values(revs[me]||{}).find(r=>r.name)||{},d={answers:{...(saved?.answers||{})},note:saved?.note||'',name:saved?.name||last.name||'',role:saved?.role||last.role||'',...load(a)};
+  f.append(el('h3','ผลการตรวจ'),el('p','ยืนยันทุกข้อจากงานจริงของทีม ถ้าข้อไหนไม่ถูก เลือก "ไม่ถูก" แล้วเขียนว่าควรเป็นอย่างไร','meta'));
+  (a.checks||[]).forEach((c,i)=>{const s=el('fieldset'),l=el('legend',c);l.lang='en';const p=el('div',null,'pick');
+    for(const [v,t] of [['1','ถูกต้อง'],['0','ไม่ถูก']]){const b=el('label'),r=el('input');r.type='radio';r.name='c'+i;r.id=`c${i}-${v}`;r.checked=d.answers[i]?.ok===(v==='1');r.onchange=()=>{d.answers[i]={...d.answers[i],ok:v==='1'};n.hidden=v==='1';put()};b.append(r,el('span',t));p.append(b)}
+    const n=el('label','ที่ถูกคืออะไร','t'),x=el('textarea');x.id='n'+i;x.maxLength=2000;x.value=d.answers[i]?.note||'';x.oninput=()=>{d.answers[i]={...d.answers[i],note:x.value};put()};n.append(x);n.hidden=d.answers[i]?.ok!==false;s.append(l,p,n);f.append(s)});
+  const nl=el('label','ความเห็นเพิ่มเติม (ไม่บังคับ)','t'),nt=el('textarea');nt.id='note-all';nt.maxLength=4000;nt.value=d.note;nt.oninput=()=>{d.note=nt.value;put()};nl.append(nt);
+  const two=el('div',null,'two');for(const [k,t,ph] of [['name','ชื่อที่จะขึ้นเป็นผู้เขียน','ชื่อ นามสกุล ภาษาอังกฤษ'],['role','ตำแหน่ง','เช่น CTO']]){const l=el('label',t,'t'),x=el('input',null,'f');x.id=k;x.maxLength=80;x.placeholder=ph;x.value=d[k];x.oninput=()=>{d[k]=x.value;put()};l.append(x);two.append(l)}
+  const acts=el('div',null,'acts'),ask=el('button','ขอให้แก้ไข'),go=el('button','อนุมัติให้ขึ้นเว็บ','go'),why=el('p',null,'why');ask.type=go.type='button';why.setAttribute('role','status');acts.append(go,ask);
+  const sure=el('div',null,'acts'),yes=el('button','ยืนยันอนุมัติ','go'),no=el('button','ยังก่อน');yes.type=no.type='button';sure.append(yes,no);sure.hidden=true;
+  f.append(nl,two,acts,sure,why);
+  const all=()=>(a.checks||[]).every((_,i)=>d.answers[i]?.ok===true),wrong=()=>(a.checks||[]).some((_,i)=>d.answers[i]?.ok===false);
+  const put=()=>{save(a,d);state()};
+  const state=()=>{const named=d.name.trim()&&d.role.trim();go.disabled=busy||canWrite===false||!all()||!named;ask.disabled=busy||canWrite===false||!(wrong()||d.note.trim());why.className='why';
+    why.textContent=canWrite===false?'บัญชีนี้อ่านได้อย่างเดียว ให้เจ้าของหน้านี้เชิญคุณเป็น Editor ก่อน':wrong()?'มีข้อที่ไม่ถูก กด "ขอให้แก้ไข" เพื่อส่งกลับ':!all()?'ยืนยันให้ครบทุกข้อก่อนอนุมัติ':!named?'ใส่ชื่อและตำแหน่งก่อนอนุมัติ':'พร้อมอนุมัติ ชื่อและตำแหน่งนี้จะแสดงบนบทความ'};
+  const send=async decision=>{if(busy)return;busy=true;state();why.textContent='กำลังบันทึก…';
+    const answers={};(a.checks||[]).forEach((_,i)=>{const r=d.answers[i];if(r&&typeof r.ok==='boolean')answers[i]={ok:r.ok,note:r.ok?'':(r.note||'').trim()}});
+    const rec={decision,hash:a.hash,answers,note:d.note.trim(),name:d.name.trim(),role:d.role.trim(),at:new Date().toISOString()};
+    try{const ref=db.doc('reviews/'+me),s=await ref.get();const cur=s.exists?s.data():{};await ref.set({...cur,[a.id]:rec});try{localStorage.removeItem(key(a))}catch{}busy=false;revs={...revs,[me]:{...cur,[a.id]:rec}};list();note(a);form(a);$('main').scrollIntoView();$('main').focus({preventScroll:true})}
+    catch(e){busy=false;state();why.className='why err';why.textContent='บันทึกไม่สำเร็จ ยังไม่มีอะไรถูกส่ง ลองใหม่อีกครั้ง'+(e?.code?` (${e.code})`:'')}};
+  go.onclick=()=>{acts.hidden=true;sure.hidden=false;why.textContent='บทความฉบับนี้จะถูกนำขึ้นเว็บจริงให้ทุกคนอ่าน ยืนยันไหม';yes.focus()};
+  no.onclick=()=>{sure.hidden=true;acts.hidden=false;state();go.focus()};yes.onclick=()=>send('approved');ask.onclick=()=>send('changes');state()}
+function show(){if(!arts)return;const s=$('state');
+  if(!arts.length){s.hidden=false;s.textContent='ยังไม่มีบทความรอตรวจ เมื่อมีร่างใหม่ จะขึ้นที่นี่';$('list').replaceChildren();$('art').replaceChildren();$('form').hidden=$('note').hidden=true;return}
+  const h=location.hash.slice(1),a=arts.find(x=>x.id===h)||arts.find(x=>x.status!=='published')||arts[0];open=a.id;s.hidden=true;list();note(a);
+  const v=a.id+a.hash+a.status;if(v!==shown){shown=v;article(a);form(a)}}
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+const fail=t=>{const s=$('state');if(!arts){s.hidden=false;s.textContent=t}};
+(async()=>{
+  const slow=setTimeout(()=>fail('ใช้เวลานานกว่าปกติ ตรวจว่าคุณล็อกอิน claude.ai แล้ว จากนั้นเปิดหน้านี้ใหม่'),12000);
+  [db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);
+  if(!db||!user){clearTimeout(slow);return fail('เปิดข้อมูลไม่ได้ ล็อกอิน claude.ai ด้วยบัญชีที่ได้รับเชิญ แล้วเปิดหน้านี้ใหม่')}
+  me=await user.id();canWrite=await user.can('data.write');let gotR=false,first=null;
+  const ready=()=>{if(first&&gotR){clearTimeout(slow);arts=first;show()}};
+  db.collection('articles').onSnapshot(q=>{first=q.docs.map(x=>({...x.data(),id:x.id})).sort((x,y)=>(x.status==='published')-(y.status==='published')||String(y.sentAt).localeCompare(String(x.sentAt)));ready()},()=>{clearTimeout(slow);fail('โหลดบทความไม่สำเร็จ เปิดหน้านี้ใหม่อีกครั้ง')});
+  db.collection('reviews').onSnapshot(async q=>{revs=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));gotR=true;ready();
+    const ps=await user.profiles(Object.keys(revs));for(const i in ps)if(ps[i]?.name)names[i]=ps[i].name;if(arts){list();const a=arts.find(x=>x.id===open);if(a)note(a)}},()=>{gotR=true;ready()});
+})().catch(()=>fail('เปิดหน้านี้ไม่สำเร็จ ลองเปิดใหม่อีกครั้ง'));
+}
+</script>
+</body>
+</html>
