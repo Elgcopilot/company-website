@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ตรวจบทความ ELG</title>
-<meta name="claude:search" content="Article review and approval page. A reviewer reads a draft website article, confirms each technical fact, then approves it for publishing or asks for changes. Light layout with orange accents, a list of articles on the left and the draft on the right. Also: editorial approval, content sign-off, publishing queue.">
+<meta name="claude:search" content="Article review and approval page. A reviewer sees a draft website article exactly as it will look when live, at desktop or phone size, confirms each technical fact, then approves it for publishing or asks for changes. Light layout with orange accents, a list of articles on the left and the live-looking preview on the right. Also: editorial approval, content sign-off, publishing queue.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;560;640&family=Noto+Sans+Thai:wght@400;500;650&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--side:light-dark(#e6eaee,#1c2229);--ink:light-dark(#14181d,#f0f3f6);--soft:light-dark(#4c555f,#aab4be);--line:light-dark(#d3dae0,#37414b);--card:light-dark(#f3f5f7,#1f262e);--hot:#ff4b1f;--bad:light-dark(#8a1c0b,#ffb4a3)}
@@ -22,6 +22,10 @@ aside p{margin:0 0 20px;color:var(--soft)}
 #list b{font-weight:600;display:block}#list span{font-size:14px;color:var(--soft)}
 main{padding:28px clamp(16px,5vw,64px) 80px}
 article{max-width:44rem}
+.views{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}.views .pick{padding:0}.views p{margin:0;color:var(--soft)}
+.stage{position:relative;overflow:hidden;border-radius:20px;border:1.5px solid var(--line);background:#f3f5f7;height:min(82vh,60rem);max-width:80rem}
+.stage.phone{max-width:393px;margin-inline:auto}
+.stage iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#f3f5f7}
 h2{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.035em;margin:0 0 12px;font-weight:600;text-wrap:balance}
 h3{font-size:24px;line-height:1.15;letter-spacing:-.025em;margin:36px 0 8px;font-weight:600}
 h4{font-size:18px;margin:20px 0 4px}
@@ -56,7 +60,7 @@ button.go{background:var(--hot);border-color:var(--hot);color:#14181d}button:dis
 <body>
 <div class="app">
 <aside><h1>ตรวจบทความ</h1><p>อ่าน ยืนยันข้อเท็จจริง แล้วกดอนุมัติก่อนขึ้นเว็บ ELG</p><nav id="list" aria-label="บทความ"></nav></aside>
-<main id="main" tabindex="-1"><p id="state" role="status">กำลังโหลดบทความ…</p><div id="note" class="note" hidden></div><article id="art" lang="en"></article><form id="form" class="panel" hidden novalidate></form></main>
+<main id="main" tabindex="-1"><p id="state" role="status">กำลังโหลดบทความ…</p><div id="note" class="note" hidden></div><section id="pre" aria-label="ตัวอย่างหน้าเว็บ" hidden><div class="views"><div class="pick" role="group" aria-label="ขนาดหน้าจอ" id="sizes"></div><p id="hint"></p></div><div class="stage" id="stage"></div></section><article id="art" lang="en"></article><form id="form" class="panel" hidden novalidate></form></main>
 </div>
 <script>
 {
@@ -80,6 +84,15 @@ function note(a){const n=$('note'),r=latest(a);n.replaceChildren();n.hidden=true
   if(a.status==='published'){say('บทความนี้ขึ้นเว็บแล้ว');if(String(a.url||'').startsWith('https://')){const p=el('p'),l=el('a','เปิดดูบนเว็บ');l.href=a.url;p.append(l);n.append(p)}return}
   if(r){const who=names[r.by]||r.name||'ผู้ตรวจ';r.decision==='approved'?say(`${who} อนุมัติเมื่อ ${day(r.at)}`,'ขั้นต่อไป: Claude ตรวจความถูกต้องอีกครั้ง แล้วนำขึ้นเว็บ'):say(`${who} ขอให้แก้ไขเมื่อ ${day(r.at)}`,r.note)}
 }
+const pagePath=a=>{const p=String(a.preview||'');return /^preview\/[a-z0-9-]+\.html$/.test(p)&&p.endsWith('-'+a.hash+'.html')?p:''};
+const VIEWS={desk:['คอม',1280],phone:['มือถือ',390],text:['ข้อความ',0]};let view=innerWidth<760?'phone':'desk',frame=null,sign={};
+const tell=()=>frame?.contentWindow?.postMessage({kind:'byline',name:(sign.name||'').trim(),role:(sign.role||'').trim()},'*');
+addEventListener('message',e=>{if(frame&&e.source===frame.contentWindow&&e.data?.kind==='preview-ready')tell()});
+const fit=()=>{const st=$('stage');if(!frame||view==='text')return;const w=st.clientWidth,h=st.clientHeight,want=VIEWS[view][1],k=Math.min(1,w/want);frame.style.width=(view==='phone'?w/k:Math.max(want,w))+'px';frame.style.height=h/k+'px';frame.style.transform=k<1?`scale(${k})`:''};
+const sizer=new ResizeObserver(fit);sizer.observe($('stage'));
+function look(a){const has=pagePath(a),v=has?view:'text';$('pre').hidden=!has;$('stage').hidden=v==='text';$('stage').className='stage '+v;$('art').hidden=v!=='text';$('hint').textContent=v==='text'?'เนื้อหาอย่างเดียว':'หน้าเดียวกับที่จะขึ้นเว็บจริง เลื่อนดูในกรอบได้';fit()}
+function preview(a){const src=pagePath(a),z=$('sizes');z.replaceChildren(...Object.entries(VIEWS).map(([k,[t]])=>{const l=el('label'),r=el('input');r.type='radio';r.name='view';r.id='view-'+k;r.checked=k===view;r.onchange=()=>{view=k;look(a)};l.append(r,el('span',t));return l}));
+  frame=null;$('stage').replaceChildren();if(src){frame=el('iframe');frame.title='ตัวอย่างหน้าเว็บ: '+a.title;frame.src=src;$('stage').append(frame)}look(a)}
 function article(a){const h=$('art');h.replaceChildren(el('h2',a.title),el('p',a.topic,'meta'),el('p',a.answer,'lead'));
   for(const b of a.blocks||[]){
     if(b.t==='h2')h.append(el('h3',b.x));else if(b.t==='h3')h.append(el('h4',b.x));else if(b.t==='p')h.append(rich(el('p'),b.x));
@@ -90,13 +103,13 @@ function article(a){const h=$('art');h.replaceChildren(el('h2',a.title),el('p',a
   h.append(el('h3','Sources'));const u=el('ul');for(const s of a.sources||[]){const l=el('li');if(String(s.url).startsWith('https://')){const k=el('a',s.label);k.href=s.url;l.append(k)}else l.textContent=s.label;u.append(l)}h.append(u,el('h4','ข้อความที่ขึ้นในผลค้นหา'),el('p',a.description,'meta'));
 }
 function form(a){const f=$('form');f.replaceChildren();f.hidden=a.status==='published';if(f.hidden)return;
-  const saved=mine(a)?.hash===a.hash?mine(a):null,last=Object.values(revs[me]||{}).find(r=>r.name)||{},d={answers:{...(saved?.answers||{})},note:saved?.note||'',name:saved?.name||last.name||'',role:saved?.role||last.role||'',...load(a)};
+  const saved=mine(a)?.hash===a.hash?mine(a):null,last=Object.values(revs[me]||{}).find(r=>r.name)||{},d={answers:{...(saved?.answers||{})},note:saved?.note||'',name:saved?.name||last.name||'',role:saved?.role||last.role||'',...load(a)};sign=d;tell();
   f.append(el('h3','ผลการตรวจ'),el('p','ยืนยันทุกข้อจากงานจริงของทีม ถ้าข้อไหนไม่ถูก เลือก "ไม่ถูก" แล้วเขียนว่าควรเป็นอย่างไร','meta'));
   (a.checks||[]).forEach((c,i)=>{const s=el('fieldset'),l=el('legend',c);l.lang='en';const p=el('div',null,'pick');
     for(const [v,t] of [['1','ถูกต้อง'],['0','ไม่ถูก']]){const b=el('label'),r=el('input');r.type='radio';r.name='c'+i;r.id=`c${i}-${v}`;r.checked=d.answers[i]?.ok===(v==='1');r.onchange=()=>{d.answers[i]={...d.answers[i],ok:v==='1'};n.hidden=v==='1';put()};b.append(r,el('span',t));p.append(b)}
     const n=el('label','ที่ถูกคืออะไร','t'),x=el('textarea');x.id='n'+i;x.maxLength=2000;x.value=d.answers[i]?.note||'';x.oninput=()=>{d.answers[i]={...d.answers[i],note:x.value};put()};n.append(x);n.hidden=d.answers[i]?.ok!==false;s.append(l,p,n);f.append(s)});
   const nl=el('label','ความเห็นเพิ่มเติม (ไม่บังคับ)','t'),nt=el('textarea');nt.id='note-all';nt.maxLength=4000;nt.value=d.note;nt.oninput=()=>{d.note=nt.value;put()};nl.append(nt);
-  const two=el('div',null,'two');for(const [k,t,ph] of [['name','ชื่อที่จะขึ้นเป็นผู้เขียน','ชื่อ นามสกุล ภาษาอังกฤษ'],['role','ตำแหน่ง','เช่น CTO']]){const l=el('label',t,'t'),x=el('input',null,'f');x.id=k;x.maxLength=80;x.placeholder=ph;x.value=d[k];x.oninput=()=>{d[k]=x.value;put()};l.append(x);two.append(l)}
+  const two=el('div',null,'two');for(const [k,t,ph] of [['name','ชื่อที่จะขึ้นเป็นผู้เขียน','ชื่อ นามสกุล ภาษาอังกฤษ'],['role','ตำแหน่ง','เช่น CTO']]){const l=el('label',t,'t'),x=el('input',null,'f');x.id=k;x.maxLength=80;x.placeholder=ph;x.value=d[k];x.oninput=()=>{d[k]=x.value;tell();put()};l.append(x);two.append(l)}
   const acts=el('div',null,'acts'),ask=el('button','ขอให้แก้ไข'),go=el('button','อนุมัติให้ขึ้นเว็บ','go'),why=el('p',null,'why');ask.type=go.type='button';why.setAttribute('role','status');acts.append(go,ask);
   const sure=el('div',null,'acts'),yes=el('button','ยืนยันอนุมัติ','go'),no=el('button','ยังก่อน');yes.type=no.type='button';sure.append(yes,no);sure.hidden=true;
   f.append(nl,two,acts,sure,why);
@@ -112,9 +125,9 @@ function form(a){const f=$('form');f.replaceChildren();f.hidden=a.status==='publ
   go.onclick=()=>{acts.hidden=true;sure.hidden=false;why.textContent='บทความฉบับนี้จะถูกนำขึ้นเว็บจริงให้ทุกคนอ่าน ยืนยันไหม';yes.focus()};
   no.onclick=()=>{sure.hidden=true;acts.hidden=false;state();go.focus()};yes.onclick=()=>send('approved');ask.onclick=()=>send('changes');state()}
 function show(){if(!arts)return;const s=$('state');
-  if(!arts.length){s.hidden=false;s.textContent='ยังไม่มีบทความรอตรวจ เมื่อมีร่างใหม่ จะขึ้นที่นี่';$('list').replaceChildren();$('art').replaceChildren();$('form').hidden=$('note').hidden=true;return}
+  if(!arts.length){s.hidden=false;s.textContent='ยังไม่มีบทความรอตรวจ เมื่อมีร่างใหม่ จะขึ้นที่นี่';$('list').replaceChildren();$('art').replaceChildren();$('form').hidden=$('note').hidden=$('pre').hidden=true;return}
   const h=location.hash.slice(1),a=arts.find(x=>x.id===h)||arts.find(x=>x.status!=='published')||arts[0];open=a.id;s.hidden=true;list();note(a);
-  const v=a.id+a.hash+a.status;if(v!==shown){shown=v;article(a);form(a)}}
+  const v=a.id+a.hash+a.status;if(v!==shown){shown=v;article(a);form(a);preview(a)}}
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});
 const fail=t=>{const s=$('state');if(!arts){s.hidden=false;s.textContent=t}};
 (async()=>{
