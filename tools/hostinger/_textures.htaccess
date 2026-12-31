@@ -1,0 +1,4 @@
+# Goes to public_html/textures/.htaccess. Give a changed picture a new file name: browsers keep the old one for a year.
+<IfModule mod_headers.c>
+Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
