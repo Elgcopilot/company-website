@@ -1,5 +1,15 @@
 # Main site only: weenoi and elg-platform live in this folder and must not be affected.
 ErrorDocument 404 /404.html
+# Pages: the CDN may keep a copy for a day, browsers always check for a new one. Clear the CDN cache after every upload.
+<IfModule mod_headers.c>
+SetEnvIfNoCase Host ^(www\.)?embeddedlinuxgroup\.com$ ELG_MAIN
+<FilesMatch "\.html$">
+Header set Cache-Control "public, max-age=0, s-maxage=86400, must-revalidate" env=ELG_MAIN
+</FilesMatch>
+<Files "404.html">
+Header set Cache-Control "no-cache" env=ELG_MAIN
+</Files>
+</IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteCond %{HTTP_HOST} !^(www\.)?embeddedlinuxgroup\.com$ [NC]
