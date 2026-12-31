@@ -53,7 +53,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
     <a class="skip" href="#main">Skip to main content</a>
 
     <header class="head" data-head>
-      <a class="logo" href="/" aria-label="Embedded Linux Group, home"><img src={brand.src} width="509" height="143" alt="" /></a>
+      <a class="logo" href="/" aria-label="Embedded Linux Group, home"><img src={brand.src} width="509" height="143" alt="" fetchpriority="high" /></a>
       <nav class="links" aria-label="Main">
         {nav.map((n) => <a href={n.href} aria-current={here(n.href)}>{n.label}</a>)}
       </nav>

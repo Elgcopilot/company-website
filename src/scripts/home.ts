@@ -79,7 +79,9 @@ const effects = async () => {
     gsap.utils.toArray<HTMLElement>('[data-step] i').forEach((d, i) => tl.from(d, { scale: 0.4, opacity: 0, duration: 0.14, ease: 'back.out(2)' }, i * 0.26));
   });
 };
-if (!calm) wide.matches ? effects() : wide.addEventListener('change', effects, { once: true });
+// Everything they move is below the first screen, so the library waits for the first scroll.
+const onFirstScroll = () => (scrollY > 0 ? effects() : addEventListener('scroll', effects, { once: true, passive: true }));
+if (!calm) wide.matches ? onFirstScroll() : wide.addEventListener('change', onFirstScroll, { once: true });
 
 // --- project list: the thumbnail leans towards the pointer
 document.querySelectorAll<HTMLElement>('[data-peek-list] a').forEach((a) => a.addEventListener('pointermove', (e) => {

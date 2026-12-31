@@ -14,3 +14,4 @@ deploy that empties `public_html` (`hosting_deploy`, the static archive deploy).
 
 - Root `.htaccess`: lets the CDN keep pages for a day on the main site only. After uploading, check that `weenoi` and `elg-platform` do not carry this header, and clear the CDN cache.
 - `_textures.htaccess` goes to `textures/.htaccess`. Rename a texture when its picture changes.
+- The CDN fills up per location, so a page can take a few visits after a clear before `x-hcdn-cache-status` or `age` shows a stored copy.
