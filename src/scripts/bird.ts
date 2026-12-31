@@ -2,16 +2,16 @@
 import * as THREE from 'three';
 import { pacer } from './gpu';
 import { onLook, POWDER, powderPaint, relief } from './powder';
-import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
+import { BIRD_LIFE, drawBird, HINGE, isWing as onWing } from '@/data/bird';
 
 export function mountBird(host: HTMLElement) {
   const S = 6, W = 96 * S, H = 104 * S;
   const el = document.createElement('canvas'); el.width = W; el.height = H;
   const c = el.getContext('2d', { willReadFrequently: true })!;
-  c.setTransform(S, 0, 0, S, 0, -24 * S); c.fill(new Path2D(BIRD_PATH));
+  c.setTransform(S, 0, 0, S, 0, -24 * S); drawBird(c);
   const solid = c.getImageData(0, 0, W, H).data;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.filter = 'blur(22px)';
-  c.setTransform(S, 0, 0, S, 0, -24 * S); c.fill(new Path2D(BIRD_PATH));
+  c.setTransform(S, 0, 0, S, 0, -24 * S); drawBird(c);
   const soft = c.getImageData(0, 0, W, H).data, face = relief(soft, W, H);
 
   // wing hinge, in mark units

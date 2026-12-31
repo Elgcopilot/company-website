@@ -6,7 +6,7 @@
  * show a single shape.
  */
 import * as THREE from 'three';
-import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
+import { BIRD_LIFE, drawBird, HINGE, isWing as onWing } from '@/data/bird';
 import type { Device, Pose } from './device';
 import { breathe } from './gpu';
 import { type Part, BODY, CHIP, isPowder, POWDERED, OBJECTS, SHINY, SIGNAL } from './objects';
@@ -60,7 +60,7 @@ function scatter(parts: Part[], count: number, edgeShare: number): Cloud {
 /** Bird points in mark units: x/y/z for the body; for wings, distance along and out from the hinge. */
 function bird(count: number) {
   const S = 6, W = 96 * S, H = 104 * S, el = document.createElement('canvas'); el.width = W; el.height = H;
-  const c = el.getContext('2d', { willReadFrequently: true })!, draw = (blur: number) => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.filter = blur ? `blur(${blur}px)` : 'none'; c.setTransform(S, 0, 0, S, 0, -24 * S); c.fill(new Path2D(BIRD_PATH)); return c.getImageData(0, 0, W, H).data; };
+  const c = el.getContext('2d', { willReadFrequently: true })!, draw = (blur: number) => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.filter = blur ? `blur(${blur}px)` : 'none'; c.setTransform(S, 0, 0, S, 0, -24 * S); drawBird(c); return c.getImageData(0, 0, W, H).data; };
   const hard = draw(0), soft = draw(22), face = relief(soft, W, H);
   const A = HINGE.a, B = HINGE.b, L = Math.hypot(B[0] - A[0], B[1] - A[1]), ax = (B[0] - A[0]) / L, ay = (B[1] - A[1]) / L;
   const p = new Float32Array(count * 4), col = new Uint8Array(count * 4), n = new Uint8Array(count * 4), wing = new Float32Array(count), loose = Math.floor(count * 0.2);
