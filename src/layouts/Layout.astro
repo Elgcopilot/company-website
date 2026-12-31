@@ -2,6 +2,7 @@
 import '@/styles/global.css';
 import fontUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
+import Analytics from '@/components/Analytics.astro';
 import logo from '@/assets/logo-dark.png';
 import logoLight from '@/assets/logo-light.png';
 import { getCollection } from 'astro:content';
@@ -48,6 +49,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+    <Analytics />
   </head>
   <body>
     <a class="skip" href="#main">Skip to main content</a>
