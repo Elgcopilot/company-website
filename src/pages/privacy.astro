@@ -1,0 +1,82 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { COMPANY } from '@/data/company';
+import { PRIVACY } from '@/data/privacy';
+import { SHOW_DRAFTS } from '@/data/insights';
+import { breadcrumbs } from '@/data/seo';
+if (!SHOW_DRAFTS && (PRIVACY.draft || !PRIVACY.retention)) throw new Error('Privacy notice: still a draft. A lawyer must check it and src/data/privacy.ts must have a retention period before the site goes live.');
+const keepEn = PRIVACY.retention ?? '[retention period: ELG to confirm]', keepTh = PRIVACY.retention ?? '[ระยะเวลาเก็บ: รอ ELG ยืนยัน]';
+const mail = PRIVACY.contact;
+---
+<Layout dock={false} noindex={PRIVACY.draft} title="Privacy Notice | Embedded Linux Group" description="What personal data Embedded Linux Group collects when you contact us, why we use it, how long we keep it, who sees it, and how to use your rights." jsonLd={[breadcrumbs([['Privacy notice', '/privacy']])]}>
+  <section class="top on-steel halftone" style="--next: var(--paper)"><div class="wrap">
+    {PRIVACY.draft && <p class="flag">Draft for legal review. Not in force yet. ร่างสำหรับให้ทนายตรวจ ยังไม่มีผลบังคับใช้</p>}
+    <h1 class="t-xl"><span class="rise"><span>Privacy notice</span></span></h1>
+    <p class="lede fade" style="--d:1">What we collect when you contact us, why, and what you can ask us to do with it. <a class="link" href="#thai" lang="th">อ่านภาษาไทย</a></p>
+    <p class="small soft">Last updated {PRIVACY.updated}</p>
+  </div></section>
+
+  <section class="on-paper sect"><div class="wrap"><article class="text">
+    <h2>Who is responsible</h2>
+    <p>{COMPANY.legalName} (ELG), {COMPANY.address}, decides how and why your personal data is used. For anything about privacy, write to <a class="link" href={`mailto:${mail}`}>{mail}</a>.</p>
+
+    <h2>What we collect, and why</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="What we collect"><table>
+      <thead><tr><th>When you</th><th>We receive</th><th>We use it to</th></tr></thead>
+      <tbody>
+        <tr><td>Send a brief</td><td>Name, work email, company, what you write, and any files you add</td><td>Check what is possible, answer you, and prepare a proposal if you want one</td></tr>
+        <tr><td>Ask for investor access</td><td>Name, work email, company or fund, role, and your reasons</td><td>Decide whether to share confidential material with you</td></tr>
+        <tr><td>Book a call</td><td>What you enter in the Google booking page, such as name and email</td><td>Hold the meeting and send you the details</td></tr>
+        <tr><td>Email, call or message us on LINE</td><td>Your contact details and what you tell us</td><td>Answer you</td></tr>
+        <tr><td>Visit this website</td><td>Technical records kept by our hosting provider, such as IP address and time</td><td>Run the site and stop abuse</td></tr>
+      </tbody>
+    </table></div>
+    <p>Our legal grounds are taking steps you asked for before a contract, and our legitimate interest in answering business enquiries and keeping the site secure. You don't have to give us any of this, but without a name and email we can't reply. Please don't send sensitive data such as health information or ID card numbers.</p>
+
+    <h2>Who sees it</h2>
+    <p>ELG staff who handle your request, and the companies whose services carry it: Hostinger (website and email), Google (email and calendar) and LINE, if you message us there. They may store data outside Thailand. We don't sell your data. We share it with others only if the law requires it or you ask us to.</p>
+
+    <h2>How long we keep it</h2>
+    <p>If your enquiry doesn't become a project, we delete it after <span class:list={{ gap: !PRIVACY.retention }}>{keepEn}</span>. If it does, we keep what we need for the project and for as long as accounting and tax law requires. Files sent through the form go straight to our mailbox. The website keeps no copy.</p>
+
+    <h2>Cookies</h2>
+    <p>This website uses no advertising or analytics cookies. Our hosting provider may set a technical cookie to block automated traffic, and the Google booking calendar on the contact page may set Google's own cookies.</p>
+
+    <h2>Your rights</h2>
+    <p>Under Thailand's Personal Data Protection Act (PDPA) you can ask us to:</p>
+    <ul><li>show you the data we hold about you, or give you a copy</li><li>correct it, delete it, or stop using it</li><li>send it to you or someone else in a common format, where that applies</li><li>stop relying on a consent you gave</li></ul>
+    <p>Write to <a class="link" href={`mailto:${mail}`}>{mail}</a>. We may ask you to confirm who you are. If you are not happy with our answer, you can complain to Thailand's Personal Data Protection Committee (PDPC).</p>
+  </article>
+
+  <article class="text" id="thai" lang="th">
+    <h2>ประกาศความเป็นส่วนตัว (ภาษาไทย)</h2>
+    <h3>ผู้ควบคุมข้อมูลส่วนบุคคล</h3>
+    <p>{COMPANY.legalName} (ELG) ที่อยู่ {COMPANY.address} เป็นผู้กำหนดวัตถุประสงค์และวิธีใช้ข้อมูลส่วนบุคคลของคุณ ติดต่อเรื่องความเป็นส่วนตัวที่ <a class="link" href={`mailto:${mail}`}>{mail}</a></p>
+    <h3>ข้อมูลที่เราเก็บและวัตถุประสงค์</h3>
+    <ul>
+      <li><b>ส่งแบบฟอร์มปรึกษา:</b> ชื่อ อีเมล บริษัท ข้อความ และไฟล์ที่แนบ ใช้เพื่อประเมินความเป็นไปได้ ตอบกลับ และจัดทำข้อเสนอหากคุณต้องการ</li>
+      <li><b>ขอข้อมูลสำหรับนักลงทุน:</b> ชื่อ อีเมล บริษัทหรือกองทุน ตำแหน่ง และเหตุผล ใช้เพื่อพิจารณาการให้ข้อมูลที่เป็นความลับ</li>
+      <li><b>จองเวลาพูดคุย:</b> ข้อมูลที่คุณกรอกในหน้าจองของ Google เช่น ชื่อและอีเมล ใช้เพื่อนัดหมายและส่งรายละเอียด</li>
+      <li><b>ติดต่อทางอีเมล โทรศัพท์ หรือ LINE:</b> ข้อมูลติดต่อและสิ่งที่คุณแจ้ง ใช้เพื่อตอบกลับ</li>
+      <li><b>เข้าชมเว็บไซต์:</b> บันทึกทางเทคนิคของผู้ให้บริการโฮสติ้ง เช่น หมายเลขไอพีและเวลา ใช้เพื่อดูแลระบบและป้องกันการใช้งานที่ผิดปกติ</li>
+    </ul>
+    <p>เราใช้ข้อมูลบนฐานการดำเนินการตามคำขอของคุณก่อนเข้าทำสัญญา และฐานประโยชน์โดยชอบด้วยกฎหมายในการตอบคำถามทางธุรกิจและรักษาความปลอดภัยของเว็บไซต์ คุณไม่จำเป็นต้องให้ข้อมูล แต่หากไม่มีชื่อและอีเมล เราจะตอบกลับไม่ได้ โปรดอย่าส่งข้อมูลอ่อนไหว เช่น ข้อมูลสุขภาพ หรือเลขบัตรประชาชน</p>
+    <h3>ผู้ที่เห็นข้อมูล</h3>
+    <p>พนักงาน ELG ที่ดูแลคำขอของคุณ และผู้ให้บริการที่เราใช้ ได้แก่ Hostinger (เว็บไซต์และอีเมล) Google (อีเมลและปฏิทิน) และ LINE หากคุณติดต่อผ่านช่องทางนั้น ผู้ให้บริการเหล่านี้อาจเก็บข้อมูลนอกประเทศไทย เราไม่ขายข้อมูลของคุณ และจะเปิดเผยต่อผู้อื่นเมื่อกฎหมายกำหนดหรือคุณร้องขอเท่านั้น</p>
+    <h3>ระยะเวลาเก็บรักษา</h3>
+    <p>หากคำขอไม่ได้กลายเป็นโครงการ เราจะลบข้อมูลหลังจาก <span class:list={{ gap: !PRIVACY.retention }}>{keepTh}</span> หากเป็นโครงการ เราจะเก็บเท่าที่จำเป็นต่อโครงการและตามที่กฎหมายบัญชีและภาษีกำหนด ไฟล์ที่ส่งผ่านแบบฟอร์มจะเข้ากล่องอีเมลของเราโดยตรง เว็บไซต์ไม่เก็บสำเนาไว้</p>
+    <h3>คุกกี้</h3>
+    <p>เว็บไซต์นี้ไม่ใช้คุกกี้เพื่อโฆษณาหรือวิเคราะห์ผู้เข้าชม ผู้ให้บริการโฮสติ้งอาจใช้คุกกี้ทางเทคนิคเพื่อป้องกันบอต และปฏิทินของ Google ในหน้าติดต่ออาจใช้คุกกี้ของ Google เอง</p>
+    <h3>สิทธิของคุณ</h3>
+    <p>ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 คุณขอเข้าถึงหรือขอสำเนา แก้ไข ลบ ระงับหรือคัดค้านการใช้ ขอโอนย้ายข้อมูล และถอนความยินยอมที่เคยให้ไว้ได้ โดยเขียนถึง <a class="link" href={`mailto:${mail}`}>{mail}</a> เราอาจขอให้ยืนยันตัวตน หากไม่พอใจคำตอบ คุณร้องเรียนต่อคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลได้</p>
+  </article></div></section>
+</Layout>
+<style>
+  .top { padding-block: clamp(8.5rem, 14vw, 12rem) clamp(5rem, 8vw, 7rem); } .top .wrap { display: grid; gap: 1.25rem; }
+  .flag { justify-self: start; padding: .7rem 1.1rem; border: 1.5px dashed var(--signal); border-radius: 14px; font-weight: 560; }
+  .text { max-width: 48rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } .text + .text { margin-top: 4rem; padding-top: 4rem; border-top: 1.5px solid var(--line); line-height: 1.75; }
+  h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); margin-top: 1.75rem; line-height: 1.15; } .text:first-child h2:first-child { margin-top: 0; } h3 { font-size: 1.25rem; margin-top: 1.25rem; line-height: 1.3; } #thai :is(h2, h3) { letter-spacing: -.01em; line-height: 1.4; }
+  .text p, .text li { font-size: 1.0625rem; } .text ul { list-style: disc; padding-left: 1.3rem; display: grid; gap: .45rem; } li::marker { color: var(--signal); }
+  .scroll { overflow-x: auto; } table { border-collapse: collapse; min-width: 34rem; } th, td { text-align: left; vertical-align: top; padding: .8rem 1.5rem .8rem 0; border-bottom: 1.5px solid var(--line); line-height: 1.45; } th { font-weight: 640; } td:first-child { font-weight: 560; }
+  .gap { padding: .1em .4em; background: #ffe3da; border-radius: 6px; font-weight: 560; }
+</style>

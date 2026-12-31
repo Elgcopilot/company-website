@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import PrivacyNote from '@/components/PrivacyNote.astro';
 import { COMPANY } from '@/data/company';
 import { SOLUTIONS } from '@/data/solutions';
 import { INDUSTRIES } from '@/data/industries';
@@ -22,13 +23,14 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
   <section class="on-mist sect" id="book"><div class="wrap split">
     <div class="say"><h2 class="t-l">Pick a time</h2><p class="lede">The calendar shows live availability. A confirmation lands in your inbox.</p>
       <h3 class="t-s">On the call</h3><ul class="ticks"><li>You describe the machine, the site and what you need to know</li><li>We ask about signals, power, connectivity and conditions</li><li>You leave knowing the next step</li></ul>
+      <h3 class="t-s">After you book</h3><ul class="ticks"><li>Google emails you a confirmation with the details</li><li>Nothing to prepare. A signal list, sketch or site photo helps if you have one</li><li>To move or cancel, use that email or write to us</li></ul>
       <a class="link" href={COMPANY.calendarUrl}>Open the calendar in a new page</a></div>
     <div class="cal"><iframe src={COMPANY.calendarUrl} title="Book a 30-minute engineering call" loading="lazy"></iframe></div>
   </div></section>
 
   <section class="on-paper sect" id="brief"><div class="wrap split">
     <div class="say"><h2 class="t-l">Send a short brief</h2><p class="lede">This is the free feasibility check. Tell us what you can; gaps are fine.</p>
-      <p class="soft">Have a signal list, drawing or site photos? Send them to <a class="link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or on LINE and mention your name.</p></div>
+      <p class="soft">Files over 10 MB? Send them to <a class="link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or on LINE and mention your name.</p></div>
     <form class="form" data-form="brief" novalidate>
       <fieldset><legend>What do you need?</legend><div class="choices">{SOLUTIONS.map((s) => <label><input type="radio" name="need" value={s.need} data-need={s.slug} /><span>{s.need}</span></label>)}<label><input type="radio" name="need" value="Something else" /><span>Something else</span></label></div></fieldset>
       <label>Tell us about the machine or site<textarea name="brief" rows="5" required placeholder="What is it, where does it run, and what do you wish you could see?"></textarea></label>
@@ -39,7 +41,12 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
         <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
       </div>
       <label>Company <span class="opt">(optional)</span><input name="company" autocomplete="organization" /></label>
+      <div class="files"><label for="files">Signal list, drawings or site photos <span class="opt">(optional)</span></label>
+        <input id="files" type="file" multiple data-files aria-describedby="files-help" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.csv,.txt,.docx,.xlsx,.pptx,.dwg,.dxf,.step,.stp" />
+        <p class="small soft" id="files-help">Up to 5 files, 10 MB in total. PDF, photos, Office files, CSV or CAD.</p><ul data-file-list aria-label="Files to send" aria-live="polite"></ul></div>
+      <p class="sr" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label></p>
       <p class="err" role="alert" data-error hidden></p>
+      <PrivacyNote files />
       <button class="btn btn-signal" type="submit">Send to an engineer</button>
     </form>
     <div class="done" data-done hidden tabindex="-1" role="status"><h3 class="t-m" data-done-title></h3><p class="lede" data-done-text></p><div class="row"><a class="btn btn-ink" href="#book">Book a time now</a><a class="btn btn-line" href="/case-studies">Browse projects</a></div></div>
@@ -56,6 +63,9 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
   .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; background: var(--signal); }
   .cal { border-radius: var(--round); overflow: hidden; background: #fff; border: 1.5px solid var(--line); } iframe { width: 100%; height: 44rem; border: 0; }
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } .form .btn { justify-self: start; } .err { padding: .85rem 1rem; border-radius: 14px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; }
+  .files { display: grid; gap: .4rem; justify-items: start; } .files > label { margin-bottom: .2rem; } .files input[type='file'] { min-height: 0; padding: .7rem; border-style: dashed; } .files input::file-selector-button { font: inherit; font-weight: 600; min-height: 2.5rem; padding: .4rem 1.1rem; margin-right: 1rem; border: 0; border-radius: 99px; background: var(--steel); color: var(--ink); cursor: pointer; }
+  .files input[data-has] { color: transparent; }
+  .files ul { display: grid; gap: .4rem; width: 100%; } .files :global(li) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .3rem .3rem .3rem 1rem; border-radius: 14px; background: var(--mist); } .files :global(li span) { min-width: 0; } .files :global(li button) { flex: none; min-height: 2.75rem; padding: 0 1rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .25em; }
   .done { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--round); background: var(--mist); outline: none; animation: land 500ms var(--ease); } @keyframes land { from { opacity: 0; transform: translateY(16px); } }
   .qa { display: grid; gap: 1.75rem; } .qa dd { margin: .5rem 0 0; color: var(--ink-2); max-width: 60ch; }
   @media (max-width: 1000px) { .ways { grid-template-columns: 1fr 1fr; } } @media (max-width: 900px) { .split { grid-template-columns: 1fr; } } @media (max-width: 560px) { .two, .ways { grid-template-columns: minmax(0, 1fr); } .ways a { min-height: 0; } .form .btn { width: 100%; } }

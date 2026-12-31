@@ -1,0 +1,6 @@
+---
+/** Short notice beside a form's send button. The full one is at /privacy. */
+interface Props { files?: boolean; }
+const { files = false } = Astro.props;
+---
+<p class="small soft">ELG uses these details{files ? ' and files' : ''} only to review and answer your request. We don't sell them or add you to a mailing list. Read the <a class="link" href="/privacy">privacy notice</a>.</p>

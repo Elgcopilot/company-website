@@ -1,0 +1,32 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { COMPANY, CTA } from '@/data/company';
+const STEPS = {
+  brief: ['An engineer reads what you wrote and looks at any files you sent.', 'We reply by email with what looks possible, where the risks are, and any questions.', 'If it makes sense to go on, we set up a 30-minute call. No commitment.'],
+  investor: ['We review your request.', 'If there is a fit, we arrange a short introductory conversation.', 'Approved materials reach you through a private channel.'],
+};
+---
+<Layout dock={false} noindex title="Thank You | Embedded Linux Group" description="Your message has reached Embedded Linux Group. Here is what happens next.">
+  <section class="top on-steel halftone" style="--next: var(--paper)"><div class="wrap">
+    <h1 class="t-xl"><span class="rise"><span>We have it.</span></span> <span class="rise" style="--d:1"><span>Thank you.</span></span></h1>
+    <p class="lede fade" style="--d:2">Your message has reached our team in Bangkok.</p>
+  </div></section>
+  <section class="on-paper sect"><div class="wrap split">
+    <h2 class="t-l">What happens next</h2>
+    <div>
+      {Object.entries(STEPS).map(([k, s], i) => <ol data-for={k} hidden={i > 0}>{s.map((t) => <li>{t}</li>)}</ol>)}
+      <p class="soft">Forgot something? Write to <a class="link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or message us on <a class="link" href={COMPANY.lineUrl}>LINE</a>.</p>
+      <div class="row" data-for="brief"><a class="btn btn-signal" href={CTA.bookHref}>Pick a time now</a><a class="btn btn-line" href="/case-studies">Browse projects</a></div>
+    </div>
+  </div></section>
+</Layout>
+<script>
+  const kind = new URLSearchParams(location.search).get('for');
+  if (kind === 'investor') document.querySelectorAll<HTMLElement>('[data-for]').forEach((e) => (e.hidden = e.dataset.for !== kind));
+</script>
+<style>
+  .top { padding-block: clamp(8.5rem, 14vw, 12rem) clamp(6rem, 9vw, 8rem); } .top .wrap { display: grid; gap: 1.5rem; }
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 6vw, 6rem); } .split > div { display: grid; gap: 2rem; }
+  ol { counter-reset: s; display: grid; } li { counter-increment: s; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); align-items: baseline; padding-block: 1.1rem; border-top: 1.5px solid var(--line); font-size: 1.1875rem; line-height: 1.5; } li::before { content: counter(s); font-size: 1.75rem; font-weight: 620; color: var(--signal); }
+  @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
+</style>

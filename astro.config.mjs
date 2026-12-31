@@ -12,7 +12,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
     mdx(),
-    sitemap({ filter: (page) => !/\/(investors|login|404)\/?$/.test(page) }),
+    sitemap({ filter: (page) => !/\/(investors|login|404|thank-you)\/?$/.test(page) }),
   ],
   vite: { build: { chunkSizeWarningLimit: 700 } },
 });

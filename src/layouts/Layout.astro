@@ -142,7 +142,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
       </div>
       <div class="wrap foot-end">
         <p>© 2026 {COMPANY.legalName}</p>
-        <ul>{COMPANY.socials.filter((s) => s.label !== 'LINE').map((s) => <li><a href={s.href}>{s.label}</a></li>)}{insights.length > 0 && <li><a href="/insights">Insights</a></li>}<li><a href="/about">About</a></li><li><a href="/investors">Investors</a></li><li><a href="/login">Client access</a></li></ul>
+        <ul>{COMPANY.socials.filter((s) => s.label !== 'LINE').map((s) => <li><a href={s.href}>{s.label}</a></li>)}{insights.length > 0 && <li><a href="/insights">Insights</a></li>}<li><a href="/about">About</a></li><li><a href="/investors">Investors</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/login">Client access</a></li></ul>
       </div>
     </footer>
     <script>import '@/scripts/site';</script>

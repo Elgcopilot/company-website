@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import PrivacyNote from '@/components/PrivacyNote.astro';
 import { COMPANY } from '@/data/company';
 ---
 <Layout dock={false} noindex title="Private Investor Access | ELG" description="Request private access to ELG's investor pitch, roadmap and current initiatives. Materials are reviewed and shared individually.">
@@ -11,7 +12,9 @@ import { COMPANY } from '@/data/company';
       <label>Investment focus <span class="opt">(optional)</span><input name="focus" placeholder="Stage, sector, geography or strategic interest" /></label>
       <label>Why would you like access?<textarea name="context" rows="5" required placeholder="A short introduction and the context for your request"></textarea></label>
       <label class="agree"><input type="checkbox" name="confidentiality" value="Acknowledged" required /><span>I understand ELG’s pitch deck, roadmap and current initiatives are confidential, and access is granted individually.</span></label>
+      <p class="sr" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label></p>
       <p class="err" role="alert" data-error hidden></p>
+      <PrivacyNote />
       <button class="btn btn-signal" type="submit">Request private access</button>
     </form>
     <div class="done" data-done hidden tabindex="-1" role="status"><h3 class="t-m" data-done-title></h3><p class="lede" data-done-text></p></div>
