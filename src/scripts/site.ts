@@ -1,18 +1,18 @@
 /** Behaviour shared by every page: header, site index, reveals, closing scene. */
-import { has3D } from './gpu';
+import { afterPaint, has3D } from './gpu';
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Header steps aside while reading down, returns on the way up.
 const head = $('[data-head]')!, dock = $('[data-dock]');
-let y0 = scrollY;
+let y0 = 0;
 const onScroll = () => {
   const y = scrollY, d = y - y0;
   if (Math.abs(d) > 6) { head.toggleAttribute('data-away', d > 0 && y > 240 && !head.contains(document.activeElement)); y0 = y; }
   dock?.toggleAttribute('data-on', y > innerHeight * 0.7 && y < document.documentElement.scrollHeight - innerHeight * 1.6);
 };
-addEventListener('scroll', onScroll, { passive: true }); onScroll();
+afterPaint(() => { y0 = scrollY; onScroll(); addEventListener('scroll', onScroll, { passive: true }); });
 head.addEventListener('focusin', () => head.removeAttribute('data-away'));
 
 // Site index: every page two steps away, with a filter.

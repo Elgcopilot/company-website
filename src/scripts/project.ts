@@ -1,7 +1,8 @@
 /** Project page: photo strip, full-screen viewer, architecture stack. */
+import { afterPaint } from './gpu';
 const strip = document.querySelector<HTMLElement>('[data-strip]')!, nudge = document.querySelector<HTMLElement>('[data-nudge]')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fits = () => (nudge.hidden = strip.scrollWidth <= strip.clientWidth + 8); fits(); addEventListener('load', fits); addEventListener('resize', fits);
+const fits = () => (nudge.hidden = strip.scrollWidth <= strip.clientWidth + 8); afterPaint(fits); addEventListener('load', () => afterPaint(fits)); addEventListener('resize', fits);
 nudge.querySelectorAll<HTMLElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => strip.scrollBy({ left: Number(b.dataset.dir) * strip.clientWidth * 0.7, behavior: calm ? 'auto' : 'smooth' })));
 // drag the strip with a mouse
 let down = false, x0 = 0, s0 = 0, moved = 0;

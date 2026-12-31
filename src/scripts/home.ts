@@ -1,6 +1,6 @@
 /** Home page: the scroll journey through the unit, plates, picker, process trace. */
 import type { Device as DeviceT, Pose } from './device';
-import { breathe, has3D } from './gpu';
+import { afterPaint, breathe, has3D } from './gpu';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 900px)');
@@ -24,6 +24,7 @@ const showStill = (pose: string) => {
 const useStills = () => { stills = true; stage.setAttribute('data-still', ''); track(); };
 const measure = () => { marks = beats.map((b) => { const r = b.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
 const track = () => {
+  if (!marks.length) return;
   const mid = scrollY + innerHeight / 2; let i = 0;
   while (i < marks.length - 2 && mid > marks[i + 1]) i++;
   const raw = Math.min(1, Math.max(0, (mid - marks[i]) / (marks[i + 1] - marks[i] || 1)));
@@ -38,11 +39,14 @@ const track = () => {
   pads.toggleAttribute('data-on', now >= 2 && mid < marks[marks.length - 1] + innerHeight * 0.45);
   padLinks.forEach((a, k) => (k === now - 3 ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
 };
-measure(); track();
-addEventListener('scroll', track, { passive: true });
-addEventListener('resize', () => { measure(); track(); });
-addEventListener('load', () => { measure(); track(); });
-document.fonts?.ready.then(() => { measure(); track(); });
+const place = () => { measure(); track(); };
+afterPaint(() => {
+  place();
+  addEventListener('scroll', track, { passive: true });
+  addEventListener('resize', place);
+  if (document.readyState !== 'complete') addEventListener('load', () => afterPaint(place), { once: true });
+  document.fonts?.ready.then(() => afterPaint(place));
+});
 
 const start = () => Promise.all([import('./device'), import('./dots')]).then(async ([m, { Dots }]) => {
   await breathe();
@@ -81,7 +85,7 @@ const effects = async () => {
 };
 // Everything they move is below the first screen, so the library waits for the first scroll.
 const onFirstScroll = () => (scrollY > 0 ? effects() : addEventListener('scroll', effects, { once: true, passive: true }));
-if (!calm) wide.matches ? onFirstScroll() : wide.addEventListener('change', onFirstScroll, { once: true });
+if (!calm) wide.matches ? afterPaint(onFirstScroll) : wide.addEventListener('change', onFirstScroll, { once: true });
 
 // --- project list: the thumbnail leans towards the pointer
 document.querySelectorAll<HTMLElement>('[data-peek-list] a').forEach((a) => a.addEventListener('pointermove', (e) => {
@@ -92,8 +96,9 @@ document.querySelectorAll<HTMLElement>('[data-peek-list] a').forEach((a) => a.ad
 const picker = document.querySelector<HTMLElement>('[data-picker]')!;
 const tabs = Array.from(picker.querySelectorAll<HTMLButtonElement>('[role=tab]')), mark = picker.querySelector<HTMLElement>('[data-mark]')!;
 const select = (i: number, focus = false) => {
+  const { offsetTop, offsetHeight } = tabs[i];
   tabs.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')!)!.toggleAttribute('data-off', !on); });
-  mark.style.transform = `translateY(${tabs[i].offsetTop}px)`; mark.style.height = `${tabs[i].offsetHeight}px`;
+  mark.style.transform = `translateY(${offsetTop}px)`; mark.style.height = `${offsetHeight}px`;
   if (focus) tabs[i].focus();
 };
 tabs.forEach((t, i) => {
@@ -104,4 +109,4 @@ tabs.forEach((t, i) => {
   });
 });
 const sync = () => select(tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
-sync(); new ResizeObserver(sync).observe(picker);
+new ResizeObserver(sync).observe(picker);
