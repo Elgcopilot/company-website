@@ -33,7 +33,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const shar
     const p = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' }); await p.goto('http://localhost:4321/404');
     await p.evaluate(async ([chunk, dots]) => {
       document.body.innerHTML = '<div id=h style="position:fixed;inset:0"></div><div style="position:fixed;left:48px;top:112px;color:#14181d"><p style="font-size:86px;line-height:.96;letter-spacing:-.045em;font-weight:600;margin:0">From sensor<br>to dashboard,<br>built by one team.</p><p style="font-size:26px;line-height:1.3;font-weight:500;margin:26px 0 0;width:340px">Embedded Linux Group, Bangkok. Boards, firmware, embedded Linux and dashboards.</p></div>';
-      document.body.style.cssText = 'margin:0;background:#faf6ef';
+      document.body.style.cssText = 'margin:0;background:#f3f5f7';
       const m = await import(`/_astro/${chunk}`); const d = new m.Device(document.getElementById('h'), { still: true, pose: m.POSES.bird });
       h.firstChild.style.cssText = 'width:100%;height:100%'; await document.fonts.ready; await new Promise((r) => setTimeout(r, 1500)); const { Dots } = await import(`/_astro/${dots}`); (await Dots.create(d, 34000)).settle(); d.place(0.24, 0.02); d.to(m.POSES.bird);
     }, [chunk, dots]);

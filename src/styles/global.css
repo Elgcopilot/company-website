@@ -6,8 +6,8 @@
 
 /* Daylight: a bright studio, dark text, and one signal colour. */
 :root {
-  --ink: #14181d; --ink-2: #4c555f; --mist: #faf6ef; --steel: #f0eae0; --paper: #ffffff; --line: #d3dae0; --edge: #87929d;
-  --signal: #e2725b; --signal-hi: #ea8a75; --on-signal: var(--ink);
+  --ink: #14181d; --ink-2: #4c555f; --mist: #f3f5f7; --steel: #e6eaee; --paper: #ffffff; --line: #d3dae0; --edge: #87929d;
+  --signal: #ff4b1f; --signal-hi: #ff6b45; --on-signal: var(--ink);
   --ease: cubic-bezier(.2, .8, .2, 1); --ease-io: cubic-bezier(.77, 0, .175, 1);
   --gut: clamp(1.125rem, 4vw, 4rem); --max: 90rem; --round: 24px;
   color-scheme: light;

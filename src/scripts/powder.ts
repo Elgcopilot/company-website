@@ -4,10 +4,10 @@ type Tone = [number, number, number];
 /**
  * The look, as the colour panel of the preview copies it: body grain 1 and 2,
  * wings and tail, accent, page background, then in percent how much of the body
- * is grain 2 and how much of the wings is accent. The accent and the background
- * are also --signal and --mist in styles/global.css: change both together.
+ * is grain 2 and how much of the wings is accent. If the code ends in -site, the
+ * buttons and the page follow too: set --signal and --mist in styles/global.css.
  */
-const LOOK = 'a89078-b8a99a-c9a86a-e2725b-faf6ef-50-25';
+const LOOK = 'bdbab6-a5a29d-bdbab6-ff4b1f-f3f5f7-45-42';
 
 const read = (code: string) => {
   const [a, b, wing, accent, , share, tips] = code.split('-'), tone = (h: string) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as Tone;
