@@ -12,12 +12,13 @@ import { ORG_ID, faqPage } from '@/data/seo';
 const cases = await getCollection('case-studies');
 const get = (slug: string) => cases.find((c) => c.slug === slug)!;
 
-// The five layers, bottom to top, each tied to a project that proves it.
+// The six layers, bottom to top, each tied to a project that proves it. `pose` names the object the dust becomes.
 const LAYERS = [
-  { pose: 'sensors', nav: 'Sensors', title: 'It starts with the right board.', text: 'We design the circuit boards and sensor inputs for the heat, vibration and wiring you actually have.', proof: ['kmitl-edge-ai-agri-board', 'See the board we built with KMITL'] },
-  { pose: 'controller', nav: 'Firmware', title: 'Firmware keeps every signal on time.', text: 'Control loops and drivers written to meet hard deadlines, so readings from different sensors line up.', proof: ['pt-racing-emission-telemetry', 'See the smoke detector for PT Maxnitron Racing Series'] },
-  { pose: 'linux', nav: 'Linux', title: 'It keeps working when the link drops.', text: 'Embedded Linux processes and stores data on site, then catches up when the connection returns.', proof: ['lng-solar-farm-monitoring', 'See the LNG and solar farm sites'] },
-  { pose: 'radio', nav: 'Radio and cloud', title: 'Data gets out, even from difficult places.', text: 'Cellular, serial, CAN-Bus or Modbus in; a live stream and a searchable history out.', proof: ['lg-smart-laundry-iot', 'See the laundry platform for LG'] },
+  { pose: 'hardware', nav: 'Hardware', title: 'It starts with the right board.', text: 'We design the circuit boards and sensor inputs for the heat, vibration and wiring you actually have.', proof: ['tera-tail-light-control-board', 'See the control board we built for Tera'] },
+  { pose: 'firmware', nav: 'Firmware', title: 'Firmware keeps every signal on time.', text: 'Control loops and drivers written to meet hard deadlines, so readings from different sensors line up.', proof: ['pt-racing-emission-telemetry', 'See the smoke detector for PT Maxnitron Racing Series'] },
+  { pose: 'linux', nav: 'Embedded Linux', title: 'It keeps working when the link drops.', text: 'Embedded Linux processes and stores data on site, then catches up when the connection returns.', proof: ['lng-solar-farm-monitoring', 'See the LNG and solar farm sites'] },
+  { pose: 'ai', nav: 'AI on the device', title: 'AI decides on site.', text: 'When a job needs AI, the model runs on the board in the field, without waiting for the cloud.', proof: ['kmitl-edge-ai-agri-board', 'See the edge AI board we built with KMITL'] },
+  { pose: 'connect', nav: 'Connectivity and cloud', title: 'Data gets out, even from difficult places.', text: 'Cellular, serial, CAN-Bus or Modbus in; a live stream and a searchable history out.', proof: ['lg-smart-laundry-iot', 'See the laundry platform for LG'] },
   { pose: 'screen', nav: 'Dashboard', title: 'Your team sees it and acts.', text: 'This is the real ISUZU race dashboard. Officials watch every car live and get a log entry the moment a limit is broken.', proof: ['isuzu-motorsport-telemetry', 'See the ISUZU project'] },
 ] as const;
 
@@ -51,7 +52,7 @@ const STEPS = [
       <div class="live" data-live></div>
     </div>
 
-    <ol class="pads" data-pads aria-label="The five layers">
+    <ol class="pads" data-pads aria-label="The six layers">
       {LAYERS.map((l) => <li><a href={`#layer-${l.pose}`}>{l.nav}</a></li>)}
     </ol>
 
@@ -74,7 +75,7 @@ const STEPS = [
       <div class="beat" data-pose="unit">
         <div class="wrap"><div class="say">
           <h2 class="t-l">We build what catches them.</h2>
-          <p class="lede">Five layers sit between a machine and a useful screen. Split them between suppliers and nobody owns the fault. One team here builds all five.</p>
+          <p class="lede">Six layers can sit between a machine and a useful screen. Split them between suppliers and nobody owns the fault. One team here builds all six.</p>
         </div></div>
       </div>
 
@@ -202,7 +203,7 @@ const STEPS = [
   .beat:last-child { min-height: 130svh; }
 
   .pads { position: sticky; z-index: 3; top: 50svh; height: 0; margin: 0 clamp(1rem, 2vw, 2rem) 0 auto; width: max-content; display: grid; align-content: center; gap: .1rem; opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms; }
-  .pads::before { content: ''; position: absolute; inset: 50% -1rem auto -1.25rem; height: 13.6rem; translate: 0 -50%; border-radius: var(--round); background: rgb(255 255 255 / .82); backdrop-filter: blur(14px); }
+  .pads::before { content: ''; position: absolute; inset: 50% -1rem auto -1.25rem; height: 16.2rem; translate: 0 -50%; border-radius: var(--round); background: rgb(255 255 255 / .82); backdrop-filter: blur(14px); }
   .pads li { position: relative; }
   .pads[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
   .pads a { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; padding: .5rem 0; text-decoration: none; font-size: .9375rem; font-weight: 560; color: var(--ink-2); transition: color 200ms ease; }

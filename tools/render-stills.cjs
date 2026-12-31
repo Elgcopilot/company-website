@@ -1,24 +1,24 @@
-// Renders the still versions of the 3D scenes into public/textures, and the share picture public/og-silver.jpg: dust-* are the home page's dots, unit-* the solid unit.
+// Renders the still versions of the 3D scenes into public/textures, one per pose, and the share picture public/og-silver.jpg.
 // Browsers keep these for a year, so give a picture a new name when it changes.
 // Usage: npx astro build && npx astro preview --port 4321, then: node tools/render-stills.cjs
 const { chromium } = require('playwright'); const fs = require('fs'); const sharp = require('sharp');
 (async () => {
   const chunk = fs.readdirSync('dist/_astro').find((f) => /^device\..*\.js$/.test(f)), dots = fs.readdirSync('dist/_astro').find((f) => /^dots\..*\.js$/.test(f));
   const only = process.argv[2]?.split(',');
-  const jobs = [['dust-bird', 'bird', 1600, 1000, .215, .03], ['dust-bird-tall', 'bird', 780, 1688, 0, -.25], ...['car', 'unit', 'sensors', 'controller', 'linux', 'radio', 'screen'].map((p) => [`dust-${p}`, p, 1300, 1050, 0, 0]), ...['opened', 'screen', 'radio', 'whole', 'linux'].map((p) => [`unit-${p}`, p, 1300, 1050, 0, 0])].filter((j) => !only || only.includes(j[0]));
+  const jobs = [['dust-bird', 'bird', 1600, 1000, .215, .03], ['dust-bird-tall', 'bird', 780, 1688, 0, -.25], ...['car', 'unit', 'hardware', 'firmware', 'linux', 'ai', 'connect', 'screen', 'stack', 'site'].map((p) => [`dust-${p}`, p, 1300, 1050, 0, 0])].filter((j) => !only || only.includes(j[0]));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   await Promise.all(jobs.map(async ([name, pose, w, h, x, y]) => {
     const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.goto('http://localhost:4321/404', { waitUntil: 'domcontentloaded' });
-    await p.evaluate(async ([chunk, pose, x, y, dots, dust]) => {
+    await p.evaluate(async ([chunk, pose, x, y, dots]) => {
       document.head.querySelectorAll('style,link').forEach((n) => n.remove());
       document.documentElement.style.background = 'transparent'; document.body.innerHTML = '<div id=h style="position:fixed;inset:0"></div>'; document.body.style.cssText = 'margin:0;background:transparent';
       const m = await import(`/_astro/${chunk}`); const d = new m.Device(document.getElementById('h'), { still: true, pose: m.POSES[pose] });
-      h.firstChild.style.cssText = 'width:100%;height:100%'; await new Promise((r) => setTimeout(r, 2500)); if (dust) { const { Dots } = await import(`/_astro/${dots}`); (await Dots.create(d, 34000)).settle(); } d.place(x, y); d.to(m.POSES[pose]);
-    }, [chunk, pose, x, y, dots, name.startsWith('dust')]);
+      h.firstChild.style.cssText = 'width:100%;height:100%'; await new Promise((r) => setTimeout(r, 2500)); const { Dots, TALE } = await import(`/_astro/${dots}`); (await Dots.create(d, 34000, TALE.includes(pose) ? undefined : pose)).settle(); d.place(x, y); d.to(m.POSES[pose]);
+    }, [chunk, pose, x, y, dots]);
     await p.waitForTimeout(400);
     const png = await p.screenshot({ omitBackground: true });
-    await sharp(png).webp(name.startsWith('dust') && pose !== 'bird' ? { quality: 14, alphaQuality: 16, effort: 6 } : { quality: 42, alphaQuality: 50, effort: 6 }).toFile(`public/textures/${name}.webp`); await p.close(); console.log(name);
+    await sharp(png).webp(pose !== 'bird' ? { quality: 14, alphaQuality: 16, effort: 6 } : { quality: 42, alphaQuality: 50, effort: 6 }).toFile(`public/textures/${name}.webp`); await p.close(); console.log(name);
   }));
   if (!only || only.includes('bird-silver')) {
     // The closing hummingbird, for visitors without 3D.

@@ -1,5 +1,5 @@
 // The four things ELG is hired to do, written from the buyer's side.
-// `pose` picks which layer of the 3D unit the page opens on.
+// `pose` picks the object the dust gathers into at the top of the page.
 export interface Solution {
   slug: string;
   name: string;
@@ -11,7 +11,7 @@ export interface Solution {
   signs: string[];
   get: { title: string; text: string }[];
   cases: string[];
-  pose: 'sensors' | 'linux' | 'radio' | 'screen' | 'whole';
+  pose: 'car' | 'site' | 'unit' | 'ai';
 }
 
 export const SOLUTIONS: Solution[] = [
@@ -36,7 +36,7 @@ export const SOLUTIONS: Solution[] = [
       { title: 'A live dashboard', text: 'Per-machine traces, a live map and an automatic log the moment a limit is breached.' },
     ],
     cases: ['isuzu-motorsport-telemetry', 'toyota-racing-telemetry', 'pt-racing-emission-telemetry', 's63-motorsport-telemetry'],
-    pose: 'screen',
+    pose: 'car',
   },
   {
     slug: 'industrial-iot-gateways',
@@ -59,7 +59,7 @@ export const SOLUTIONS: Solution[] = [
       { title: 'Remote troubleshooting', text: 'Check and control devices first, and send a technician only when the site needs one.' },
     ],
     cases: ['lng-solar-farm-monitoring', 'lg-smart-laundry-iot'],
-    pose: 'radio',
+    pose: 'site',
   },
   {
     slug: 'smart-product-turnkey',
@@ -82,7 +82,7 @@ export const SOLUTIONS: Solution[] = [
       { title: 'Handoff to production', text: 'Prototype confirmation, manufacturing files, QA support and marketplace-ready branding.' },
     ],
     cases: ['bee-sync-zigbee-gateway', 'tera-tail-light-control-board', 'smart-home-automation', 'burapha-education-board'],
-    pose: 'whole',
+    pose: 'unit',
   },
   {
     slug: 'edge-ai-vision',
@@ -105,7 +105,7 @@ export const SOLUTIONS: Solution[] = [
       { title: 'Fleet management', text: 'Cloud integration so you can see and manage every device from one place.' },
     ],
     cases: ['kmitl-edge-ai-agri-board', 'cooler-master-rc-streaming'],
-    pose: 'linux',
+    pose: 'ai',
   },
 ];
 export const solutionFor = (caseSlug: string) => SOLUTIONS.find((s) => s.cases.includes(caseSlug))!;

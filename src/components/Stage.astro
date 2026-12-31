@@ -1,22 +1,23 @@
 ---
 /**
- * A page-hero stage holding the 3D unit in one pose. A still render shows
- * first; the live scene fades in once the page is idle, if WebGL is there.
+ * A page-hero stage where dust gathers into one object: the race car, a remote
+ * site, the unit, the open stack, a network, a mast. A still render shows first;
+ * the live scene fades in once the page is idle, if WebGL is there.
  */
 interface Props { pose: string; }
 const { pose } = Astro.props;
 ---
 <div class="stage" data-stage={pose}>
-  <img src={`/textures/unit-${pose}.webp`} width="1300" height="1050" alt="" fetchpriority="high" decoding="async" />
+  <img src={`/textures/dust-${pose}.webp`} width="1300" height="1050" alt="" fetchpriority="high" decoding="async" />
   <div class="live" data-live></div>
 </div>
 <script>
   import { has3D } from '@/scripts/gpu';
   const el = document.querySelector<HTMLElement>('[data-stage]');
   if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches && has3D()) {
-    const go = () => import('@/scripts/device').then(async ({ Device, POSES }) => {
-      const pose = POSES[el.dataset.stage!];
-      const d = await Device.create(el.querySelector('[data-live]')!, { pose });
+    const go = () => Promise.all([import('@/scripts/device'), import('@/scripts/dots')]).then(async ([{ Device, POSES }, { Dots }]) => {
+      const name = el.dataset.stage!, d = await Device.create(el.querySelector('[data-live]')!, { pose: POSES[name], greet: false });
+      await Dots.create(d, matchMedia('(max-width: 900px)').matches ? 14000 : 26000, name);
       d.place(0, 0); await d.start(); el.setAttribute('data-ready', '');
     }).catch(() => {});
     'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 200);

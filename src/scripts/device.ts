@@ -24,23 +24,27 @@ export interface Pose {
   look: number;
   floor: number;
   signal: number;
-  /** dot cloud: 0 hummingbird, 1 race car, 2 the unit, 3 to 6 its boards, 7 the dashboard */
+  /** where the dots are along their tale: 0 hummingbird, 1 race car, 2 the unit, 3 its board, 4 to 7 the other layers, 8 the dashboard */
   shape: number;
   screen: number;
+  /** on wide screens, how far left to stand so the layer list on the right covers nothing */
+  left?: number;
 }
 
 const F = (i: number): Pose['focus'] => [0, 1, 2, 3, 4].map((k) => (k === i ? 1 : 0)) as Pose['focus'];
 export const POSES: Record<string, Pose> = {
   bird: { open: 0, focus: F(-1), yaw: -0.3, pitch: 0.05, dist: 14.6, look: 2.62, floor: 0, signal: 0, shape: 0, screen: 0 },
   car: { open: 0, focus: F(-1), yaw: 0.66, pitch: 0.2, dist: 15, look: 1.5, floor: 0.45, signal: 0, shape: 1, screen: 0 },
-  unit: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.34, dist: 12.8, look: 1.35, floor: 0.7, signal: 0, shape: 2, screen: 0 },
-  whole: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.4, dist: 12.2, look: 1.62, floor: 0.85, signal: 1, shape: 2, screen: 1 },
-  opened: { open: 1, focus: F(-1), yaw: -0.5, pitch: 0.3, dist: 14.6, look: 2.5, floor: 0.4, signal: 0, shape: 2, screen: 1 },
-  sensors: { open: 1, focus: F(0), yaw: -0.28, pitch: 0.62, dist: 10.2, look: 0.9, floor: 0.2, signal: 0, shape: 3, screen: 1 },
-  controller: { open: 1, focus: F(1), yaw: 0.1, pitch: 0.62, dist: 10, look: 1.8, floor: 0.1, signal: 0, shape: 4, screen: 1 },
-  linux: { open: 1, focus: F(2), yaw: 0.42, pitch: 0.6, dist: 10, look: 2.75, floor: 0, signal: 0, shape: 5, screen: 1 },
-  radio: { open: 1, focus: F(3), yaw: 0.16, pitch: 0.46, dist: 10.6, look: 3.95, floor: 0, signal: 0.6, shape: 6, screen: 1 },
-  screen: { open: 0, focus: F(4), yaw: -0.34, pitch: 0.2, dist: 11.2, look: 2.05, floor: 0.6, signal: 1, shape: 7, screen: 1 },
+  unit: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.34, dist: 12.8, look: 1.35, floor: 0.7, signal: 0, shape: 2, screen: 0, left: 0.45 },
+  hardware: { open: 1, focus: F(0), yaw: -0.28, pitch: 0.62, dist: 10.2, look: 0.9, floor: 0.2, signal: 0, shape: 3, screen: 1, left: 0.6 },
+  firmware: { open: 1, focus: F(-1), yaw: -0.36, pitch: 0.46, dist: 13.4, look: 1.75, floor: 0.4, signal: 0, shape: 4, screen: 1, left: 0.6 },
+  linux: { open: 1, focus: F(-1), yaw: 0.38, pitch: 0.16, dist: 11.8, look: 1.72, floor: 0.5, signal: 0, shape: 5, screen: 1, left: 0.35 },
+  ai: { open: 1, focus: F(-1), yaw: -0.3, pitch: 0.36, dist: 13.6, look: 1.75, floor: 0.4, signal: 0, shape: 6, screen: 1, left: 0.7 },
+  connect: { open: 1, focus: F(-1), yaw: 0.26, pitch: 0.18, dist: 13.4, look: 2.1, floor: 0.5, signal: 0, shape: 7, screen: 1, left: 0.85 },
+  screen: { open: 0, focus: F(4), yaw: -0.34, pitch: 0.2, dist: 11.2, look: 2.05, floor: 0.6, signal: 1, shape: 8, screen: 1, left: 0.35 },
+  // for pages that show one shape
+  stack: { open: 1, focus: F(-1), yaw: -0.5, pitch: 0.3, dist: 14.6, look: 2.5, floor: 0.4, signal: 0, shape: 2, screen: 0 },
+  site: { open: 0, focus: F(-1), yaw: -0.42, pitch: 0.36, dist: 12.8, look: 1.35, floor: 0.7, signal: 0, shape: 2, screen: 0 },
 };
 
 export function mixPose(a: Pose, b: Pose, t: number): Pose {
@@ -48,7 +52,7 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
   return {
     open: m(a.open, b.open), yaw: m(a.yaw, b.yaw), pitch: m(a.pitch, b.pitch), dist: m(a.dist, b.dist),
     look: m(a.look, b.look), floor: m(a.floor, b.floor), signal: m(a.signal, b.signal),
-    shape: m(a.shape, b.shape), screen: m(a.screen, b.screen),
+    shape: m(a.shape, b.shape), screen: m(a.screen, b.screen), left: m(a.left ?? 0, b.left ?? 0),
     focus: a.focus.map((v, i) => m(v, b.focus[i])) as Pose['focus'],
   };
 }
@@ -136,8 +140,8 @@ export class Device {
   private signal!: THREE.Mesh<THREE.TubeGeometry, THREE.ShaderMaterial>;
   private led!: THREE.MeshStandardMaterial;
   private screenMat!: THREE.MeshBasicMaterial;
-  private pose: Pose = { ...POSES.whole };
-  private goal: Pose = { ...POSES.whole };
+  private pose: Pose = { ...POSES.unit };
+  private goal: Pose = { ...POSES.unit };
   private pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   private spin = { v: 0, a: 0, down: false, x: 0 };
   /** 0..1: one full turn after the live scene has replaced the still render */
@@ -452,9 +456,9 @@ export class Device {
     this.screen.position.set(0.1 - s * 0.1, 2.72 + p.open * 4.2 - s * 0.35 + Math.sin(time * 0.8) * 0.035, -1.15 + s * 1.7);
     this.screen.rotation.x = -0.1 + s * 0.04; this.screen.scale.setScalar(1 - hide * 0.5 + s * 0.08); this.screen.visible = hide < 0.98;
     this.screenMat.color.setScalar(1 - hide);
-    this.signal.visible = p.signal > 0.02 && p.open < 0.4 && p.screen > 0.98 && p.shape > (this.cloud ? 6.98 : 1); this.signal.material.uniforms.time.value = time; this.signal.material.uniforms.amount.value = p.signal * (1 - s);
+    this.signal.visible = p.signal > 0.02 && p.open < 0.4 && p.screen > 0.98 && p.shape > (this.cloud ? 7.98 : 1); this.signal.material.uniforms.time.value = time; this.signal.material.uniforms.amount.value = p.signal * (1 - s);
     this.led.emissiveIntensity = 1.6 + Math.sin(time * 5) * 1.2;
-    const glass = p.screen * (this.cloud ? THREE.MathUtils.smoothstep(p.shape, 6.84, 7) : 1);
+    const glass = p.screen * (this.cloud ? THREE.MathUtils.smoothstep(p.shape, 7.84, 8) : 1);
     this.screenParts.forEach((m) => { m.opacity = glass; m.depthWrite = glass > 0.99; }); this.screen.visible &&= glass > 0.01;
     this.floor.material.opacity = p.floor; this.shade.material.opacity = Math.min(1, p.floor * 1.5) * (p.shape < 0.5 ? 0 : 1);
     this.cloud?.update(p, time, dt, this.pointer);
@@ -474,6 +478,7 @@ export class Device {
     }
     pos.needsUpdate = true; this.pulses.material.opacity = p.floor;
 
+    const left = this.camera.aspect > 1.4 ? p.left ?? 0 : 0; this.root.position.x = -left;
     this.root.rotation.y = p.yaw + turn * Math.PI * 2 + this.pointer.sx * 0.35 + this.spin.a + (this.still ? 0 : Math.sin(time * 0.32) * 0.05);
     const pitch = p.pitch + this.pointer.sy * 0.12, dist = p.dist;
     this.camera.position.set(0, p.look + Math.sin(pitch) * dist, Math.cos(pitch) * dist); this.camera.lookAt(0, p.look, 0);
