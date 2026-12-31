@@ -1,7 +1,7 @@
 /** The ELG hummingbird, assembled from ash, sand and signal dots, wings beating. */
 import * as THREE from 'three';
 import { pacer } from './gpu';
-import { POWDER, powderPaint, relief } from './powder';
+import { onLook, POWDER, powderPaint, relief } from './powder';
 import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 
 export function mountBird(host: HTMLElement) {
@@ -42,7 +42,7 @@ export function mountBird(host: HTMLElement) {
       ${BIRD_LIFE}
       ${POWDER}
       void main(){
-        float hot = step(wing != 0. ? .6 : 1. - .06*clamp((position.y - 62.)/26., 0., 1.), fract(seed*91.7));
+        float hot = step(wing != 0. ? 1. - tips : 1. - .06*clamp((position.y - 62.)/26., 0., 1.), fract(seed*91.7));
         vec3 p = position, n = dir;
         if (wing != 0.) {
           float beat = .42 + sin(time*11. - position.y*.05)*.43, b = position.y*1.16;
@@ -57,7 +57,7 @@ export function mountBird(host: HTMLElement) {
         vec3 q = mix(start, p, f);
         q += (1.-f)*vec3(sin(time*.5+seed*20.), cos(time*.4+seed*30.), 0.)*2.;
         vec4 mv = modelViewMatrix*vec4(q,1.); gl_Position = projectionMatrix*mv;
-        tone = mix(powder(normalize(mat3(modelViewMatrix)*n), fract(seed*7.3)), vec3(1.,.294,.122), hot);
+        tone = mix(powder(normalize(mat3(modelViewMatrix)*n), fract(seed*7.3), wing != 0. ? 1. : tail(position.y, seed)), accent, hot);
         gl_PointSize = scale*(1.5+seed*2.3)*(260./-mv.z);
       }`,
     fragmentShader: `
@@ -87,8 +87,7 @@ export function mountBird(host: HTMLElement) {
     near += (goal - near) * (1 - Math.exp(-dt * 3)); draw(now / 1000); raf = requestAnimationFrame(loop);
   };
   new ResizeObserver(size).observe(host); size();
-  if (reduced && __TINT__) addEventListener('elg-powder', () => requestAnimationFrame(() => draw(1)));
-  if (reduced) return;
+  if (reduced) return onLook(() => draw(1));
   const wake = () => { if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(host); document.addEventListener('visibilitychange', wake);
   let mx = 0, my = 0; addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; tx += (mx - tx) * 0.12; ty += (my - ty) * 0.12; }, { passive: true });

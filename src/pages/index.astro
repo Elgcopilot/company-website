@@ -184,7 +184,7 @@ const STEPS = [
 <style>
   .journey { --pad: 6.5rem; }
   .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; cursor: grab; }
-  .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--mist) 2%, rgb(243 245 247 / .8) 24%, transparent 46%); }
+  .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--mist) 2%, color-mix(in srgb, var(--mist) 80%, transparent) 24%, transparent 46%); }
   .stage .live { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease; }
   .stage .live :global(canvas) { width: 100%; height: 100%; }
   .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; transition: opacity 900ms ease; }
@@ -247,7 +247,7 @@ const STEPS = [
   .trace { position: absolute; inset: 0 0 auto; width: 100%; height: 110px; overflow: visible; } .trace path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
   .trace path { stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 15; } .t0 { stroke: #b4bec8; } .t1 { stroke: var(--signal); }
   .steps li { position: relative; display: grid; gap: .6rem; align-content: start; }
-  .steps i { position: absolute; top: calc(-7.5rem + var(--y, 62px)); left: 0; width: 42px; height: 42px; border-radius: 50%; background: var(--signal); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 1.0625rem; box-shadow: 0 0 0 9px var(--steel); }
+  .steps i { position: absolute; top: calc(-7.5rem + var(--y, 62px)); left: 0; width: 42px; height: 42px; border-radius: 50%; background: var(--signal); color: var(--on-signal); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 1.0625rem; box-shadow: 0 0 0 9px var(--steel); }
   .steps li:nth-of-type(even) { --y: 16px; }
 
   .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 2.5rem 4rem; } .faq-grid > div:first-child { display: grid; gap: 1rem; align-content: start; }

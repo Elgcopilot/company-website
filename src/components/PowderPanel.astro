@@ -1,47 +1,56 @@
 ---
 /**
- * Colour panel for the dust. Preview only (__TINT__ in astro.config.mjs): ELG
- * tries colours here on the real pages, then sends the code that "copy" gives.
- * That code goes into PAINT in scripts/powder.ts, and the stills are rendered
- * again. Each choice stays in this browser, or travels in ?powder=aaaaaa-bbbbbb-46.
+ * Colour panel for the dust, the accent and the page background. Preview only
+ * (__TINT__ in astro.config.mjs): ELG tries colours here on the real pages, then
+ * sends the code that "copy" gives. That code is LOOK in scripts/powder.ts; the
+ * accent and background also go into styles/global.css, and the stills are
+ * rendered again. A choice stays in this browser, or travels in ?look=code.
  */
-const SETS: [string, string, string, number][] = [
-  ['ทองด้าน + แชมเปญ (แนะนำ)', '#c9a45c', '#e3cfa8', 40], ['ขี้เถ้า + ทราย', '#bdbab6', '#e3c9a1', 46],
-  ['น้ำตาลอ่อน', '#cdac8c', '#b8937a', 40], ['ทองด้าน', '#cba75c', '#b9954f', 40], ['แชมเปญ', '#e6d2ae', '#d6bd95', 45],
+type Set = { name: string; a: string; b: string; wing: string; accent: string; bg: string; share: number; tips: number };
+const SETS: Set[] = [
+  { name: 'ผมแนะนำ: ชุด 2 คอรัล', a: '#a89078', b: '#b8a99a', wing: '#c9a86a', accent: '#e2725b', bg: '#faf6ef', share: 50, tips: 25 },
+  { name: 'ชุด 1 ทราย + ไวน์แดง', a: '#e8dcc4', b: '#d2b48c', wing: '#c9a86a', accent: '#7b1e2b', bg: '#faf6ef', share: 50, tips: 12 },
+  { name: 'ชุด 2 เทาอุ่น + กุหลาบ', a: '#a89078', b: '#b8a99a', wing: '#c9a86a', accent: '#d48a8a', bg: '#faf6ef', share: 50, tips: 25 },
+  { name: 'ชุด 3 เทาด้าน + พีช', a: '#9e9e9e', b: '#b0b0b0', wing: '#c9a86a', accent: '#f0a080', bg: '#e8dcc4', share: 50, tips: 25 },
+  { name: 'เดิม: ขี้เถ้า + ส้ม', a: '#bdbab6', b: '#e3c9a1', wing: '#d2c2ab', accent: '#ff4b1f', bg: '#f3f5f7', share: 46, tips: 42 },
 ];
+const BARS: [string, string, number, number, number][] = [['share', 'สัดส่วนสีตัว 2', 0, 100, 1], ['tips', 'จุดสีเน้นบนปีก', 0, 100, 1], ['depth', 'ความเข้มของผง', 0.5, 2, 0.05]];
 ---
 <div class="tint" data-tint lang="th">
-  <button class="tint-open" type="button" data-tint-open aria-expanded="false" aria-controls="tint-box"><i aria-hidden="true"></i><span>ปรับสีผง</span></button>
-  <section id="tint-box" class="tint-box" aria-label="ปรับสีผง" hidden>
-    <div class="tint-top"><b>ปรับสีผง</b><span>เห็นเฉพาะหน้าตัวอย่าง</span><button type="button" data-tint-close>ปิด</button></div>
-    <div class="tint-sets">{SETS.map(([name, a, b, share]) => <button type="button" data-set={JSON.stringify({ a, b, share, depth: 1 })}><i style={`background: linear-gradient(90deg, ${a} 50%, ${b} 50%)`} aria-hidden="true"></i>{name}</button>)}</div>
-    <div class="tint-two"><label><input type="color" name="a" />สีที่ 1</label><label><input type="color" name="b" />สีที่ 2</label></div>
-    <label class="tint-bar"><span>สัดส่วนสีที่ 2</span><output data-out="share"></output><input type="range" name="share" min="0" max="100" /></label>
-    <label class="tint-bar"><span>ความเข้ม</span><output data-out="depth"></output><input type="range" name="depth" min="0.5" max="2" step="0.05" /></label>
+  <button class="tint-open" type="button" data-tint-open aria-expanded="false" aria-controls="tint-box"><i aria-hidden="true"></i><span>ปรับสี</span></button>
+  <section id="tint-box" class="tint-box" aria-label="ปรับสี" hidden>
+    <div class="tint-top"><b>ปรับสี</b><span>เห็นเฉพาะหน้าตัวอย่าง</span><button type="button" data-tint-close>ปิด</button></div>
+    <div class="tint-sets">{SETS.map(({ name, ...set }) => <button type="button" data-set={JSON.stringify({ ...set, depth: 1 })}><i style={`background: conic-gradient(${set.accent} 25%, ${set.wing} 0 50%, ${set.b} 0 75%, ${set.a} 0)`} aria-hidden="true"></i>{name}</button>)}</div>
+    <div class="tint-picks">{[['a', 'ตัว 1'], ['b', 'ตัว 2'], ['wing', 'ปีก หาง'], ['accent', 'สีเน้น'], ['bg', 'พื้นหลัง']].map(([n, t]) => <label><input type="color" name={n} />{t}</label>)}</div>
+    {BARS.map(([n, t, min, max, step]) => <label class="tint-bar"><span>{t}</span><input type="range" name={n} min={min} max={max} step={step} /><output data-out={n}></output></label>)}
     <button class="btn btn-signal tint-copy" type="button" data-tint-copy>คัดลอกรหัสสี</button>
     <input class="tint-code" data-tint-code readonly aria-label="รหัสสี" />
   </section>
 </div>
 <script is:inline>
   {
-    const box = document.querySelector('[data-tint]'), panel = box.querySelector('section'), opener = box.querySelector('[data-tint-open]'), KEY = 'elg-powder';
+    const box = document.querySelector('[data-tint]'), panel = box.querySelector('section'), opener = box.querySelector('[data-tint-open]'), KEY = 'elg-look', root = document.documentElement.style;
     const field = (n) => panel.querySelector(`[name=${n}]`), code = panel.querySelector('[data-tint-code]'), copy = panel.querySelector('[data-tint-copy]');
-    const START = { a: '#bdbab6', b: '#e3c9a1', share: 46, depth: 1 }, HEX = /^#[0-9a-f]{6}$/i;
-    const sound = (s) => s && HEX.test(s.a) && HEX.test(s.b) && s.share >= 0 && s.share <= 100 && s.depth >= 0.5 && s.depth <= 2;
+    const START = JSON.parse(panel.querySelector('[data-set]').dataset.set), TONES = ['a', 'b', 'wing', 'accent', 'bg'], part = (n) => n >= 0 && n <= 100;
+    const sound = (s) => s && TONES.every((k) => /^#[0-9a-f]{6}$/i.test(s[k])) && part(s.share) && part(s.tips) && s.depth >= 0.5 && s.depth <= 2;
     let now = START;
     try { const saved = JSON.parse(localStorage.getItem(KEY)); if (sound(saved)) now = saved; } catch { /* start colours */ }
-    const link = /^([0-9a-f]{6})-([0-9a-f]{6})-(\d{1,3})$/i.exec(new URLSearchParams(location.search).get('powder') ?? '');
-    if (link) { const s = { a: '#' + link[1], b: '#' + link[2], share: +link[3], depth: 1 }; if (sound(s)) now = s; }
+    const link = (new URLSearchParams(location.search).get('look') ?? '').split('-');
+    if (link.length === 7) { const s = { share: +link[5], tips: +link[6], depth: 1 }; TONES.forEach((k, i) => (s[k] = '#' + link[i])); if (sound(s)) now = s; }
 
-    const deepen = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** now.depth);
-    const hex = (rgb) => rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), hex = (c) => '#' + c.map((v) => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0')).join('');
+    const deepen = (h) => hex(rgb(h).map((v) => v ** now.depth)), light = (h) => rgb(h).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
     const show = () => {
-      const a = deepen(now.a), b = deepen(now.b); window.elgPowder = { a, b, share: now.share / 100 }; dispatchEvent(new Event('elg-powder'));
-      for (const n of ['a', 'b', 'share', 'depth']) field(n).value = now[n];
-      panel.querySelector('[data-out=share]').textContent = now.share + '%'; panel.querySelector('[data-out=depth]').textContent = Math.round(now.depth * 100) + '%';
-      code.value = `${hex(a)}-${hex(b)}-${now.share}`;
-      box.style.setProperty('--a', '#' + hex(a)); box.style.setProperty('--b', '#' + hex(b)); copy.textContent = 'คัดลอกรหัสสี';
-      panel.querySelectorAll('[data-set]').forEach((el) => { const s = JSON.parse(el.dataset.set); el.setAttribute('aria-pressed', String(['a', 'b', 'share', 'depth'].every((k) => s[k] === now[k]))); });
+      const tones = [deepen(now.a), deepen(now.b), deepen(now.wing), now.accent, now.bg];
+      window.elgLook = code.value = [...tones.map((t) => t.slice(1)), now.share, now.tips].join('-'); dispatchEvent(new Event('elg-look'));
+      // the page itself: accent, the lettering on it, and the two background tones
+      const l = light(now.accent), dark = (l + 0.05) / (light('#14181d') + 0.05) >= 1.05 / (l + 0.05);
+      const page = { '--signal': now.accent, '--signal-hi': `color-mix(in srgb, ${now.accent} 82%, white)`, '--on-signal': dark ? 'var(--ink)' : '#fff', '--mist': now.bg, '--steel': `color-mix(in srgb, ${now.bg} 95.5%, #4a3c28)` };
+      for (const [k, v] of Object.entries(page)) root.setProperty(k, v);
+      for (const k of [...TONES, 'share', 'tips', 'depth']) field(k).value = now[k];
+      for (const k of ['share', 'tips', 'depth']) panel.querySelector(`[data-out=${k}]`).textContent = (k === 'depth' ? Math.round(now.depth * 100) : now[k]) + '%';
+      box.style.setProperty('--dial', `conic-gradient(${tones[3]} 25%, ${tones[2]} 0 50%, ${tones[1]} 0 75%, ${tones[0]} 0)`); copy.textContent = 'คัดลอกรหัสสี';
+      panel.querySelectorAll('[data-set]').forEach((el) => { const s = JSON.parse(el.dataset.set); el.setAttribute('aria-pressed', String(Object.keys(s).every((k) => s[k] === now[k]))); });
     };
     const set = (next) => { now = { ...now, ...next }; show(); try { localStorage.setItem(KEY, JSON.stringify(now)); } catch { /* kept for this page only */ } };
     const open = (yes) => { panel.hidden = !yes; opener.hidden = yes; opener.setAttribute('aria-expanded', String(yes)); (yes ? panel.querySelector('[data-tint-close]') : opener).focus({ preventScroll: true }); };
@@ -50,8 +59,8 @@ const SETS: [string, string, string, number][] = [
     panel.addEventListener('input', (e) => { const n = e.target.name; if (n) set({ [n]: e.target.type === 'color' ? e.target.value : +e.target.value }); });
     panel.addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (b) set(JSON.parse(b.dataset.set)); });
     copy.addEventListener('click', async () => {
-      const text = `สีผง ${code.value}\n${location.origin}/?powder=${code.value}`;
-      try { await navigator.clipboard.writeText(text); copy.textContent = 'คัดลอกแล้ว ส่งให้ผมได้เลย'; } catch { code.focus(); code.select(); copy.textContent = 'กดค้างที่รหัสด้านล่างเพื่อคัดลอก'; }
+      const text = `สี ${code.value}\n${location.origin}/?look=${code.value}`;
+      try { await navigator.clipboard.writeText(text); copy.textContent = 'คัดลอกแล้ว ส่งให้ผมได้เลย'; } catch { code.focus(); code.select(); copy.textContent = 'กดค้างที่รหัสเพื่อคัดลอก'; }
     });
     show();
   }
@@ -60,7 +69,7 @@ const SETS: [string, string, string, number][] = [
   .tint { font-size: .9375rem; line-height: 1.5; }
   .tint :is(button, input) { font: inherit; } .tint [hidden] { display: none; }
   .tint-open { position: fixed; z-index: 34; left: 12px; bottom: 12px; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem 0 .6rem; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); font-weight: 600; box-shadow: 0 10px 30px -14px rgb(20 24 29 / .35); }
-  .tint-open i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
+  .tint-open i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--dial); }
   .tint-box { position: fixed; z-index: 39; left: 12px; bottom: 12px; width: 20rem; max-height: calc(100dvh - 24px); overflow: auto; display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 18px 50px -20px rgb(20 24 29 / .45); }
   .tint-top { display: flex; align-items: center; gap: .6rem; } .tint-top span { color: var(--ink-2); font-size: .8125rem; }
   .tint-top button { margin-left: auto; min-height: 2.5rem; padding: 0 .9rem; border: 0; border-radius: 99px; background: var(--steel); font-weight: 600; }
@@ -68,14 +77,14 @@ const SETS: [string, string, string, number][] = [
   .tint-sets button { display: flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: 0 .75rem 0 .4rem; border: 1px solid var(--line); border-radius: 99px; background: none; font-size: .875rem; }
   .tint-sets button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .tint-sets i { width: 1.4rem; height: 1.4rem; border-radius: 50%; }
-  .tint-two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .tint-two label { display: flex; align-items: center; gap: .6rem; }
-  .tint-two input { flex: none; width: 3rem; height: 2.5rem; padding: 3px; border: 1px solid var(--edge); border-radius: 12px; background: none; }
-  .tint-two input::-webkit-color-swatch-wrapper { padding: 0; } .tint-two input::-webkit-color-swatch { border: 0; border-radius: 8px; }
-  .tint-bar { display: grid; grid-template-columns: 1fr auto; } .tint-bar output { font-variant-numeric: tabular-nums; color: var(--ink-2); } .tint-bar input { grid-column: 1 / -1; width: 100%; height: 1.75rem; margin: 0; accent-color: var(--ink); }
-  .tint-code { width: 100%; padding: .4rem .6rem; border: 0; border-radius: 10px; background: var(--steel); text-align: center; font-variant-numeric: tabular-nums; }
+  .tint-picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; } .tint-picks label { display: grid; justify-items: center; gap: .15rem; font-size: .8125rem; white-space: nowrap; }
+  .tint-picks input { width: 100%; height: 2.5rem; padding: 3px; border: 1px solid var(--edge); border-radius: 12px; background: none; }
+  .tint-picks input::-webkit-color-swatch-wrapper { padding: 0; } .tint-picks input::-webkit-color-swatch { border: 0; border-radius: 8px; }
+  .tint-bar { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 2.7rem; align-items: center; gap: .5rem; font-size: .875rem; } .tint-bar output { font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; } .tint-bar input { width: 100%; height: 1.75rem; margin: 0; accent-color: var(--ink); }
+  .tint-code { width: 100%; font-size: .8125rem !important; letter-spacing: -.01em; padding: .4rem .6rem; border: 0; border-radius: 10px; background: var(--steel); text-align: center; font-variant-numeric: tabular-nums; }
   @media (max-width: 899px) {
     .tint-open { left: auto; right: 8px; bottom: auto; top: 37svh; padding: 0 .5rem; } .tint-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .tint-box { inset: auto 8px max(8px, env(safe-area-inset-bottom)); width: auto; max-height: 52svh; gap: .55rem; padding: .75rem; }
+    .tint-box { inset: auto 8px max(8px, env(safe-area-inset-bottom)); width: auto; max-height: none; gap: .5rem; padding: .75rem; } .tint-copy { min-height: 2.75rem; padding-block: .5rem; }
     .tint-sets { flex-wrap: nowrap; overflow-x: auto; margin-inline: -.75rem; padding-inline: .75rem; scrollbar-width: none; } .tint-sets button { flex: none; }
   }
   @media print { .tint { display: none; } }

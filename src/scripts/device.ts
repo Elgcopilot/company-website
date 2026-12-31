@@ -9,6 +9,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { BIRD_PATH } from '@/data/bird';
 import { breathe, pacer } from './gpu';
+import { onLook, powderPaint } from './powder';
 
 export interface Pose {
   /** 0 closed, 1 fully open */
@@ -128,6 +129,7 @@ export class Device {
   readonly moving: THREE.Object3D[] = [];
   cloud?: { update(p: Pose, time: number, dt: number, pointer: { x: number; y: number }): void };
   private floor!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private outline!: THREE.Mesh<THREE.ShapeGeometry, THREE.MeshBasicMaterial>;
   private shade!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private pulses!: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
   private routes: { line: THREE.Vector3[]; len: number; t: number; v: number }[] = [];
@@ -169,7 +171,7 @@ export class Device {
     // With dots, the bird needs none of these: they warm up one by one while it flies.
     if (!this.cloud || this.still) while (this.warm()) { this.draw(0); await breathe(); }
     this.begun = true;
-    if (this.still && __TINT__) addEventListener('elg-powder', () => requestAnimationFrame(() => this.draw(0)));
+    onLook(() => { this.dye(); if (this.still) this.draw(0); });
     if (this.still) this.draw(0); else this.wake();
   }
 
@@ -328,7 +330,6 @@ export class Device {
     for (let i = 0; i < 6; i++) { const y = S * 0.48 + i * 19; feeds.push([[0, y - 200], [S * 0.22, y - 200], [S * 0.22 + 200, y], [S * 0.45, y]]); }
     c.strokeStyle = '#c8c3bb'; c.lineWidth = 6; feeds.forEach((l) => strokeLine(c, l));
     lines.forEach((l) => { for (const [x, y] of [l[0], l[3]]) { c.fillStyle = '#b8b1a6'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); c.fillStyle = '#eef1f4'; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } });
-    c.strokeStyle = '#ff4b1f'; c.lineWidth = 6; c.strokeRect(S * 0.446, S * 0.458, S * 0.108, S * 0.084);
     c.globalCompositeOperation = 'destination-in';
     const g = c.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S * 0.5);
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.45, 'rgba(0,0,0,.62)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -336,6 +337,11 @@ export class Device {
     const t = new THREE.CanvasTexture(el); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -0.03; this.root.add(this.floor);
+    // the outline the objects stand in, in the accent colour
+    const w = SIZE * 0.054, h = SIZE * 0.042, edge = 0.067, ring = new THREE.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new THREE.Vector2(x * (w + edge), y * (h + edge))));
+    ring.holes.push(new THREE.Path([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([x, y]) => new THREE.Vector2(x * (w - edge), y * (h - edge)))));
+    this.outline = new THREE.Mesh(new THREE.ShapeGeometry(ring), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+    this.outline.rotation.x = -Math.PI / 2; this.outline.position.y = -0.028; this.root.add(this.outline);
 
     yield;
     const [sEl, sc] = canvas(256, 256), sg = sc.createRadialGradient(128, 128, 10, 128, 128, 128);
@@ -350,11 +356,12 @@ export class Device {
       this.routes.push({ line, len, t: rand(), v: 1.8 + rand() * 2.6 });
     });
     const [dEl, dc] = canvas(64, 64), dg = dc.createRadialGradient(32, 32, 0, 32, 32, 32);
-    dg.addColorStop(0, '#ff4b1f'); dg.addColorStop(0.42, '#ff4b1f'); dg.addColorStop(0.5, 'rgba(255,75,31,0)'); dc.fillStyle = dg; dc.fillRect(0, 0, 64, 64);
+    dg.addColorStop(0, '#fff'); dg.addColorStop(0.42, '#fff'); dg.addColorStop(0.5, 'rgba(255,255,255,0)'); dc.fillStyle = dg; dc.fillRect(0, 0, 64, 64);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.routes.length * 12), 3));
     this.pulses = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.2, map: new THREE.CanvasTexture(dEl), transparent: true, depthWrite: false, toneMapped: false }));
-    this.pulses.frustumCulled = false; this.root.add(this.pulses);
+    this.pulses.frustumCulled = false; this.root.add(this.pulses); this.dye();
   }
+  private dye() { const [r, g, b] = powderPaint.accent.value; for (const m of [this.outline, this.pulses]) m.material.color.setRGB(r, g, b, THREE.SRGBColorSpace); }
 
   // ------------------------------------------------------------- behaviour
   private bind() {
@@ -422,11 +429,11 @@ export class Device {
     });
     this.lid.position.y = 1.03 + p.open * 4.15 + p.focus[3] * 0.5; this.lid.rotation.x = -p.open * 0.1; this.lid.position.z = -p.open * 0.2;
     this.led.emissiveIntensity = 1.6 + Math.sin(time * 5) * 1.2;
-    this.floor.material.opacity = p.floor; this.shade.material.opacity = Math.min(1, p.floor * 1.5) * (p.shape < 0.5 ? 0 : 1);
+    this.floor.material.opacity = this.outline.material.opacity = p.floor; this.shade.material.opacity = Math.min(1, p.floor * 1.5) * (p.shape < 0.5 ? 0 : 1);
     this.cloud?.update(p, time, dt, this.pointer);
     // Skip what can't be seen.
     if (this.cold.length) { if (!this.cloud) while (this.warm()); else if (++this.frame % 6 === 0) this.warm(); }
-    else { this.floor.visible = this.shade.visible = p.floor > 0.004; this.pulses.visible = this.floor.visible; }
+    else { this.floor.visible = this.outline.visible = this.shade.visible = p.floor > 0.004; this.pulses.visible = this.floor.visible; }
 
     const pos = this.pulses.geometry.attributes.position as THREE.BufferAttribute; let n = 0;
     for (const r of this.routes) {

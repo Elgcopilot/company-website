@@ -58,7 +58,7 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
 <style>
   .top { padding-block: clamp(8.5rem, 14vw, 12rem) clamp(4rem, 7vw, 6rem); } .top .wrap { display: grid; gap: 1.5rem; }
   .ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-top: 1.5rem; } .ways a { display: grid; gap: .4rem; height: 100%; align-content: space-between; min-height: 10rem; padding: 1.25rem; border-radius: 22px; background: var(--paper); text-decoration: none; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease); } .ways span { color: var(--ink-2); } .ways a:active { transform: scale(.98); }
-  .ways li:first-child a { background: var(--signal); color: var(--ink); } .ways li:first-child span { color: var(--ink); } @media (hover: hover) { .ways a:hover { background: var(--ink); color: #fff; } .ways a:hover span { color: #c9d1d9; } }
+  .ways li:first-child a { background: var(--signal); color: var(--on-signal); } .ways li:first-child span { color: var(--on-signal); } @media (hover: hover) { .ways a:hover { background: var(--ink); color: #fff; } .ways a:hover span { color: #c9d1d9; } }
   .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; } .say { display: grid; gap: 1.25rem; justify-items: start; }
   .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; background: var(--signal); }
   .cal { border-radius: var(--round); overflow: hidden; background: #fff; border: 1.5px solid var(--line); } iframe { width: 100%; height: 44rem; border: 0; }

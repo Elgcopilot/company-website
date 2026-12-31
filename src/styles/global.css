@@ -6,8 +6,8 @@
 
 /* Daylight: a bright studio, dark text, and one signal colour. */
 :root {
-  --ink: #14181d; --ink-2: #4c555f; --mist: #f3f5f7; --steel: #e6eaee; --paper: #ffffff; --line: #d3dae0; --edge: #87929d;
-  --signal: #ff4b1f; --signal-hi: #ff6b45;
+  --ink: #14181d; --ink-2: #4c555f; --mist: #faf6ef; --steel: #f0eae0; --paper: #ffffff; --line: #d3dae0; --edge: #87929d;
+  --signal: #e2725b; --signal-hi: #ea8a75; --on-signal: var(--ink);
   --ease: cubic-bezier(.2, .8, .2, 1); --ease-io: cubic-bezier(.77, 0, .175, 1);
   --gut: clamp(1.125rem, 4vw, 4rem); --max: 90rem; --round: 24px;
   color-scheme: light;
@@ -27,7 +27,7 @@ a { color: inherit; }
 ul, ol { list-style: none; padding: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-::selection { background: var(--signal); color: var(--ink); }
+::selection { background: var(--signal); color: var(--on-signal); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 main:focus { outline: none; }
 [hidden] { display: none !important; }
@@ -69,7 +69,7 @@ p { max-width: 68ch; text-wrap: pretty; }
   transition: transform 160ms var(--ease), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 .btn:active { transform: scale(.97); }
-.btn-signal { background: var(--signal); color: var(--ink); }
+.btn-signal { background: var(--signal); color: var(--on-signal); }
 .btn-line { border-color: currentColor; background: transparent; }
 .btn-ink { background: var(--ink); color: #fff; }
 .btn[disabled] { opacity: .55; cursor: progress; }
@@ -130,5 +130,5 @@ p { max-width: 68ch; text-wrap: pretty; }
 .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
 .choices input:focus-visible + span { outline: 3px solid var(--signal); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: fixed; left: 1rem; top: 1rem; z-index: 100; padding: .75rem 1rem; background: var(--signal); color: var(--ink); font-weight: 600; border-radius: 99px; transform: translateY(-200%); }
+.skip { position: fixed; left: 1rem; top: 1rem; z-index: 100; padding: .75rem 1rem; background: var(--signal); color: var(--on-signal); font-weight: 600; border-radius: 99px; transform: translateY(-200%); }
 .skip:focus { transform: none; }

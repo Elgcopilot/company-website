@@ -142,29 +142,30 @@ export class Dots {
         in vec3 position; out vec4 tint; // position: seed, wing
         ${BIRD_LIFE}
         ${POWDER}
-        struct Dot { vec3 at, dir; vec4 c; float powdered; };
+        struct Dot { vec3 at, dir; vec4 c; float powdered, gild; }; // powdered 0: a dot in the accent colour
         Dot read(int i){
           ivec3 k = ivec3(gl_VertexID % ${ROW}, gl_VertexID / ${ROW}, i); vec4 p = texelFetch(spots, k, 0), n = texelFetch(dirs, k, 0);
-          Dot o; o.at = p.xyz; o.dir = n.xyz*2. - 1.; o.c = texelFetch(paint, k, 0); o.powdered = n.w;
+          Dot o; o.at = p.xyz; o.dir = n.xyz*2. - 1.; o.c = texelFetch(paint, k, 0); o.powdered = n.w; o.c.rgb = mix(vec3(.5), o.c.rgb, o.powdered); o.gild = 0.;
           mat4 m = part[int(p.w + .5)]; o.at = (m*vec4(p.xyz, 1.)).xyz; o.dir = mat3(m)*o.dir;
           return o;
         }
-        void fly_(inout Dot o, float wing){ // the bird is alive: wings, head, tail, and a stream of loose signals
+        void fly_(inout Dot o, float wing, float seed){ // the bird is alive: wings, head, tail, and a stream of loose signals
           vec3 p = o.at;
           if (wing > 2.) { o.at += vec3(sin(time*.9 + p.y*1.4), sin(time*1.1 + p.x*.55)*1.6, 0.)*.09; return; }
           if (wing != 0.) {
+            o.gild = 1.; o.c.rgb = vec3(.5); o.powdered = step(tips, fract(seed*17.3));
             float beat = .42 + sin(time*10. - o.at.y*.045)*.43, r = o.at.y*1.12;
             p = vec3(hinge.x + hinge.z*o.at.x + hinge.w*r*cos(beat), hinge.y + hinge.w*o.at.x - hinge.z*r*cos(beat), r*sin(beat)*wing + wing*1.6);
             // the light slides over the wing as it beats, broken up by the feathers
             vec3 along = vec3(hinge.z, -hinge.w, 0.); o.dir = cross(along, vec3(hinge.w*cos(beat), hinge.z*cos(beat), sin(beat)*wing));
             o.dir *= sign(o.dir.z + 1e-4); o.dir += along*.6*sin(o.at.x*1.7 + o.at.y*.12);
-          } else p = birdLife(p, time);
+          } else { o.gild = tail(p.y, seed); p = birdLife(p, time); }
           p = birdHover(p, time); o.at = vec3((p.x - 47.)*.064, (76. - p.y)*.064 + 2.35, p.z*.064);
         }
         void main(){
           float seed = position.x, w = seed*40.; int i = ALONE ? 0 : min(int(shape), LAST - 1);
           float t = ALONE ? 0. : smoothstep(seed*.4, .6 + seed*.4, shape - float(i)), f0 = smoothstep(seed*.5, .5 + seed*.5, born);
-          Dot a = read(i), b = a; if (!ALONE) { b = read(i + 1); if (i == 0) fly_(a, position.y); }
+          Dot a = read(i), b = a; if (!ALONE) { b = read(i + 1); if (i == 0) fly_(a, position.y, seed); }
           vec3 far = vec3(-15. + fract(seed*7.)*9., fract(seed*31.)*9. - 3., fract(seed*53.)*6. - 3.);
           vec3 q = mix(mix(far, a.at, f0), b.at, t); vec4 c = mix(a.c, b.c, t); float powdered = mix(a.powdered, b.powdered, t);
           // in flight the dots swing out in a loose current, a little tighter between the layers
@@ -180,7 +181,7 @@ export class Dots {
           // the rest of the stack stays in the background while the board has the dots
           float stack = float(gl_VertexID < ${Math.floor(seed.length * OUTLINE)})*smoothstep(2.3, 3., shape)*(1. - smoothstep(3., 3.6, shape));
           gl_PointSize = max(1.2, dpr*(.9 + c.a*5.2)*(1. - .3*stack)*(11.5/-mv.z));
-          vec3 col = mix(c.rgb, powder(n, fract(seed*91.7))*c.rgb*2., powdered);
+          vec3 col = mix(accent, powder(n, fract(seed*91.7), mix(a.gild, b.gild, t))*c.rgb*2., powdered);
           tint = vec4(col, clamp(.35 + c.a*1.15, 0., 1.)*front*f0*(1. - .5*stack));
         }`,
       fragmentShader: `precision mediump float; in vec4 tint; out vec4 colour; void main(){ float d = length(gl_PointCoord-.5); if (d > .5 || tint.a < .01) discard; colour = vec4(tint.rgb, tint.a*smoothstep(.5,.38,d)); }`,
