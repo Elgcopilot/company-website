@@ -7,9 +7,9 @@
 import * as THREE from 'three';
 
 export type RGB = [number, number, number];
-/** Greys are silver under the light, darker or lighter than 128. Anything with more red than 200 is plain paint. */
-export const METAL: RGB = [128, 128, 128], BODY: RGB = [92, 94, 97], CHIP: RGB = [74, 78, 84], SHINY: RGB = [138, 138, 138], SIGNAL: RGB = [255, 75, 31];
-export const isMetal = (c: RGB) => c[0] < 200;
+/** Greys are powder under the light, darker or lighter than 128. Anything with more red than 200 is plain paint. */
+export const POWDERED: RGB = [128, 128, 128], BODY: RGB = [112, 111, 109], CHIP: RGB = [97, 96, 94], SHINY: RGB = [138, 138, 138], SIGNAL: RGB = [255, 75, 31];
+export const isPowder = (c: RGB) => c[0] < 200;
 export interface Part { id?: number; /** no dots on the outline */ bare?: boolean; keep?: (u: number, v: number) => boolean; geo: THREE.BufferGeometry; at?: THREE.Matrix4; weight?: number; warp?: (v: THREE.Vector3) => void; paint?: (v: THREE.Vector3, n: THREE.Vector3) => RGB | null; }
 
 const at = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);

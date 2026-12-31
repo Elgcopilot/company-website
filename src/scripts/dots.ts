@@ -9,17 +9,17 @@ import * as THREE from 'three';
 import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 import type { Device, Pose } from './device';
 import { breathe } from './gpu';
-import { type Part, BODY, CHIP, isMetal, METAL, OBJECTS, SHINY, SIGNAL } from './objects';
-import { relief, SILVER } from './silver';
+import { type Part, BODY, CHIP, isPowder, POWDERED, OBJECTS, SHINY, SIGNAL } from './objects';
+import { POWDER, relief } from './powder';
 
-/** p: x, y, z and which moving part it rides on. c: r, g, b, size. n: direction (128 is zero), and 255 for metal. */
+/** p: x, y, z and which moving part it rides on. c: r, g, b, size. n: direction (128 is zero), and 255 for powder. */
 interface Cloud { p: Float32Array; c: Uint8Array; n: Uint8Array; }
 
 /** Marks dots that are still streaming in and do not belong to the bird yet. */
 const LOOSE = 9;
 const LIGHT = new THREE.Vector3(-0.45, 0.8, 0.5).normalize();
 
-const aim = (x: number, y: number, z: number, metal: boolean) => [128 + x * 127, 128 + y * 127, 128 + z * 127, metal ? 255 : 0];
+const aim = (x: number, y: number, z: number, powdered: boolean) => [128 + x * 127, 128 + y * 127, 128 + z * 127, powdered ? 255 : 0];
 
 /** Even dots over the surfaces of a set of parts, plus denser dots on their edges. */
 function scatter(parts: Part[], count: number, edgeShare: number): Cloud {
@@ -52,7 +52,7 @@ function scatter(parts: Part[], count: number, edgeShare: number): Cloud {
     }
     const col = part.paint ? part.paint(q, n) : BODY; if (!col) continue;
     part.warp?.(q); out.p.set([q.x, q.y, q.z, part.id ?? 0], i * 4);
-    out.c.set([...col, edge ? 160 : 175 - lit * 60], i * 4); out.n.set(aim(n.x, n.y, n.z, isMetal(col)), i * 4); i++;
+    out.c.set([...col, edge ? 160 : 175 - lit * 60], i * 4); out.n.set(aim(n.x, n.y, n.z, isPowder(col)), i * 4); i++;
   }
   return out;
 }
@@ -68,14 +68,14 @@ function bird(count: number) {
     if (i < loose) { // signals still streaming in from the left, on a grid that loosens near the bird
       const t = Math.pow(Math.random(), 0.75), g = 0.21, a = Math.random(), j = t * t * 0.32;
       const x = Math.round((-13 + t * 14.4) / g) * g + (Math.random() - 0.5) * j, y = Math.round((-1.5 + a * 2.6 + t * t * 2.1 + Math.sin(t * 7 + a * 3) * 0.32) / g) * g + (Math.random() - 0.5) * j;
-      p.set([x, y, -1.2 + (Math.random() - 0.5) * 1.4], i * 4); wing[i] = LOOSE; const hot = Math.random() < 0.1; col.set([...(hot ? SIGNAL : METAL), 26 + t * 74], i * 4); n.set(aim(0, 0.25, 0.95, !hot), i * 4); i++; continue;
+      p.set([x, y, -1.2 + (Math.random() - 0.5) * 1.4], i * 4); wing[i] = LOOSE; const hot = Math.random() < 0.1; col.set([...(hot ? SIGNAL : POWDERED), 26 + t * 74], i * 4); n.set(aim(0, 0.25, 0.95, !hot), i * 4); i++; continue;
     }
     const px = (Math.random() * W) | 0, py = (Math.random() * H) | 0, k = (py * W + px) * 4 + 3; if (hard[k] < 128) continue;
     const x = px / S, y = py / S + 24, thick = Math.pow(soft[k] / 255, 1.6) * 9, isWing = onWing(x, y);
     if (isWing) { const rx = x - A[0], ry = y - A[1]; p.set([rx * ax + ry * ay, rx * ay - ry * ax, 0], i * 4); wing[i] = Math.random() > 0.5 ? 1 : -1; }
     else p.set([x, y, (Math.random() + Math.random() - 1) * thick], i * 4);
     const hot = Math.random() < (isWing ? 0.42 : 0.06 * Math.min(1, Math.max(0, (y - 62) / 26))), d = face(px, py);
-    col.set([...(hot ? SIGNAL : METAL), 120 + Math.random() * 110], i * 4); n.set(aim(...d, !hot), i * 4); i++;
+    col.set([...(hot ? SIGNAL : POWDERED), 120 + Math.random() * 110], i * 4); n.set(aim(...d, !hot), i * 4); i++;
   }
   return { p, c: col, n, wing, hinge: new THREE.Vector4(A[0], A[1], ax, ay) };
 }
@@ -141,11 +141,11 @@ export class Dots {
         uniform float time, shape, born, dpr, aspect; uniform vec2 mouse; uniform vec4 hinge;
         in vec3 position; out vec4 tint; // position: seed, wing
         ${BIRD_LIFE}
-        ${SILVER}
-        struct Dot { vec3 at, dir; vec4 c; float metal; };
+        ${POWDER}
+        struct Dot { vec3 at, dir; vec4 c; float powdered; };
         Dot read(int i){
           ivec3 k = ivec3(gl_VertexID % ${ROW}, gl_VertexID / ${ROW}, i); vec4 p = texelFetch(spots, k, 0), n = texelFetch(dirs, k, 0);
-          Dot o; o.at = p.xyz; o.dir = n.xyz*2. - 1.; o.c = texelFetch(paint, k, 0); o.metal = n.w;
+          Dot o; o.at = p.xyz; o.dir = n.xyz*2. - 1.; o.c = texelFetch(paint, k, 0); o.powdered = n.w;
           mat4 m = part[int(p.w + .5)]; o.at = (m*vec4(p.xyz, 1.)).xyz; o.dir = mat3(m)*o.dir;
           return o;
         }
@@ -166,7 +166,7 @@ export class Dots {
           float t = ALONE ? 0. : smoothstep(seed*.4, .6 + seed*.4, shape - float(i)), f0 = smoothstep(seed*.5, .5 + seed*.5, born);
           Dot a = read(i), b = a; if (!ALONE) { b = read(i + 1); if (i == 0) fly_(a, position.y); }
           vec3 far = vec3(-15. + fract(seed*7.)*9., fract(seed*31.)*9. - 3., fract(seed*53.)*6. - 3.);
-          vec3 q = mix(mix(far, a.at, f0), b.at, t); vec4 c = mix(a.c, b.c, t); float metal = mix(a.metal, b.metal, t);
+          vec3 q = mix(mix(far, a.at, f0), b.at, t); vec4 c = mix(a.c, b.c, t); float powdered = mix(a.powdered, b.powdered, t);
           // in flight the dots swing out in a loose current, a little tighter between the layers
           float between = i > 2 ? .7 : 1., fly = max(t*(1. - t)*between, f0*(1. - f0))*4., still = smoothstep(1.5, 2., shape);
           q += fly*vec3(sin(w + q.y*.9 + time*.6), cos(w*1.3 + q.x*.7 + time*.5), sin(w*1.7 + time*.4))*(.35 + seed*.55);
@@ -180,7 +180,7 @@ export class Dots {
           // the rest of the stack stays in the background while the board has the dots
           float stack = float(gl_VertexID < ${Math.floor(seed.length * OUTLINE)})*smoothstep(2.3, 3., shape)*(1. - smoothstep(3., 3.6, shape));
           gl_PointSize = max(1.2, dpr*(.9 + c.a*5.2)*(1. - .3*stack)*(11.5/-mv.z));
-          vec3 col = mix(c.rgb, silver(n, q, fract(seed*91.7), time)*c.rgb*2., metal);
+          vec3 col = mix(c.rgb, powder(n, fract(seed*91.7))*c.rgb*2., powdered);
           tint = vec4(col, clamp(.35 + c.a*1.15, 0., 1.)*front*f0*(1. - .5*stack));
         }`,
       fragmentShader: `precision mediump float; in vec4 tint; out vec4 colour; void main(){ float d = length(gl_PointCoord-.5); if (d > .5 || tint.a < .01) discard; colour = vec4(tint.rgb, tint.a*smoothstep(.5,.38,d)); }`,
@@ -196,7 +196,7 @@ export class Dots {
         const m = o as THREE.InstancedMesh; if (!m.isMesh || (!open && board && o.parent === g)) return;
         const mat = m.material as THREE.MeshStandardMaterial, hex = mat.color.getHexString(), hot = /^ff[3-7]/.test(hex);
         rel.copy(inv).multiply(m.matrixWorld);
-        if (mat.map) { if (m.position.y > 0) parts.push({ id, geo: m.geometry, at: rel.clone(), weight: 1.1, paint: () => METAL, keep: tracks(mat.map!.image as HTMLCanvasElement) }); return; }
+        if (mat.map) { if (m.position.y > 0) parts.push({ id, geo: m.geometry, at: rel.clone(), weight: 1.1, paint: () => POWDERED, keep: tracks(mat.map!.image as HTMLCanvasElement) }); return; }
         const tone = hot ? SIGNAL : mat.metalness > 0.9 ? SHINY : board ? CHIP : BODY, paint = () => tone, weight = board ? (m.isInstancedMesh ? (hot ? 0.34 : 0.16) : mat.color.getHexString() === '0b5a40' ? 0.8 : 3) : hot ? 2.5 : 1;
         if (!m.isInstancedMesh) { parts.push({ id, geo: m.geometry, at: rel.clone(), weight, paint }); return; }
         const one = new THREE.Matrix4(); for (let k = 0; k < m.count; k++) { m.getMatrixAt(k, one); parts.push({ id, geo: m.geometry, at: rel.clone().multiply(one), weight, paint }); }

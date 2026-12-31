@@ -1,7 +1,7 @@
-/** The ELG hummingbird, assembled from silver and signal dots, wings beating. */
+/** The ELG hummingbird, assembled from ash, sand and signal dots, wings beating. */
 import * as THREE from 'three';
 import { pacer } from './gpu';
-import { relief, SILVER } from './silver';
+import { POWDER, relief } from './powder';
 import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 
 export function mountBird(host: HTMLElement) {
@@ -40,7 +40,7 @@ export function mountBird(host: HTMLElement) {
     vertexShader: `
       attribute vec3 start, dir; attribute float wing, seed; uniform float time, form, scale; uniform vec4 hinge; varying vec3 tone; varying float f;
       ${BIRD_LIFE}
-      ${SILVER}
+      ${POWDER}
       void main(){
         float hot = step(wing != 0. ? .6 : 1. - .06*clamp((position.y - 62.)/26., 0., 1.), fract(seed*91.7));
         vec3 p = position, n = dir;
@@ -57,7 +57,7 @@ export function mountBird(host: HTMLElement) {
         vec3 q = mix(start, p, f);
         q += (1.-f)*vec3(sin(time*.5+seed*20.), cos(time*.4+seed*30.), 0.)*2.;
         vec4 mv = modelViewMatrix*vec4(q,1.); gl_Position = projectionMatrix*mv;
-        tone = mix(silver(normalize(mat3(modelViewMatrix)*n), q*.064, fract(seed*7.3), time), vec3(1.,.294,.122), hot);
+        tone = mix(powder(normalize(mat3(modelViewMatrix)*n), fract(seed*7.3)), vec3(1.,.294,.122), hot);
         gl_PointSize = scale*(1.5+seed*2.3)*(260./-mv.z);
       }`,
     fragmentShader: `

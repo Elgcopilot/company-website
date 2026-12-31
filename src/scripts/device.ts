@@ -319,14 +319,14 @@ export class Device {
     const S = 2048, SIZE = 46, rand = rng(5), [el, c] = canvas(S, S);
     c.lineCap = c.lineJoin = 'round';
     const lines = routeBuses(S, S, 90, 13, rand);
-    c.strokeStyle = '#cbd3da'; c.lineWidth = 4; lines.forEach((l) => strokeLine(c, l)); yield;
+    c.strokeStyle = '#d6d3ce'; c.lineWidth = 4; lines.forEach((l) => strokeLine(c, l)); yield;
     // power feeds that run straight to the unit
     const feeds: Line[] = [];
     for (let i = 0; i < 9; i++) { const x = S * 0.462 + i * 19; feeds.push([[x - 420 + i * 6, S], [x - 420 + i * 6, S * 0.8], [x, S * 0.8 - 420 + i * 6], [x, S * 0.54]]); }
     for (let i = 0; i < 7; i++) { const y = S * 0.47 + i * 19; feeds.push([[S, y + 260], [S * 0.76, y + 260], [S * 0.76 - 260, y], [S * 0.55, y]]); }
     for (let i = 0; i < 6; i++) { const y = S * 0.48 + i * 19; feeds.push([[0, y - 200], [S * 0.22, y - 200], [S * 0.22 + 200, y], [S * 0.45, y]]); }
-    c.strokeStyle = '#b9c3cc'; c.lineWidth = 6; feeds.forEach((l) => strokeLine(c, l));
-    lines.forEach((l) => { for (const [x, y] of [l[0], l[3]]) { c.fillStyle = '#a9b4be'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); c.fillStyle = '#eef1f4'; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } });
+    c.strokeStyle = '#c8c3bb'; c.lineWidth = 6; feeds.forEach((l) => strokeLine(c, l));
+    lines.forEach((l) => { for (const [x, y] of [l[0], l[3]]) { c.fillStyle = '#b8b1a6'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); c.fillStyle = '#eef1f4'; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } });
     c.strokeStyle = '#ff4b1f'; c.lineWidth = 6; c.strokeRect(S * 0.446, S * 0.458, S * 0.108, S * 0.084);
     c.globalCompositeOperation = 'destination-in';
     const g = c.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S * 0.5);
@@ -338,7 +338,7 @@ export class Device {
 
     yield;
     const [sEl, sc] = canvas(256, 256), sg = sc.createRadialGradient(128, 128, 10, 128, 128, 128);
-    sg.addColorStop(0, 'rgba(30,40,52,.5)'); sg.addColorStop(0.5, 'rgba(30,40,52,.24)'); sg.addColorStop(1, 'rgba(30,40,52,0)'); sc.fillStyle = sg; sc.fillRect(0, 0, 256, 256);
+    sg.addColorStop(0, 'rgba(70,60,48,.42)'); sg.addColorStop(0.5, 'rgba(70,60,48,.2)'); sg.addColorStop(1, 'rgba(70,60,48,0)'); sc.fillStyle = sg; sc.fillRect(0, 0, 256, 256);
     this.shade = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 5.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sEl), transparent: true, depthWrite: false }));
     this.shade.rotation.x = -Math.PI / 2; this.shade.position.y = -0.015; this.root.add(this.shade);
 
