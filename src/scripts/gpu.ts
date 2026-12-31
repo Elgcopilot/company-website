@@ -17,6 +17,12 @@ export function has3D() {
 /** Hands the main thread back between pieces of set-up, so taps and scrolling get in. */
 export const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
 
+/**
+ * Runs once the browser has laid out and drawn a frame. Asking for a position or
+ * size before that makes it lay out the whole page on the spot, which costs more.
+ */
+export const afterPaint = (fn: () => void) => requestAnimationFrame(() => setTimeout(fn, 0));
+
 /** Watches frame times and asks for a lower resolution when a device can't keep up. */
 export function pacer(lower: () => void) {
   let slow = 0;
