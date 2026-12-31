@@ -89,7 +89,7 @@ const BARS: [string, string, number][] = [['h', 'เฉดสี', 360], ['s', '
       try { await navigator.clipboard.writeText(`สี ${code.value}\n${location.origin}/?look=${code.value}`); copy.textContent = 'คัดลอกแล้ว ส่งให้ผมได้เลย'; }
       catch { code.hidden = false; code.focus(); code.select(); copy.textContent = 'คัดลอกจากช่องล่าง'; }
     });
-    show(); open(!keep.get(SHUT), false);
+    show(); open(keep.get(SHUT) === '', false);
   }
 </script>
 <style>

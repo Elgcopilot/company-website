@@ -1,0 +1,64 @@
+---
+/**
+ * Client logos on a moving line. It runs by itself, can be dragged or swiped,
+ * and stops under the pointer. The large one names each client and links to
+ * the project; the small one, under "Trusted by", is a picture of the same list.
+ */
+interface Props { small?: boolean }
+const { small = false } = Astro.props;
+// file, name, project, width at 128 px high, height on the large line
+const LOGOS: [string, string, string, number, number][] = [
+  ['isuzu-challenge-thailand', 'ISUZU Challenge Thailand', 'isuzu-motorsport-telemetry', 542, 52], ['lg', 'LG', 'lg-smart-laundry-iot', 286, 48],
+  ['toyota-gazoo-racing-thailand', 'Toyota Gazoo Racing Thailand', 'toyota-racing-telemetry', 378, 60], ['cooler-master', 'Cooler Master', 'cooler-master-rc-streaming', 162, 66],
+  ['arto', 'arto', '', 389, 36], ['pt', 'PT Maxnitron Racing Series', 'pt-racing-emission-telemetry', 624, 46], ['tera', 'Tera', 'tera-tail-light-control-board', 162, 52],
+  ['burapha-university', 'Burapha University', 'burapha-education-board', 384, 46], ['kmitl-160', 'KMITL', 'kmitl-edge-ai-agri-board', 128, 64],
+];
+---
+{!small && <button class="halt" type="button" data-run-halt aria-pressed="false">Stop the moving logos</button>}
+<div class:list={['run', small ? 'small' : 'big']} data-run aria-hidden={small ? 'true' : undefined}>
+  <div class="track" data-track>
+    {[0, 1, 2].map((copy) => (
+      <ul aria-label={copy ? undefined : 'Clients and partners'} aria-hidden={copy ? 'true' : undefined}>
+        {LOGOS.map(([file, name, slug, w, h]) => {
+          const Tag = slug && !small ? 'a' : 'span';
+          return <li style={`--h: ${h}px`}><Tag href={slug && !small ? `/case-studies/${slug}` : undefined} tabindex={copy && slug && !small ? -1 : undefined} draggable="false">
+            <img src={`/images/clients/run/${small ? 's/' : ''}${file}.webp`} alt={small ? '' : name} width={w} height="128" loading={small ? 'eager' : 'lazy'} fetchpriority={small ? 'low' : undefined} decoding="async" draggable="false" />
+            {!small && <em aria-hidden="true">{name}</em>}
+          </Tag></li>;
+        })}
+      </ul>
+    ))}
+  </div>
+</div>
+<style>
+  .halt { position: absolute; z-index: 2; left: 50%; translate: -50% -100%; padding: .7rem 1.2rem; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; } .halt:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  .run { overflow: clip; overflow-clip-margin: 0; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .run:global([data-drag]) { cursor: grabbing; }
+  .track { display: flex; width: max-content; animation: run 46s linear infinite; }
+  @keyframes run { to { transform: translate3d(-33.3333%, 0, 0); } }
+  ul { display: flex; align-items: center; gap: clamp(2.5rem, 5vw, 5rem); padding-right: clamp(2.5rem, 5vw, 5rem); }
+  li { flex: none; }
+  li > * { position: relative; display: grid; place-items: center; height: 8.25rem; padding-bottom: 1.25rem; text-decoration: none; cursor: inherit; transition: opacity 260ms ease; }
+  li > a { cursor: pointer; } .run:global([data-drag]) a { cursor: grabbing; }
+  img { height: var(--h); width: auto; max-width: none; transition: transform 380ms var(--ease); }
+  em { position: absolute; bottom: .55rem; left: 50%; display: flex; align-items: center; gap: .5rem; white-space: nowrap; font-style: normal; font-size: .9375rem; font-weight: 600; opacity: 0; transform: translate(-50%, -8px); transition: opacity 180ms ease, transform 320ms var(--ease); pointer-events: none; }
+  em::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--signal); }
+  a:focus-visible { outline-offset: -4px; border-radius: 14px; }
+  a:focus-visible em { opacity: 1; transform: translate(-50%, 0); }
+  @media (hover: hover) and (pointer: fine) {
+    .big:has(li > :hover) li > :not(:hover) { opacity: .28; }
+    .big li > :hover img { transform: translateY(-5px) scale(1.14); }
+    .big li > :hover em { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .small { width: min(100%, 31rem); }
+  .small .track { animation-duration: 34s; }
+  .small ul { gap: 1.75rem; padding-right: 1.75rem; }
+  .small li > * { height: 2.75rem; padding: 0; } .small img { height: calc(var(--h) * .46); }
+  @media (max-width: 900px) { .big li > * { height: 7rem; } .big img { height: calc(var(--h) * .84); } .small { width: 100%; } .small li > * { height: 2rem; } .small img { height: calc(var(--h) * .42); } }
+  /* No movement wanted: the whole list is set out at once. */
+  @media (prefers-reduced-motion: reduce) {
+    .run { mask-image: none; cursor: auto; } .track { animation: none; width: auto; } .track ul { flex-wrap: wrap; } .big { padding-inline: var(--gut); } .track ul:not(:first-child) { display: none; }
+    .small .track ul { gap: .25rem 1.25rem; }
+  }
+</style>
+<script>import '@/scripts/logos';</script>
