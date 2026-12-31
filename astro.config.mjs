@@ -17,7 +17,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     inlineScripts(),
-    sitemap({ filter: (page) => !/\/(investors|login|404|thank-you)\/?$/.test(page) }),
+    sitemap({ filter: (page) => !/\/(investors|login|404|thank-you)\/?$|\/products(\/|$)/.test(page) }),
   ],
   vite: {
     define: { __TINT__: JSON.stringify(tint) },

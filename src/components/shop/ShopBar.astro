@@ -1,0 +1,20 @@
+---
+/** Across every page of the sample catalogue: what this is, and the two lists a visitor builds. */
+interface Props { here?: 'catalog' | 'compare' | 'quote' }
+const { here } = Astro.props;
+---
+<div class="bar on-steel"><div class="wrap">
+  <p class="note"><b>Sample catalog, not for sale.</b> Products, brands and figures are made up to show the layout.</p>
+  <nav aria-label="Products"><a href="/products" aria-current={here === 'catalog' ? 'page' : undefined}>Catalog</a><a href="/products/compare" aria-current={here === 'compare' ? 'page' : undefined}>Compare <span data-n-compare>0</span></a><a href="/products/quote" aria-current={here === 'quote' ? 'page' : undefined}>Quote list <span data-n-quote>0</span></a></nav>
+</div></div>
+<style>
+  .bar { padding: 6.25rem 0 .75rem; } .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; }
+  .note { max-width: none; font-size: .9375rem; } .note b { font-weight: 640; }
+  nav { display: flex; gap: .25rem; margin-inline: -.9rem; }
+  a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .9rem; border-radius: 99px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color 150ms ease; }
+  a[aria-current] { background: var(--paper); }
+  span { min-width: 1.6em; padding: .05em .45em; border-radius: 99px; background: var(--line); font-size: .875rem; text-align: center; font-variant-numeric: tabular-nums; } span:global([data-some]) { background: var(--signal); }
+  @media (hover: hover) { a:hover { background: var(--paper); } }
+  @media (max-width: 700px) { .bar { padding-top: 5.5rem; } nav { margin-inline: -.6rem; } a { padding: 0 .6rem; } } @media (max-width: 380px) { nav { flex-wrap: wrap; gap: 0; } a { font-size: .9375rem; gap: .35rem; } }
+  @media print { .bar { padding: 0 0 .5rem; background: none; } nav { display: none; } }
+</style>

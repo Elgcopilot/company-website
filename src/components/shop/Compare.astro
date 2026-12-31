@@ -1,0 +1,31 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ShopBar from './ShopBar.astro';
+import { drawing } from '@/scripts/drawing';
+import { PRODUCTS, ipText, partNumber, sheet, supplyText } from '@/data/products';
+const data = JSON.stringify(PRODUCTS.map((p) => ({
+  slug: p.slug, name: p.name, pn: partNumber(p), type: p.type, svg: drawing(p.draw),
+  rows: [['At a glance', [[p.cat === 'Boards' ? 'Processor' : 'Range', p.main], ['Signal or connection', p.io.join(', ')], ['Supply', supplyText(p)], ['Protection', ipText(p)]]], ...sheet(p)],
+}))).replace(/</g, '\\u003c');
+---
+<Layout dock={false} noindex title="Compare Products (sample) | ELG" description="Compare up to four sample products side by side.">
+  <ShopBar here="compare" />
+  <section class="on-mist page"><div class="wrap">
+    <div class="head2"><h1 class="t-l">Compare</h1><label class="diff" data-diff-box hidden><input type="checkbox" data-diff /><span>Show only what differs</span></label></div>
+    <div class="scroll" data-compare-out tabindex="0" role="region" aria-label="Comparison"></div>
+    <div class="none" data-compare-none hidden><h2 class="t-m">Nothing to compare yet.</h2><p class="lede">Tick Compare on two to four products in the catalog. Their specifications line up here.</p><a class="btn btn-signal" href="/products">Open the catalog</a></div>
+  </div></section>
+  <script type="application/json" data-compare-data set:html={data} />
+</Layout>
+<script>import '@/scripts/shop';</script>
+<style>
+  .page { padding-block: 2.5rem clamp(5rem, 9vw, 9rem); min-height: 70svh; } .head2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; } .diff { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; } .diff input { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); }
+  .scroll { overflow: auto; max-height: calc(100svh - 7rem); border-radius: 18px; background: var(--paper); } .scroll:empty { display: none; }
+  .scroll :global(table) { border-collapse: separate; border-spacing: 0; width: 100%; line-height: 1.4; } .scroll :global(:is(th, td)) { min-width: 13.5rem; width: 24%; padding: .7rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); font-weight: 560; }
+  .scroll :global(tbody th) { position: sticky; left: 0; z-index: 1; min-width: 11rem; width: 14rem; font-weight: 400; color: var(--ink-2); background: var(--paper); }
+  .scroll :global(thead :is(th, td)) { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1.5px solid var(--edge); vertical-align: bottom; } .scroll :global(thead td) { left: 0; z-index: 3; color: var(--ink-2); font-weight: 400; min-width: 11rem; }
+  .scroll :global(thead svg) { width: 100%; max-width: 10rem; max-height: 5.5rem; margin-bottom: .6rem; } .scroll :global(thead a) { display: block; font-weight: 640; line-height: 1.25; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .2em; } .scroll :global(thead button) { margin-top: .25rem; padding: .5rem 0; border: 0; background: none; font-size: .9375rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: .2em; }
+  .scroll :global(tr.g th) { position: sticky; left: 0; padding-top: 1.5rem; font-size: 1.125rem; font-weight: 640; color: var(--ink); } .scroll :global(td.blank) { color: var(--ink-2); font-weight: 400; } .scroll :global(tr.same td) { font-weight: 400; color: var(--ink-2); } .scroll:global([data-only]) :global(tr.same) { display: none; }
+  .none { display: grid; gap: 1.1rem; justify-items: start; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 18px; background: var(--paper); }
+  @media (max-width: 700px) { .scroll :global(:is(th, td)) { min-width: 10.5rem; padding: .6rem .75rem; } .scroll :global(tbody th), .scroll :global(thead td) { min-width: 7.5rem; width: 7.5rem; font-size: .9375rem; } .scroll :global(thead svg) { max-height: 4rem; } }
+</style>

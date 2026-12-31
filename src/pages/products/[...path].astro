@@ -1,0 +1,16 @@
+---
+import { SHOW_DRAFTS } from '@/data/insights';
+import { PRODUCTS, type Product } from '@/data/products';
+import Catalog from '@/components/shop/Catalog.astro';
+import Detail from '@/components/shop/Detail.astro';
+import Compare from '@/components/shop/Compare.astro';
+import Quote from '@/components/shop/Quote.astro';
+
+// A sample section: built on previews and in development only, so no page of it can reach the live site.
+export function getStaticPaths() {
+  if (!SHOW_DRAFTS) return [];
+  return [undefined, 'compare', 'quote', ...PRODUCTS.map((p) => p.slug)].map((path) => ({ params: { path }, props: { product: PRODUCTS.find((p) => p.slug === path) } }));
+}
+const { path } = Astro.params, { product } = Astro.props as { product?: Product };
+---
+{product ? <Detail product={product} /> : path === 'compare' ? <Compare /> : path === 'quote' ? <Quote /> : <Catalog />}

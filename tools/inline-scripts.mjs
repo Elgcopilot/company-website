@@ -1,4 +1,4 @@
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -47,6 +47,9 @@ export default () => ({
       for (const k of kept) await walk(k);
       const twice = [...seen].filter((f) => inlined.has(f) && !/\/shared\./.test(f));
       if (twice.length) throw new Error(`These scripts are inside the pages and also loaded later: ${twice.join(', ')}`);
+      // Page scripts no page asks for any more: now inside the pages, or belonging to pages this build leaves out.
+      const pages = (await Promise.all((await readdir(root, { recursive: true })).filter((f) => f.endsWith('.html')).map((f) => readFile(join(root, f), 'utf8')))).join('');
+      for (const f of await readdir(join(root, '_astro'))) if (/^hoisted\..+\.js$/.test(f) && !seen.has(`/_astro/${f}`) && !pages.includes(f)) await unlink(join(root, '_astro', f));
       logger.info(`${made.size} script sets put inside the pages`);
     },
   },

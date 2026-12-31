@@ -1,0 +1,123 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ShopBar from './ShopBar.astro';
+import { drawing } from '@/scripts/drawing';
+import { PRODUCTS, ipText, partNumber, sheet, supplyText, tempText, type Product } from '@/data/products';
+
+interface Props { product: Product }
+const { product: p } = Astro.props;
+const board = p.cat === 'Boards', specs = sheet(p), count = specs.reduce((n, [, r]) => n + r.length, 0);
+const near = PRODUCTS.filter((x) => x !== p && x.cat === p.cat).map((x) => [x, x.io.filter((v) => p.io.includes(v)).length * 2 + x.use.filter((v) => p.use.includes(v)).length] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
+const facts = [[board ? 'Processor' : 'Range', p.main], [board ? 'Memory' : 'Accuracy', p.second], [board ? 'Connections' : 'Signal', p.io.join(', ')], ['Supply', supplyText(p)], ['Works at', tempText(p)], ['Protection', ipText(p)]];
+const parts = ['specs', 'order', 'wiring', 'fitting', 'files', 'similar'], names = ['Specifications', 'Part number', 'Wiring', 'Fitting', 'Downloads', 'Similar'];
+const data = JSON.stringify({ slug: p.slug, pn: p.pn, name: p.name, options: p.options, draw: p.draw }).replace(/</g, '\\u003c');
+---
+<Layout dock={false} noindex title={`${p.name} (sample) | ELG`} description={`Sample spec sheet. ${p.line}`}>
+  <ShopBar />
+  <div data-product>
+    <section class="on-mist lead"><div class="wrap">
+      <ol class="crumbs"><li><a href="/products">Catalog</a></li><li><a href={`/products?cat=${p.cat}`}>{p.cat}</a></li><li><a href={`/products?cat=${p.cat}&type=${encodeURIComponent(p.type)}`}>{p.type}</a></li></ol>
+      <div class="split">
+        <figure class="fig"><div data-drawing set:html={drawing(p.draw, true, `Dimension drawing of the ${p.name}`)} /><figcaption>Sizes in mm. Orange marks {board ? 'the connectors that go to the machine' : 'the end that meets what you measure'}.</figcaption></figure>
+        <div class="buy">
+          <h1 class="t-m">{p.name}</h1>
+          <p class="line">{p.line}</p>
+          <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <form class="opts" data-options>
+            {p.options.map((o, i) => <fieldset><legend>{o.label}</legend><div class="choices">{o.choices.map((c, j) => <label><input type="radio" name={`o${i}`} value={j} checked={j === 0} /><span>{c.label}</span></label>)}</div></fieldset>)}
+          </form>
+          <div class="pn"><div><span>Part number</span><output data-pn>{partNumber(p)}</output></div><button class="btn btn-line slim" type="button" data-copy>Copy</button></div>
+          <div class="add"><div class="qty"><button type="button" data-step="-1" aria-label="One fewer">−</button><input type="number" min="1" max="9999" value="1" inputmode="numeric" aria-label="Quantity" data-qty /><button type="button" data-step="1" aria-label="One more">+</button></div><button class="btn btn-signal" type="button" data-add>Add to quote list</button></div>
+          <p class="small soft">Sold by quote and pre-order. The quote gives the price, lead time and minimum order.</p>
+          <label class="cmp"><input type="checkbox" data-compare={p.slug} /><span>Compare with other products</span></label>
+        </div>
+      </div>
+    </div></section>
+
+    <nav class="jump" aria-label="On this page"><div class="wrap">{parts.map((id, i) => <a href={`#${id}`}>{names[i]}</a>)}</div></nav>
+
+    <section class="on-paper block" id="specs"><div class="wrap">
+      <div class="head2"><h2 class="t-m">Specifications</h2><label class="spec-find"><span class="sr">Find a specification</span><input type="search" placeholder={`Find in ${count} specifications`} data-spec-find autocomplete="off" /></label></div>
+      <p class="sr" aria-live="polite" data-spec-count></p>
+      <div class="groups" data-groups>{specs.map(([g, rows]) => <table><caption>{g}</caption><tbody>{rows.map(([k, v]) => <tr><th scope="row">{k}</th><td data-spec={k}>{v}</td></tr>)}</tbody></table>)}</div>
+      <p class="empty" data-spec-none hidden>No specification matches that. <a class="link" href="/contact#brief">Ask an engineer</a>.</p>
+    </div></section>
+
+    <section class="on-steel block" id="order"><div class="wrap">
+      <h2 class="t-m">How the part number is built</h2>
+      <p class="soft">Pick a code in any column. The specifications, drawing and part number follow.</p>
+      <div class="build" style={`--n:${p.options.length + 1}`}>
+        <div class="col"><b class="code">{p.pn}</b><p>Series</p><ul><li><span class="fixed"><b>{p.pn}</b>{p.type}</span></li></ul></div>
+        {p.options.map((o, i) => <div class="col"><b class="code" data-code={i}>{o.choices[0].code}</b><p id={`c${i}`}>{o.label}</p><ul aria-labelledby={`c${i}`}>{o.choices.map((c, j) => <li><button type="button" data-set-option={i} data-value={j} aria-pressed={j ? 'false' : 'true'}><b>{c.code}</b>{c.label}</button></li>)}</ul></div>)}
+      </div>
+    </div></section>
+
+    <section class="on-paper block" id="wiring"><div class="wrap two">
+      <h2 class="t-m">Wiring</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label={p.pins.title}><table class="grid"><caption>{p.pins.title}</caption><thead><tr>{p.pins.head.map((h) => <th scope="col">{h}</th>)}</tr></thead><tbody>{p.pins.rows.map((r) => <tr>{r.map((c, i) => (i ? <td>{c}</td> : <th scope="row">{c}</th>))}</tr>)}</tbody></table></div>
+    </div></section>
+
+    <section class="on-paper block tight" id="fitting"><div class="wrap two">
+      <h2 class="t-m">Fitting</h2>
+      <div class="pair"><div><h3 class="t-s">Before you install it</h3><ul class="dots">{p.fit.map((t) => <li>{t}</li>)}</ul></div><div><h3 class="t-s">In the box</h3><ul class="dots">{p.box.map((t) => <li>{t}</li>)}</ul></div></div>
+    </div></section>
+
+    <section class="on-paper block tight" id="files"><div class="wrap two">
+      <h2 class="t-m">Downloads</h2>
+      <ul class="files">
+        <li><div><b>Spec sheet</b><span>PDF, for the options you chose</span></div><button class="btn btn-line slim" type="button" data-print>Print or save</button></li>
+        <li><div><b>Specifications table</b><span>CSV, opens in Excel</span></div><button class="btn btn-line slim" type="button" data-csv>Download</button></li>
+        <li><div><b>Dimension drawing</b><span>SVG, sizes in mm</span></div><button class="btn btn-line slim" type="button" data-svg>Download</button></li>
+        <li><div><b>3D model</b><span>STEP file, added with real products</span></div></li>
+      </ul>
+    </div></section>
+
+    <section class="on-mist block" id="similar"><div class="wrap">
+      <div class="head2"><h2 class="t-m">Similar products</h2><button class="btn btn-line slim" type="button" data-compare-all={[p, ...near].map((x) => x.slug).join()}>Compare all {near.length + 1}</button></div>
+      <ul class="near">{near.map((x) => <li><a href={`/products/${x.slug}`}><span set:html={drawing(x.draw)} /><b>{x.name}</b><small>{x.main}</small><small>{x.io.join(', ')}</small></a></li>)}</ul>
+      <p class="ask">Not sure it fits? <a class="link" href="/contact#brief">Describe the machine to an engineer</a>.</p>
+    </div></section>
+  </div>
+  <div class="stick" data-stick><div><b data-pn>{partNumber(p)}</b><span>{p.type}</span></div><button class="btn btn-signal slim" type="button" data-add>Add to quote list</button></div>
+  <div class="toast" role="status" data-toast hidden></div>
+  <script type="application/json" data-product-data set:html={data} />
+</Layout>
+<script>import '@/scripts/shop';</script>
+<style>
+  .lead { padding-block: 1.25rem clamp(2.5rem, 5vw, 4rem); } .lead .wrap { display: grid; gap: 1.25rem; } .slim { min-height: 2.75rem; padding: .5rem 1.1rem; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
+  .fig { position: sticky; top: 5.75rem; padding: clamp(.75rem, 2vw, 1.75rem); border-radius: 20px; background: var(--paper); } .fig :global(svg) { width: 100%; height: auto; } .fig figcaption { margin-top: .75rem; font-size: .9375rem; color: var(--ink-2); }
+  .buy { display: grid; gap: 1.1rem; } .line { font-size: 1.125rem; color: var(--ink-2); }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; border-block: 1.5px solid var(--line); padding-block: .5rem; } .facts > div { padding: .5rem 0; } .facts dt { font-size: .9375rem; color: var(--ink-2); } .facts dd { margin: 0; font-weight: 600; line-height: 1.35; }
+  .opts { display: grid; gap: 1rem; } .opts fieldset { border: 0; padding: 0; min-width: 0; } .opts legend { font-weight: 640; } .opts .choices { margin-top: .5rem; } .opts .choices span { border-radius: 12px; min-height: 2.75rem; padding: .4rem .9rem; } .opts .choices input:not(:checked) + span { background: var(--paper); }
+  .pn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .9rem 1.1rem; border-radius: 14px; background: var(--steel); } .pn > div { min-width: 0; } .pn span { display: block; font-size: .9375rem; color: var(--ink-2); } .pn output { font-size: 1.375rem; font-weight: 640; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .add { display: flex; flex-wrap: wrap; gap: .75rem; } .add .btn { flex: 1 1 12rem; }
+  .qty { display: flex; border: 1.5px solid var(--edge); border-radius: 99px; background: var(--paper); overflow: hidden; } .qty button { width: 3rem; border: 0; background: none; font-size: 1.375rem; } .qty input { width: 3.5rem; border: 0; background: none; text-align: center; font-weight: 600; appearance: textfield; } .qty input::-webkit-inner-spin-button { display: none; }
+  .cmp { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-weight: 560; cursor: pointer; } .cmp input { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); }
+
+  .jump { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1.5px solid var(--line); } .jump .wrap { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; } .jump a { flex: none; padding: 1rem .9rem; font-weight: 600; text-decoration: none; box-shadow: inset 0 -3px 0 transparent; transition: box-shadow 150ms ease; } .jump a:first-child { margin-left: -.9rem; } .jump a:global([aria-current]) { box-shadow: inset 0 -3px 0 var(--signal); }
+  .block { padding-block: clamp(2.5rem, 5vw, 4.5rem); scroll-margin-top: 3.6rem; } .block.tight { padding-top: 0; } .head2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.75rem; }
+  .spec-find { flex: 0 1 22rem; } .spec-find input { width: 100%; min-height: 3rem; padding: 0 1.1rem; border: 1.5px solid var(--edge); border-radius: 14px; background: var(--paper); } .spec-find input::placeholder { color: var(--ink-2); }
+  .groups { columns: 2; column-gap: clamp(2rem, 4vw, 4rem); } .groups:global([data-searching]) { columns: 1; max-width: 52rem; } .groups table { width: 100%; margin-bottom: 2.25rem; border-collapse: collapse; break-inside: avoid; font-size: 1rem; line-height: 1.4; }
+  caption { padding-bottom: .6rem; text-align: left; font-weight: 620; font-size: 1.1875rem; letter-spacing: -.015em; } .groups tr { border-top: 1px solid var(--line); } .groups th { width: 42%; padding: .6rem 1rem .6rem 0; text-align: left; font-weight: 400; color: var(--ink-2); vertical-align: top; } .groups td { padding: .6rem 0; font-weight: 560; }
+  td:global([data-changed]) { animation: changed 1.6s ease; } @keyframes changed { 0%, 40% { background: #ffd9cd; } }
+
+  .build { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .75rem; margin-top: 1.75rem; } .col { padding: 1.1rem; border-radius: 18px; background: var(--paper); } .code { display: block; font-size: clamp(1.75rem, 3.2vw, 2.75rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; } .col > p { margin-block: .25rem .9rem; color: var(--ink-2); }
+  .col ul { display: grid; gap: .35rem; } .col :is(button, .fixed) { display: grid; grid-template-columns: 3.1rem 1fr; gap: .5rem; align-items: center; width: 100%; min-height: 2.75rem; padding: .5rem .75rem; border: 1.5px solid var(--line); border-radius: 12px; background: none; text-align: left; line-height: 1.25; transition: background-color 150ms ease, border-color 150ms ease; } .col :is(button, .fixed) b { font-weight: 640; } .col [aria-pressed='true'], .fixed { border-color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--ink); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 1.25rem 3rem; align-items: start; } .scroll { overflow-x: auto; } .grid { width: 100%; min-width: 30rem; border-collapse: collapse; line-height: 1.4; } .grid :is(th, td) { padding: .7rem 1rem .7rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; } .grid thead th { font-weight: 400; color: var(--ink-2); } .grid tbody th { font-weight: 640; } .grid td:nth-child(3) { font-weight: 560; }
+  .pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem 3rem; } .dots { display: grid; gap: .6rem; margin-top: .9rem; } .dots li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .dots li::before { content: ''; width: 9px; height: 9px; margin-top: .58em; border-radius: 50%; background: var(--signal); }
+  .files li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; padding-block: .6rem; border-top: 1px solid var(--line); } .files b { display: block; font-weight: 620; } .files span { color: var(--ink-2); font-size: .9375rem; } .files .btn { flex: none; min-width: 8.75rem; }
+  .near { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .near a { display: grid; gap: .25rem; height: 100%; align-content: start; padding: 1.1rem; border-radius: 18px; background: var(--paper); text-decoration: none; } .near span { padding: .5rem; } .near span :global(svg) { width: 100%; max-height: 9rem; } .near b { font-weight: 620; line-height: 1.25; } .near small { font-size: .9375rem; color: var(--ink-2); } @media (hover: hover) { .near a:hover b { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .2em; } } .ask { margin-top: 1.75rem; }
+
+  .stick { display: none; } .toast { position: fixed; z-index: 60; inset: auto 0 max(16px, env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 32px); margin-inline: auto; padding: .85rem 1.25rem; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 560; box-shadow: 0 18px 44px -16px rgb(20 24 29 / .6); animation: pop 260ms var(--ease); } .toast :global(a) { margin-left: .75rem; font-weight: 640; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .25em; } @keyframes pop { from { opacity: 0; transform: translateY(12px); } }
+  @media (max-width: 1000px) { .build { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: minmax(0, 1fr); } .fig { position: static; } .groups { columns: 1; }
+    .stick { position: fixed; z-index: 34; inset: auto 8px max(8px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .5rem .5rem 1.1rem; border-radius: 20px; background: rgb(255 255 255 / .94); backdrop-filter: blur(16px); box-shadow: 0 12px 34px -10px rgb(20 24 29 / .4); transform: translateY(calc(100% + 24px)); visibility: hidden; transition: transform 300ms var(--ease), visibility 0s 300ms; } .stick:global([data-on]) { transform: none; visibility: visible; transition-delay: 0s; } .stick b { display: block; line-height: 1.2; overflow-wrap: anywhere; } .stick span { font-size: .875rem; color: var(--ink-2); } .stick .btn { flex: none; } .toast { bottom: 5.5rem; }
+  }
+  @media (max-width: 560px) { .fig { margin-inline: calc(var(--gut) * -.5); padding: .5rem; } .fig figcaption { padding: 0 .5rem .5rem; } .groups th { width: 44%; } .build { grid-template-columns: minmax(0, 1fr); } .pair, .near { grid-template-columns: minmax(0, 1fr); } .near span { display: none; } .spec-find { flex: 1 1 100%; } }
+  @media print {
+    :global(:is(.head, .foot, .skip, .index, [data-cookie], [data-tint])) { display: none !important; } .jump, .opts, .add, .cmp, .stick, .toast, .crumbs, #order, #files, #similar, .spec-find, .pn button, .buy .small { display: none !important; }
+    .split { grid-template-columns: 1fr 1fr; } .fig { position: static; padding: 0; } .block, .lead { padding-block: .75rem; background: none !important; } .groups { columns: 2; font-size: 10pt; } .groups table { font-size: 9.5pt; margin-bottom: 1rem; } .groups :is(th, td) { padding-block: .25rem; } .two { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ShopBar from './ShopBar.astro';
+import { drawing } from '@/scripts/drawing';
+import { PRODUCTS } from '@/data/products';
+const data = JSON.stringify(PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, pn: p.pn, options: p.options.map((o) => ({ label: o.label, choices: o.choices.map((c) => ({ code: c.code, label: c.label })) })), svg: drawing(p.draw) }))).replace(/</g, '\\u003c');
+---
+<Layout dock={false} noindex title="Quote List (sample) | ELG" description="Review a sample quote or pre-order request.">
+  <ShopBar here="quote" />
+  <section class="on-mist page"><div class="wrap">
+    <h1 class="t-l">Quote list</h1>
+    <div class="none" data-quote-none hidden><h2 class="t-m">Your list is empty.</h2><p class="lede">Open a product, choose its options and add it. One request can hold as many products as you need.</p><a class="btn btn-signal" href="/products">Open the catalog</a></div>
+    <div class="split" data-quote-full hidden>
+      <div><ul class="lines" data-lines></ul><div class="under"><p data-total aria-live="polite"></p><button class="btn btn-line slim" type="button" data-copy-list>Copy the list</button></div></div>
+      <form class="form" data-quote-form novalidate>
+        <fieldset><legend>What do you need?</legend><div class="choices">{['Quote', 'Pre-order', 'One unit to test'].map((v, i) => <label><input type="radio" name="ask" value={v} checked={!i} /><span>{v}</span></label>)}</div></fieldset>
+        <label>Your name<input name="name" required autocomplete="name" /></label>
+        <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+        <label>Company <span class="opt">(optional)</span><input name="company" autocomplete="organization" /></label>
+        <label>Needed by <span class="opt">(optional)</span><input name="when" type="date" /></label>
+        <label>What is it for? <span class="opt">(optional)</span><textarea name="notes" rows="3" placeholder="The machine, the site, anything unusual"></textarea></label>
+        <p class="err" role="alert" data-quote-err hidden></p>
+        <button class="btn btn-signal" type="submit">Request a quote</button>
+        <p class="small soft">Sample page: nothing is sent. You will see the message ELG would receive.</p>
+      </form>
+    </div>
+    <div class="done" data-quote-done hidden tabindex="-1"><h2 class="t-m">Nothing was sent. This is the message ELG would receive.</h2><pre data-message></pre><button class="btn btn-line" type="button" data-quote-back>Back to the list</button></div>
+  </div></section>
+  <script type="application/json" data-quote-data set:html={data} />
+</Layout>
+<script>import '@/scripts/shop';</script>
+<style>
+  .page { padding-block: 2.5rem clamp(5rem, 9vw, 9rem); min-height: 70svh; } h1 { margin-bottom: 1.75rem; } .slim { min-height: 2.75rem; padding: .5rem 1.1rem; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); align-items: start; } .form { padding: clamp(1.1rem, 2.5vw, 2rem); border-radius: 20px; background: var(--paper); }
+  .lines :global(li) { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: .5rem 1.25rem; align-items: center; padding: 1rem; margin-bottom: .75rem; border-radius: 18px; background: var(--paper); } .lines :global(li a) { font-weight: 640; line-height: 1.25; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .2em; } .lines :global(li b) { display: block; margin-top: .3rem; font-weight: 600; overflow-wrap: anywhere; } .lines :global(li small) { display: block; font-size: .9375rem; line-height: 1.4; color: var(--ink-2); }
+  .lines :global(.end) { display: grid; justify-items: end; gap: .25rem; } .lines :global(input) { width: 5.5rem; min-height: 2.75rem; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--paper); text-align: center; font-weight: 600; } .lines :global(button) { min-height: 2.75rem; border: 0; background: none; font-size: .9375rem; text-decoration: underline; text-underline-offset: .2em; }
+  .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1rem; } .under p { font-weight: 640; }
+  .err { padding: .85rem 1rem; border-radius: 14px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; }
+  .none, .done { display: grid; gap: 1.1rem; justify-items: start; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 18px; background: var(--paper); outline: none; } pre { width: 100%; padding: 1.25rem; border-radius: 14px; background: var(--mist); font: inherit; white-space: pre-wrap; }
+  @media (max-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 560px) { .lines :global(li) { grid-template-columns: 4.5rem minmax(0, 1fr); } .lines :global(.end) { grid-column: 1 / -1; display: flex; justify-content: space-between; } .form .btn { width: 100%; } }
+</style>
