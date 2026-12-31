@@ -36,7 +36,7 @@ export const POWDER = /* glsl */ `
     return min(mix(deep, lit, light) + grain*.1, vec3(.95));
   }
   /** The wing colour runs into the tail grain by grain. y in mark units. */
-  float tail(float y, float s){ return step(fract(s*13.1) + .001, smoothstep(80., 104., y)); }
+  float tail(float y, float s){ return step(fract(s*13.1) + .001, smoothstep(78., 104., y)); }
 `;
 
 /** Surface directions for the flat bird mark, read from its blurred silhouette as if it were a rounded body. */
