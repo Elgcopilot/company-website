@@ -5,7 +5,7 @@ import { PRIVACY } from '@/data/privacy';
 import { SHOW_DRAFTS } from '@/data/insights';
 import { breadcrumbs } from '@/data/seo';
 if (!SHOW_DRAFTS && (PRIVACY.draft || !PRIVACY.retention)) throw new Error('Privacy notice: still a draft. A lawyer must check it and src/data/privacy.ts must have a retention period before the site goes live.');
-const keepEn = PRIVACY.retention ?? '[retention period: ELG to confirm]', keepTh = PRIVACY.retention ?? '[ระยะเวลาเก็บ: รอ ELG ยืนยัน]';
+const keepEn = PRIVACY.retention?.en ?? '[retention period: ELG to confirm]', keepTh = PRIVACY.retention?.th ?? '[ระยะเวลาเก็บ: รอ ELG ยืนยัน]';
 const mail = PRIVACY.contact;
 ---
 <Layout dock={false} noindex={PRIVACY.draft} title="Privacy Notice | Embedded Linux Group" description="What personal data Embedded Linux Group collects when you contact us, why we use it, how long we keep it, who sees it, and how to use your rights." jsonLd={[breadcrumbs([['Privacy notice', '/privacy']])]}>

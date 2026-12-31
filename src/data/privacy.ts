@@ -4,8 +4,8 @@
  */
 export const PRIVACY = {
   draft: true,
-  /** e.g. '24 months'. How long enquiries that do not become a project are kept. */
-  retention: null as string | null,
+  /** How long enquiries that do not become a project are kept, in English and Thai. */
+  retention: { en: '24 months', th: '24 เดือน' } as { en: string; th: string } | null,
   /** The mailbox exists; the owner still has to confirm someone reads it. */
   contact: 'privacy@embeddedlinuxgroup.com',
   updated: '31 December 2026',
