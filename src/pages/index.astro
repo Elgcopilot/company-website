@@ -29,8 +29,10 @@ const SHOW = [
   { slug: 'bee-sync-zigbee-gateway', client: 'Bee-Sync', photo: 1, line: 'Designed, manufactured and on sale on Amazon and Shopee.' },
 ];
 const rest = cases.filter((c) => !SHOW.some((s) => s.slug === c.slug)).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
+// No file: the name shows as text. ISUZU Challenge Thailand is waiting for its
+// official logo; add it to public/images/clients and put the name and size here.
 const LOGOS = [
-  ['isuzu.png', 'ISUZU', 691, 120], ['lg.png', 'LG', 270, 120], ['toyota-gazoo-racing-thailand.png', 'Toyota Gazoo Racing Thailand', 818, 277], ['arto.png', 'arto', 360, 120], ['pt.png', 'PT Maxnitron Racing Series', 572, 120],
+  [null, 'ISUZU Challenge Thailand', 0, 0], ['lg.png', 'LG', 270, 120], ['toyota-gazoo-racing-thailand.png', 'Toyota Gazoo Racing Thailand', 818, 277], ['arto.png', 'arto', 360, 120], ['pt.png', 'PT Maxnitron Racing Series', 572, 120],
   ['tera.png', 'Tera', 360, 120], ['burapha-university.png', 'Burapha University', 360, 120], ['kmitl-160.png', 'KMITL', 160, 160],
 ] as const;
 const STEPS = [
@@ -95,7 +97,7 @@ const STEPS = [
     <div class="wrap work-head">
       <h2 class="t-l">Running today, not on a slide.</h2>
       <ul class="logos" aria-label="Clients and partners">
-        {LOGOS.map(([f, name, w, h]) => <li><img src={`/images/clients/${f}`} alt={name} width={w} height={h} loading="lazy" /></li>)}
+        {LOGOS.map(([f, name, w, h]) => <li>{f ? <img src={`/images/clients/${f}`} alt={name} width={w} height={h} loading="lazy" /> : <span>{name}</span>}</li>)}
       </ul>
     </div>
     <div class="deck">
@@ -214,6 +216,7 @@ const STEPS = [
   .work-head { display: grid; gap: 2.5rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
   .logos { display: grid; grid-template-columns: repeat(8, auto); justify-content: space-between; align-items: center; gap: 1.5rem clamp(1rem, 2.6vw, 3rem); }
   .logos img { height: 44px; width: auto; max-width: min(130px, 9.4vw); object-fit: contain; mix-blend-mode: multiply; } .logos img[alt='arto'] { height: 32px; } .logos img[alt^='Toyota'] { height: 52px; mix-blend-mode: normal; }
+  .logos span { display: block; width: min-content; min-width: 8.2em; font-size: clamp(.875rem, 1.15vw, 1.0625rem); font-weight: 680; line-height: 1.12; letter-spacing: -.02em; }
   .deck { padding-inline: 12px; }
   .plate { position: sticky; top: calc(12px + var(--i) * 10px); margin-bottom: 12px; }
   .plate-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: min(calc(100svh - 64px), 52rem); border-radius: var(--round); overflow: hidden; background: var(--paper); text-decoration: none; transform-origin: 50% 0; box-shadow: 0 -1px 0 var(--line), 0 -24px 48px -32px rgb(20 24 29 / .3); will-change: transform; }
@@ -269,7 +272,7 @@ const STEPS = [
     .beat:not(.hero) { align-items: end; min-height: 108svh; padding-bottom: 7rem; }
     .say { max-width: none; padding: 1.35rem; border-radius: var(--round); background: rgb(255 255 255 / .92); gap: .8rem; }
     .pads { display: none; }
-    .logos { grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 1.5rem 1rem; } .logos img { height: 34px; max-width: 100%; } .logos img[alt='arto'] { height: 24px; } .logos img[alt^='Toyota'] { height: 38px; }
+    .logos { grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 1.5rem 1rem; } .logos img { height: 34px; max-width: 100%; } .logos img[alt='arto'] { height: 24px; } .logos img[alt^='Toyota'] { height: 38px; } .logos span { width: auto; min-width: 0; font-size: .8125rem; text-align: center; overflow-wrap: normal; }
     .plate { position: static; } .plate-in { grid-template-columns: 1fr; min-height: 0; } .plate-pic { order: -1; aspect-ratio: 4/3; }
     .more, .picker, .faq-grid { grid-template-columns: 1fr; } .more li a { grid-template-columns: 1fr; } .more :global(.peek) { display: none; }
     .steps { grid-template-columns: 1fr; padding: 0; gap: 2.25rem; } .steps li { padding-left: 4.25rem; } .steps i { top: 0; } .steps li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 42px; bottom: -2.25rem; width: 4px; background: var(--signal); } .trace { display: none; }
