@@ -12,7 +12,9 @@ import { longDate } from '@/data/insights';
 import { ORG_ID, breadcrumbs, faqPage, url } from '@/data/seo';
 
 const { article } = Astro.props as { article: CollectionEntry<'insights'> };
-const d = article.data, { Content, headings } = await article.render();
+// The CTO's review page shows the article exactly as it will look once approved.
+const who = { name: 'Your name', role: 'Your role' };
+const d = process.env.REVIEW_PREVIEW === '1' ? { ...article.data, draft: false, author: who, reviewedBy: who } : article.data, { Content, headings } = await article.render();
 const solution = SOLUTIONS.find((s) => s.slug === d.solution);
 const cases = await getCollection('case-studies');
 const linked = d.cases.map((slug) => cases.find((c) => c.slug === slug));
@@ -34,7 +36,7 @@ const title = `${d.title} | ELG`.length <= 62 ? `${d.title} | ELG` : d.title;
   <section class:list={['top on-steel halftone', { 'after-bar': d.draft }]} style="--next: var(--paper)"><div class="wrap">
     <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/insights">Insights</a></li><li>{d.topic}</li></ol></nav>
     <h1 class="t-l"><span class="rise"><span>{d.title}</span></span></h1>
-    <p class="small soft fade" style="--d:1">{d.author ? `${d.author.name}, ${d.author.role}` : COMPANY.name} · <time datetime={iso(d.updatedAt ?? d.publishedAt)}>{d.updatedAt ? 'Updated ' : ''}{longDate(d.updatedAt ?? d.publishedAt)}</time>{d.reviewedBy && ` · Checked by ${d.reviewedBy.name}`}</p>
+    <p class="small soft fade" style="--d:1"><span data-by>{d.author ? `${d.author.name}, ${d.author.role}` : COMPANY.name}</span> · <time datetime={iso(d.updatedAt ?? d.publishedAt)}>{d.updatedAt ? 'Updated ' : ''}{longDate(d.updatedAt ?? d.publishedAt)}</time>{d.reviewedBy && <> · Checked by <span data-checked>{d.reviewedBy.name}</span></>}</p>
   </div></section>
 
   <section class="on-paper body"><div class="wrap cols">

@@ -11,13 +11,13 @@ const { pose } = Astro.props;
   <div class="live" data-live></div>
 </div>
 <script>
+  import { has3D } from '@/scripts/gpu';
   const el = document.querySelector<HTMLElement>('[data-stage]');
-  if (el && !(navigator as any).connection?.saveData) {
-    const go = () => import('@/scripts/device').then(({ Device, POSES }) => {
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm) return;
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches && has3D()) {
+    const go = () => import('@/scripts/device').then(async ({ Device, POSES }) => {
       const pose = POSES[el.dataset.stage!];
-      const d = new Device(el.querySelector('[data-live]')!, { pose });
-      d.place(0, 0); el.setAttribute('data-ready', '');
+      const d = await Device.create(el.querySelector('[data-live]')!, { pose });
+      d.place(0, 0); await d.start(); el.setAttribute('data-ready', '');
     }).catch(() => {});
     'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 200);
   }

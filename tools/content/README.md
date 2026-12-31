@@ -2,13 +2,17 @@
 
 แผนหัวข้อและรูทีน: https://claude.ai/artifact/44UnfbZVVaDyhQYEJmcrB5
 
-## เส้นทางของบทความหนึ่งชิ้น
-1. **ร่าง:** เพิ่มไฟล์ใน `src/content/insights/` ตั้ง `draft: true` และใส่สิ่งที่วิศวกรต้องยืนยันใน `checks`
-2. **ตรวจ:** ร่างเห็นได้เฉพาะพรีวิวบน Vercel มีกรอบ Draft และตั้ง noindex
-3. **อนุมัติ:** ใส่ `author`, `reviewedBy`, `approvedOn` ลบ `checks` ให้หมด แล้วเปลี่ยนเป็น `draft: false`
-4. **ขึ้นเว็บ:** merge เข้า main แล้วอัปโหลดตาม `tools/hostinger/README.md` เมื่อเจ้าของตกลงเท่านั้น
+หน้าตรวจของ CTO: https://claude.ai/artifact/AmWBgJV3f6BYWZTmT49c8H (โค้ดอยู่ที่ `review-page/index.html`)
 
-ถ้าข้ามข้อ 3 การ build จะหยุดพร้อมบอกว่าขาดอะไร
+## เส้นทางของบทความหนึ่งชิ้น
+1. **ร่าง:** เพิ่มไฟล์ใน `src/content/insights/` ตั้ง `draft: true` และเขียนข้อเท็จจริงที่ต้องยืนยันใน `checks` เป็นประโยคบอกเล่าที่ตอบได้ว่าถูกหรือไม่ถูก
+2. **ส่งตรวจ:** `node tools/content/review.mjs export <slug>` แล้วบันทึกผลลงฐานข้อมูลของหน้าตรวจที่ `articles/<slug>` พร้อม `sentAt`
+   จากนั้น `node tools/content/preview.mjs <slug> <โฟลเดอร์>` สร้างหน้าตัวอย่างที่เหมือนเว็บจริง เผยแพร่ไฟล์ใน `preview/` เข้า artifact เดิม แล้วใส่ชื่อไฟล์ที่ได้ในช่อง `preview` ของบทความ ถ้าเนื้อหาเปลี่ยน ต้องสร้างใหม่ เพราะหน้าตรวจไม่แสดงตัวอย่างที่ไม่ตรงฉบับ
+3. **CTO ตรวจ:** ยืนยันทุกข้อ ใส่ชื่อและตำแหน่ง แล้วกดอนุมัติ หรือขอให้แก้ไข ผลอยู่ที่ `reviews/<รหัสผู้ใช้>` ในช่องชื่อ slug
+4. **รับการอนุมัติ:** ใช้เฉพาะผลจากรหัสผู้ใช้ของ CTO ที่เจ้าของยืนยันแล้ว บันทึกเป็นไฟล์ JSON แล้วรัน `node tools/content/review.mjs approve <slug> <ไฟล์>` คำสั่งนี้จะไม่ทำงานถ้าบทความเปลี่ยนไปหลังตรวจ
+5. **ขึ้นเว็บ:** build, merge เข้า main, อัปโหลดตาม `tools/hostinger/README.md` แล้วตั้ง `status: published` และ `url` ในหน้าตรวจ
+
+การ build จะหยุดถ้าบทความที่ไม่ใช่ร่างขาดผู้เขียน ผู้ตรวจ วันที่อนุมัติ หรือยังมี `checks`
 
 ## สิ่งที่เกิดเองเมื่อเผยแพร่
 หน้า `/insights`, เมนู, ช่องค้นหา, sitemap, RSS (`/feed.xml`), `llms.txt`, structured data (TechArticle, FAQPage, Breadcrumb) และลิงก์ไปหน้าเคสและบริการ

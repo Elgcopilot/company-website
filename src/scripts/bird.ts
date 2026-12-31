@@ -1,5 +1,6 @@
 /** The ELG hummingbird, assembled from ink and signal dots, wings beating. */
 import * as THREE from 'three';
+import { pacer } from './gpu';
 import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 
 export function mountBird(host: HTMLElement) {
@@ -63,9 +64,10 @@ export function mountBird(host: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); host.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 1, 900), pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let on = false, raf = 0, last = 0, tx = 0, ty = 0, near = 0;
+  let on = false, raf = 0, last = 0, tx = 0, ty = 0, near = 0, sharp = 1;
+  const pace = pacer(() => { if (sharp > 0.6) { sharp -= 0.2; size(); } });
   const size = () => {
-    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const dpr = Math.min(devicePixelRatio, 1.75);
+    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const dpr = Math.min(devicePixelRatio, 1.75) * sharp;
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; mat.uniforms.scale.value = dpr;
     camera.position.z = w < 900 ? 330 : 262; const off = w < 900 ? 0 : -0.2; camera.setViewOffset(w, h, off * w, w < 900 ? h * 0.2 : 0, w, h); camera.updateProjectionMatrix();
     if (reduced) draw(1);
@@ -75,7 +77,7 @@ export function mountBird(host: HTMLElement) {
     pts.rotation.y = -0.3 + tx * 0.45; pts.rotation.x = ty * 0.35; renderer.render(scene, camera);
   };
   const loop = (now: number) => {
-    raf = 0; if (!on || document.hidden) return; const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+    raf = 0; if (!on || document.hidden) return; if (last) pace(now - last); const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
     const r = host.getBoundingClientRect(), goal = THREE.MathUtils.clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.75), 0, 1);
     near += (goal - near) * (1 - Math.exp(-dt * 3)); draw(now / 1000); raf = requestAnimationFrame(loop);
   };

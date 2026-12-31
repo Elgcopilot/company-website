@@ -20,10 +20,10 @@ sources:
 draft: true
 publishedAt: 2026-12-28
 checks:
-  - "ISUZU: is the sub-100 ms figure measured from sensor to screen, or only over the link? The article says it reaches the screen."
-  - "Do ELG units store readings on board and resend them after a dropout, on which projects?"
-  - "Which link and protocol does ELG use at the track (mobile, private radio, MQTT or other)?"
-  - "Is 25 Hz the rate for both CAN and GPS, or only one of them?"
+  - "On the ISUZU project, the sub-100 ms figure covers the whole path, from the car to the race-control screen, not only the radio link."
+  - "On the ISUZU project, both CAN bus and GPS data are captured at 25 Hz."
+  - "ELG telemetry units keep readings on board when the signal drops and send them once the link returns."
+  - "At the track, the data travels over a radio or mobile link, as the first paragraph says."
 ---
 import Flow from '@/components/Flow.astro';
 

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 import type { Device, Pose } from './device';
+import { breathe } from './gpu';
 
 type RGB = [number, number, number];
 const INK: RGB = [20, 24, 29], SIGNAL: RGB = [255, 75, 31], GREY: RGB = [120, 132, 144];
@@ -107,10 +108,11 @@ export class Dots {
 
   static async create(device: Device, count: number) {
     const img = new Image(); img.src = '/textures/dashboard.webp'; await img.decode();
-    return new Dots(device, count, img);
+    const b = bird(count); await breathe(); const car = scatter(carParts(), count, 0.4); await breathe();
+    const unit = scatter(Dots.shell(device), count, 0.42); await breathe(); const dash = Dots.dashboard(count, img); await breathe();
+    return new Dots(device, count, b, car, unit, dash);
   }
-  private constructor(private device: Device, count: number, img: HTMLImageElement) {
-    const b = bird(count), car = scatter(carParts(), count, 0.4), unit = scatter(this.shell(), count, 0.42), dash = this.dashboard(count, img);
+  private constructor(private device: Device, count: number, b: ReturnType<typeof bird>, car: Cloud, unit: Cloud, dash: Cloud) {
     const geo = new THREE.BufferGeometry(), seed = new Float32Array(count).map(() => Math.random());
     // read each shape in a random order, so no part of one always becomes the same part of the next
     geo.setAttribute('position', new THREE.BufferAttribute(b.p, 3));
@@ -158,13 +160,13 @@ export class Dots {
     const pts = new THREE.Points(geo, this.mat); pts.frustumCulled = false; pts.renderOrder = 5; device.root.add(pts); device.cloud = this;
   }
   /** The closed unit, read from the real 3D parts so dots and solid line up. */
-  private shell(): Part[] {
-    const { root, shell } = this.device; root.updateWorldMatrix(true, true); const inv = root.matrixWorld.clone().invert(), parts: Part[] = [];
+  private static shell(device: Device): Part[] {
+    const { root, shell } = device; root.updateWorldMatrix(true, true); const inv = root.matrixWorld.clone().invert(), parts: Part[] = [];
     shell.forEach((g) => g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh) return; const hot = (m.material as THREE.MeshStandardMaterial).color?.getHexString().startsWith('ff') && !(m.material as THREE.MeshStandardMaterial).color.equals(new THREE.Color('#fff')); parts.push({ geo: m.geometry, at: inv.clone().multiply(m.matrixWorld), weight: hot ? 2.5 : 1, paint: () => (hot ? SIGNAL : INK) }); }));
     return parts;
   }
   /** One dot per pixel block of the real dashboard, placed on the screen. */
-  private dashboard(count: number, img: HTMLImageElement): Cloud {
+  private static dashboard(count: number, img: HTMLImageElement): Cloud {
     const cols = Math.floor(Math.sqrt(count * (4.36 / 2.52))), rows = Math.floor(count / cols), el = document.createElement('canvas'); el.width = cols; el.height = rows;
     const c = el.getContext('2d')!; c.drawImage(img, 0, 0, cols, rows); const px = c.getImageData(0, 0, cols, rows).data, p = new Float32Array(count * 3), col = new Uint8Array(count * 4);
     const at = new THREE.Matrix4().compose(new THREE.Vector3(0, 2.37, 0.55), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.06, 0, 0)), new THREE.Vector3(1.08, 1.08, 1.08)), v = new THREE.Vector3(), order = Array.from({ length: cols * rows }, (_, i) => i).sort(() => Math.random() - 0.5);
@@ -175,7 +177,7 @@ export class Dots {
   settle() { this.born = 1; }
   update(p: Pose, time: number, dt: number, cut: number, pointer: { x: number; y: number }) {
     const u = this.mat.uniforms; this.born = Math.min(1, this.born + dt / 2.6);
-    u.time.value = time; u.shape.value = p.shape; u.born.value = this.born; u.cut.value = cut; u.dpr.value = Math.min(devicePixelRatio, 1.75); u.glass.value = THREE.MathUtils.smoothstep(p.shape, 2.84, 3) * p.screen;
+    u.time.value = time; u.shape.value = p.shape; u.born.value = this.born; u.cut.value = cut; u.dpr.value = Math.min(devicePixelRatio, 1.75) * this.device.sharp; u.glass.value = THREE.MathUtils.smoothstep(p.shape, 2.84, 3) * p.screen;
     u.aspect.value = this.device.camera.aspect; const over = pointer.x || pointer.y;
     (u.mouse.value as THREE.Vector2).set(over ? pointer.x * 2 : 9, over ? -pointer.y * 2 : 9);
   }
