@@ -8,9 +8,9 @@ export const BIRD_PATH = 'M83.30 120.12C82.52 119.36 82.12 118.80 81.88 118.13C8
  * keeps the traced shape. Draws in mark units.
  */
 export function drawBird(c: CanvasRenderingContext2D) {
-  // The traced line starts at the tip of the tail. Keep the part round the body, and close it with a shorter tip.
-  const body = BIRD_PATH.split('C').slice(15, 97).join('C');
-  c.fill(new Path2D(`M75.3 101.4C74 95.6 71.9 89.4 69.41 83.68C${body}C69.7 94.4 71.8 97.8 75.3 101.4Z`));
+  // The traced line starts at the tip of the tail. Keep the part round the body, and close it with a shorter, slimmer tip.
+  const body = BIRD_PATH.split('C').slice(15, 96).join('C');
+  c.fill(new Path2D(`M75.3 101.4C74 95.6 71.9 89.4 69.41 83.68C${body}C62.5 83.9 66.4 84.9 69 89C70.9 92 72.8 97 75.3 101.4Z`));
 }
 
 /** Wing hinge, in mark units: the line where the wing meets the back. */
@@ -21,7 +21,7 @@ export const isWing = (x: number, y: number) =>
 
 /**
  * How the body lives, shared by both bird scenes. Works in mark units (y down).
- * The head looks around from the neck, the tail trails behind in a soft wave,
+ * The head looks around from the neck, the tail sways only a little,
  * and the bend grows smoothly along the body so nothing moves as a rigid piece.
  */
 export const BIRD_LIFE = /* glsl */ `
@@ -33,11 +33,11 @@ export const BIRD_LIFE = /* glsl */ `
     q.xy = spin(q.xy, h*(.13*sin(t*1.15) + .05*sin(t*2.7 + 1.)));
     q.xz = spin(q.xz, h*.42*sin(t*.62 + .6));
     m = q + n;
-    // tail: a wave that travels to the tip and widens on the way
+    // tail: a small sway, widest at the tip
     float s = clamp((m.y - 74.)/48., 0., 1.);
     vec3 r = vec3(60., 74., 0.); q = m - r;
-    q.xy = spin(q.xy, s*(.2*sin(t*1.5 - s*2.4) + .06*sin(t*3.1 - s*4.)));
-    q.zy = spin(q.zy, s*.34*sin(t*1.05 - s*2. + .8));
+    q.xy = spin(q.xy, s*(.06*sin(t*1.5 - s*2.4) + .015*sin(t*3.1 - s*4.)));
+    q.zy = spin(q.zy, s*.1*sin(t*1.05 - s*2. + .8));
     m = q + r;
     // chest breathes a little
     float b = exp(-dot(m.xy - vec2(47., 68.), m.xy - vec2(47., 68.))/190.);

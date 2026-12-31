@@ -11,7 +11,7 @@ export const organization = {
   alternateName: COMPANY.shortName,
   url: COMPANY.domain,
   logo: `${COMPANY.domain}/images/brand/elg-logo-dark-pill.png`,
-  image: `${COMPANY.domain}/og-powder.jpg`,
+  image: `${COMPANY.domain}/og-slim.jpg`,
   description: COMPANY.positioning,
   email: COMPANY.email,
   telephone: COMPANY.phone,

@@ -1,11 +1,11 @@
-// Renders the still versions of the 3D scenes into public/textures, one per pose, and the share picture public/og-powder.jpg.
+// Renders the still versions of the 3D scenes into public/textures, one per pose, and the share picture public/og-slim.jpg.
 // Browsers keep these for a year, so give a picture a new name when it changes.
 // Usage: npx astro build && npx astro preview --port 4321, then: node tools/render-stills.cjs
 const { chromium } = require('playwright'); const fs = require('fs'); const sharp = require('sharp');
 (async () => {
   const chunk = fs.readdirSync('dist/_astro').find((f) => /^device\..*\.js$/.test(f)), dots = fs.readdirSync('dist/_astro').find((f) => /^dots\..*\.js$/.test(f));
   const only = process.argv[2]?.split(',');
-  const jobs = [['dust-bird', 'bird', 1600, 1000, .215, .03], ['dust-bird-tall', 'bird', 780, 1688, 0, -.25], ...['car', 'unit', 'hardware', 'firmware', 'linux', 'ai', 'connect', 'dashboard', 'stack', 'site'].map((p) => [`dust-${p}`, p, 1300, 1050, 0, 0])].filter((j) => !only || only.includes(j[0]));
+  const jobs = [['dust-slim', 'bird', 1600, 1000, .215, .03], ['dust-slim-tall', 'bird', 780, 1688, 0, -.25], ...['car', 'unit', 'hardware', 'firmware', 'linux', 'ai', 'connect', 'dashboard', 'stack', 'site'].map((p) => [`dust-${p}`, p, 1300, 1050, 0, 0])].filter((j) => !only || only.includes(j[0]));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   await Promise.all(jobs.map(async ([name, pose, w, h, x, y]) => {
     const p = await b.newPage({ viewport: { width: w, height: h } });
@@ -20,15 +20,15 @@ const { chromium } = require('playwright'); const fs = require('fs'); const shar
     const png = await p.screenshot({ omitBackground: true });
     await sharp(png).webp(pose !== 'bird' ? { quality: 14, alphaQuality: 16, effort: 6 } : { quality: 42, alphaQuality: 50, effort: 6 }).toFile(`public/textures/${name}.webp`); await p.close(); console.log(name);
   }));
-  if (!only || only.includes('bird-powder')) {
+  if (!only || only.includes('bird-slim')) {
     // The closing hummingbird, for visitors without 3D.
     const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await p.addInitScript(() => localStorage.setItem('elg-cookies', JSON.stringify({ choice: 'no', version: 2, at: Date.now() }))); await p.goto('http://localhost:4321/about?3d');
     await p.locator('.nest').scrollIntoViewIfNeeded(); await p.waitForSelector('.nest canvas'); await p.waitForTimeout(1500);
     await p.addStyleTag({ content: 'html,body,main,.close{background:none!important}.close-in,.head,.foot,.dock,[data-cookie],main>:not(.close){visibility:hidden!important}' });
     const png = await p.locator('.nest').screenshot({ omitBackground: true });
-    await sharp(png).trim().webp({ quality: 50, alphaQuality: 60, effort: 6 }).toFile('public/textures/bird-powder.webp'); console.log('bird-powder');
+    await sharp(png).trim().webp({ quality: 50, alphaQuality: 60, effort: 6 }).toFile('public/textures/bird-slim.webp'); console.log('bird-slim');
   }
-  if (!only || only.includes('og-powder')) {
+  if (!only || only.includes('og-slim')) {
     // The picture shown when a link is shared.
     const p = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' }); await p.goto('http://localhost:4321/404');
     await p.evaluate(async ([chunk, dots]) => {
@@ -37,7 +37,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const shar
       const m = await import(`/_astro/${chunk}`); const d = new m.Device(document.getElementById('h'), { still: true, pose: m.POSES.bird });
       h.firstChild.style.cssText = 'width:100%;height:100%'; await document.fonts.ready; await new Promise((r) => setTimeout(r, 1500)); const { Dots } = await import(`/_astro/${dots}`); (await Dots.create(d, 34000)).settle(); d.place(0.24, 0.02); d.to(m.POSES.bird);
     }, [chunk, dots]);
-    await p.waitForTimeout(400); await sharp(await p.screenshot()).jpeg({ quality: 84, mozjpeg: true }).toFile('public/og-powder.jpg'); console.log('og-powder');
+    await p.waitForTimeout(400); await sharp(await p.screenshot()).jpeg({ quality: 84, mozjpeg: true }).toFile('public/og-slim.jpg'); console.log('og-slim');
   }
   await b.close();
 })();
