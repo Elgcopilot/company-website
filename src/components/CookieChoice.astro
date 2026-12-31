@@ -2,7 +2,9 @@
 /**
  * Cookie choice, and Google Analytics 4 (G-ZBX2KHVVLY, through its Tag Manager
  * container) behind it. Nothing is requested from Google Analytics until the
- * visitor accepts. The choice stays in this browser for 12 months and can be
+ * visitor accepts all. "Necessary" and "decline" are remembered as different answers
+ * but do the same: the site sets no optional cookies of its own without Google
+ * Analytics. The choice stays in this browser for 12 months and can be
  * changed from any [data-cookie-open] button.
  *
  * The question waits for the first scroll, or 2.5 s (8 s on phones, where it would
@@ -10,36 +12,37 @@
  * 8 s, because the file is large. It counts the live site only; add ?ga to an
  * address to try it elsewhere. If the purposes change, raise `version` to ask again.
  */
-const id = 'GTM-53DZ53CF', property = 'G-ZBX2KHVVLY', version = 1;
+const id = 'GTM-53DZ53CF', property = 'G-ZBX2KHVVLY', version = 2;
 ---
 <section class="cookie" data-cookie aria-label="Cookie choice" tabindex="-1" hidden>
   <div data-lang="en">
-    <p><b>May we use analytics cookies?</b> Google Analytics shows us which pages are useful. No advertising. <a class="link" href="/privacy#cookies">Privacy notice</a></p>
+    <p><b>May we use analytics cookies?</b> Google Analytics shows us which pages are useful. No advertising. It runs only if you accept all. <a class="link" href="/privacy#cookies">Privacy notice</a></p>
     <p class="now" data-cookie-now hidden></p>
-    <div class="picks"><button class="btn btn-line" type="button" data-cookie-set="no">Decline</button><button class="btn btn-line" type="button" data-cookie-set="yes">Accept</button></div>
+    <div class="picks"><button class="btn btn-line" type="button" data-cookie-set="all">Accept all</button><button class="btn btn-line" type="button" data-cookie-set="necessary">Accept necessary</button><button class="btn btn-line" type="button" data-cookie-set="none">Decline</button></div>
   </div>
   <div data-lang="th" lang="th" hidden>
-    <p><b>ขอใช้คุกกี้วิเคราะห์การใช้งานได้ไหม?</b> เราใช้ Google Analytics เพื่อดูว่าหน้าใดเป็นประโยชน์ ไม่ใช้เพื่อโฆษณา <a class="link" href="/privacy#cookies-th">ประกาศความเป็นส่วนตัว</a></p>
+    <p><b>ขอใช้คุกกี้วิเคราะห์การใช้งานได้ไหม?</b> เราใช้ Google Analytics เพื่อดูว่าหน้าใดเป็นประโยชน์ ไม่ใช้เพื่อโฆษณา และจะทำงานเมื่อคุณยอมรับทั้งหมดเท่านั้น <a class="link" href="/privacy#cookies-th">ประกาศความเป็นส่วนตัว</a></p>
     <p class="now" data-cookie-now hidden></p>
-    <div class="picks"><button class="btn btn-line" type="button" data-cookie-set="no">ไม่ยอมรับ</button><button class="btn btn-line" type="button" data-cookie-set="yes">ยอมรับ</button></div>
+    <div class="picks"><button class="btn btn-line" type="button" data-cookie-set="all">ยอมรับทั้งหมด</button><button class="btn btn-line" type="button" data-cookie-set="necessary">เฉพาะที่จำเป็น</button><button class="btn btn-line" type="button" data-cookie-set="none">ไม่ยอมรับ</button></div>
   </div>
 </section>
 <script is:inline define:vars={{ id, property, version }}>
   const box = document.querySelector('[data-cookie]'), KEY = 'elg-cookies', YEAR = 365 * 864e5;
   const counts = /(^|\.)embeddedlinuxgroup\.com$/.test(location.hostname) || new URLSearchParams(location.search).has('ga');
+  const NAMES = { all: ['accept all', 'ยอมรับทั้งหมด'], necessary: ['accept necessary', 'เฉพาะที่จำเป็น'], none: ['decline', 'ไม่ยอมรับ'] };
   const thai = /^th\b/i.test(navigator.language);
   box.querySelectorAll('[data-lang]').forEach((el) => (el.hidden = (el.dataset.lang === 'th') !== thai));
 
-  let choice = null; // 'yes', 'no', or null while nobody has answered
+  let choice = null; // 'all', 'necessary', 'none', or null while nobody has answered
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved.version === version && Date.now() - saved.at < YEAR) choice = saved.choice;
   } catch { /* nothing saved, or storage is blocked: ask */ }
 
-  // --- the tag, only ever after a yes
+  // --- the tag, only ever after "accept all"
   let loaded = false;
   const load = () => {
-    if (loaded || choice !== 'yes' || !counts) return; loaded = true;
+    if (loaded || choice !== 'all' || !counts) return; loaded = true;
     const layer = (window.dataLayer = window.dataLayer || []);
     window.gtag = function () { layer.push(arguments); };
     window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
@@ -59,16 +62,16 @@ const id = 'GTM-53DZ53CF', property = 'G-ZBX2KHVVLY', version = 1;
   let opener = null;
   const open = () => {
     box.querySelectorAll('[data-cookie-now]').forEach((el) => {
-      el.hidden = !choice; el.textContent = thai ? `ตอนนี้: ${choice === 'yes' ? 'ยอมรับ' : 'ไม่ยอมรับ'}` : `Your choice now: ${choice === 'yes' ? 'accepted' : 'declined'}.`;
+      el.hidden = !choice; el.textContent = choice ? (thai ? `ตัวเลือกตอนนี้: ${NAMES[choice][1]}` : `Your choice now: ${NAMES[choice][0]}.`) : '';
     });
     box.hidden = false;
   };
   const set = (next) => {
     choice = next; box.hidden = true;
     try { localStorage.setItem(KEY, JSON.stringify({ choice, version, at: Date.now() })); } catch { /* asked again next time */ }
-    window[`ga-disable-${property}`] = choice !== 'yes';
-    window.gtag?.('consent', 'update', { analytics_storage: choice === 'yes' ? 'granted' : 'denied' });
-    if (choice === 'yes') soon(); else forget();
+    window[`ga-disable-${property}`] = choice !== 'all';
+    window.gtag?.('consent', 'update', { analytics_storage: choice === 'all' ? 'granted' : 'denied' });
+    if (choice === 'all') soon(); else forget();
     opener?.focus({ preventScroll: true }); opener = null;
   };
   box.addEventListener('click', (e) => { const b = e.target.closest('[data-cookie-set]'); if (b) set(b.dataset.cookieSet); });
@@ -83,15 +86,15 @@ const id = 'GTM-53DZ53CF', property = 'G-ZBX2KHVVLY', version = 1;
     names.forEach((n) => addEventListener(n, go, { capture: true, passive: true }));
     addEventListener('load', () => setTimeout(go, wait), { once: true });
   };
-  if (choice === 'yes') once(['pointerdown', 'keydown', 'scroll', 'touchstart'], 8000, soon);
+  if (choice === 'all') once(['pointerdown', 'keydown', 'scroll', 'touchstart'], 8000, soon);
   else if (!choice) once(['scroll'], matchMedia('(max-width: 700px)').matches ? 8000 : 2500, () => { if (!choice) open(); });
 </script>
 <style>
-  .cookie { position: fixed; z-index: 38; inset: auto 12px max(12px, env(safe-area-inset-bottom)) auto; width: min(27rem, calc(100% - 24px)); padding: 1.25rem; border-radius: var(--round); background: var(--paper); box-shadow: 0 0 0 1.5px var(--line), 0 18px 44px -14px rgb(20 24 29 / .4); font-size: 1rem; line-height: 1.45; animation: cookie-in 260ms var(--ease); }
+  .cookie { position: fixed; z-index: 38; inset: auto 12px max(12px, env(safe-area-inset-bottom)) auto; width: min(33rem, calc(100% - 24px)); padding: 1.25rem; border-radius: var(--round); background: var(--paper); box-shadow: 0 0 0 1.5px var(--line), 0 18px 44px -14px rgb(20 24 29 / .4); font-size: 1rem; line-height: 1.45; animation: cookie-in 260ms var(--ease); }
   .cookie:focus { outline: none; } .cookie:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
-  .cookie [lang=th] { line-height: 1.65; }
+  .cookie [lang=th] { line-height: 1.65; } .cookie [lang=th] .btn { line-height: 1.4; }
   .now { margin-top: .5rem; color: var(--ink-2); }
-  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; } .picks .btn { min-height: 2.875rem; padding: .6rem 1rem; }
+  .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: 1rem; } .picks .btn { min-height: 2.875rem; padding: .5rem .6rem; font-size: .9375rem; }
   @keyframes cookie-in { from { opacity: 0; transform: translateY(12px); } }
   @media (max-width: 700px) {
     .cookie { inset-inline: 8px; bottom: max(8px, env(safe-area-inset-bottom)); width: auto; padding: 1rem; font-size: .9375rem; }

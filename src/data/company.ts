@@ -8,6 +8,8 @@ export const COMPANY = {
   postalCode: '10310',
   address: '141/638 Rama 9 Road, Huai Khwang, Bangkok 10310, Thailand',
   email: 'elg.info@embeddedlinuxgroup.com',
+  /** Where the website forms go. Same address as TO in public/api/enquiry.php. */
+  formEmail: 'info@embeddedlinuxgroup.com',
   phone: '+66 82-419-1956',
   phoneHref: 'tel:+66824191956',
   lineId: '@embeddedlinuxgroup',

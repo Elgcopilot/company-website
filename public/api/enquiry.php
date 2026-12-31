@@ -6,7 +6,7 @@
  */
 declare(strict_types=1);
 
-const TO = 'elg.info@embeddedlinuxgroup.com';
+const TO = 'info@embeddedlinuxgroup.com';
 const HOSTS = ['www.embeddedlinuxgroup.com', 'embeddedlinuxgroup.com'];
 const MAX_FILES = 5;
 const MAX_BYTES = 10 * 1024 * 1024;

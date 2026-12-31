@@ -30,7 +30,7 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
 
   <section class="on-paper sect" id="brief"><div class="wrap split">
     <div class="say"><h2 class="t-l">Send a short brief</h2><p class="lede">This is the free feasibility check. Tell us what you can; gaps are fine.</p>
-      <p class="soft">Files over 10 MB? Send them to <a class="link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or on LINE and mention your name.</p></div>
+      <p class="soft">Files over 10 MB? Send them to <a class="link" href={`mailto:${COMPANY.formEmail}`}>{COMPANY.formEmail}</a> or on LINE and mention your name.</p></div>
     <form class="form" data-form="brief" novalidate>
       <fieldset><legend>What do you need?</legend><div class="choices">{SOLUTIONS.map((s) => <label><input type="radio" name="need" value={s.need} data-need={s.slug} /><span>{s.need}</span></label>)}<label><input type="radio" name="need" value="Something else" /><span>Something else</span></label></div></fieldset>
       <label>Tell us about the machine or site<textarea name="brief" rows="5" required placeholder="What is it, where does it run, and what do you wish you could see?"></textarea></label>

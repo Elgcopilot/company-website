@@ -12,7 +12,7 @@ deploy that empties `public_html` (`hosting_deploy`, the static archive deploy).
 
 ## The form script
 
-`public/api/enquiry.php` runs on this hosting only (PHP 8.2) and emails the contact and investor forms, files included, to elg.info@. On the Vercel preview there is no PHP, so the forms fall back to opening the visitor's mail app. After the first upload, send one real message with a file and check that it arrives.
+`public/api/enquiry.php` runs on this hosting only (PHP 8.2) and emails the contact and investor forms, files included, to info@. On the Vercel preview there is no PHP, so the forms fall back to opening the visitor's mail app. After the first upload, send one real message with a file and check that it arrives.
 
 A live build stops while `src/data/privacy.ts` is a draft or has no retention period.
 

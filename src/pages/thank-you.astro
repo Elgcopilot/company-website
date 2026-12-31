@@ -15,7 +15,7 @@ const STEPS = {
     <h2 class="t-l">What happens next</h2>
     <div>
       {Object.entries(STEPS).map(([k, s], i) => <ol data-for={k} hidden={i > 0}>{s.map((t) => <li>{t}</li>)}</ol>)}
-      <p class="soft">Forgot something? Write to <a class="link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or message us on <a class="link" href={COMPANY.lineUrl}>LINE</a>.</p>
+      <p class="soft">Forgot something? Write to <a class="link" href={`mailto:${COMPANY.formEmail}`}>{COMPANY.formEmail}</a> or message us on <a class="link" href={COMPANY.lineUrl}>LINE</a>.</p>
       <div class="row" data-for="brief"><a class="btn btn-signal" href={CTA.bookHref}>Pick a time now</a><a class="btn btn-line" href="/case-studies">Browse projects</a></div>
     </div>
   </div></section>

@@ -30,9 +30,9 @@ picker?.addEventListener('change', () => {
   err.hidden = true;
   for (const f of Array.from(picker.files ?? [])) {
     if (files.some((x) => x.name === f.name && x.size === f.size)) continue;
-    if (!OK.test(f.name)) { say(`We can't take ${f.name} here. Send it to ${COMPANY.email} instead.`); continue; }
+    if (!OK.test(f.name)) { say(`We can't take ${f.name} here. Send it to ${COMPANY.formEmail} instead.`); continue; }
     if (files.length >= 5) { say('You can add up to 5 files. Send the rest by email.'); break; }
-    if (files.reduce((n, x) => n + x.size, f.size) > MAX) { say(`${f.name} takes you over 10 MB in total. Send large files to ${COMPANY.email}.`); continue; }
+    if (files.reduce((n, x) => n + x.size, f.size) > MAX) { say(`${f.name} takes you over 10 MB in total. Send large files to ${COMPANY.formEmail}.`); continue; }
     files.push(f);
   }
   picker.value = ''; showFiles();
@@ -57,14 +57,14 @@ form.addEventListener('submit', async (e) => {
   } catch { /* offline, or no server script here */ }
   button.disabled = false; button.textContent = label;
   if (why === 'email') { say('That email address looks incomplete. Check it and send again.'); return; }
-  if (why === 'too_large' || why === 'type' || why === 'too_many') { say(`Those files didn't go through. Remove them here and send them to ${COMPANY.email} instead.`); return; }
-  if (why === 'slow_down') { say(`You have sent several messages in a row. Wait ten minutes, or write to ${COMPANY.email}.`); return; }
+  if (why === 'too_large' || why === 'type' || why === 'too_many') { say(`Those files didn't go through. Remove them here and send them to ${COMPANY.formEmail} instead.`); return; }
+  if (why === 'slow_down') { say(`You have sent several messages in a row. Wait ten minutes, or write to ${COMPANY.formEmail}.`); return; }
 
   const text = (k: string) => String(data.get(k) ?? '');
   const subject = kind === 'investor' ? `Private investor access request - ${text('name')} - ${text('company')}` : `ELG enquiry - ${text('need') || 'General'} - ${text('name')}`;
   const body = [...data.entries()].filter(([k, v]) => typeof v === 'string' && v && k !== 'kind' && k !== 'website').map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)}: ${v}`).join('\n');
-  location.href = `mailto:${COMPANY.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  location.href = `mailto:${COMPANY.formEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   done.querySelector('[data-done-title]')!.textContent = 'One more step: press send in your email app.';
-  done.querySelector('[data-done-text]')!.textContent = `Your message is written out and ready.${files.length ? ` Attach your files to it: ${files.map((f) => f.name).join(', ')}.` : ''} If no email window opened, write to ${COMPANY.email}.`;
+  done.querySelector('[data-done-text]')!.textContent = `Your message is written out and ready.${files.length ? ` Attach your files to it: ${files.map((f) => f.name).join(', ')}.` : ''} If no email window opened, write to ${COMPANY.formEmail}.`;
   form.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'start' });
 });
