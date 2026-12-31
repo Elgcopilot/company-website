@@ -35,6 +35,12 @@ function refuse(int $status, string $why): never { answer($status, ['ok' => fals
 /** One line, no control characters: safe in an email header. */
 function line(string $s, int $max): string { return mb_substr(trim(preg_replace('/[\p{Cc}\p{Zl}\p{Zp}]+/u', ' ', $s) ?? ''), 0, $max); }
 function head(string $s): string { return '=?UTF-8?B?' . base64_encode($s) . '?='; }
+/** A file name the way Gmail writes it, in quotes. The newer filename*= form leaves some mail apps with no name at all. */
+function named(string $s): string
+{
+    if (preg_match('/^[\x20-\x7E]+$/', $s)) return '"' . strtr($s, ['"' => '_', '\\' => '_']) . '"';
+    return '"' . mb_encode_mimeheader($s, 'UTF-8', 'B', "\r\n", 12) . '"';
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') refuse(405, 'method');
 $origin = parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST);
@@ -89,7 +95,7 @@ $text = implode("\n", $rows) . "\n\n" . ($files ? 'Files: ' . implode(', ', arra
 $mark = 'elg-' . bin2hex(random_bytes(16));
 $body = "--$mark\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text));
 foreach ($files as [$file, $type, $tmp]) {
-    $body .= "--$mark\r\nContent-Type: $type\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename*=UTF-8''" . rawurlencode($file) . "\r\n\r\n" . chunk_split(base64_encode((string) file_get_contents($tmp)));
+    $body .= "--$mark\r\nContent-Type: $type;\r\n name=" . named($file) . "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment;\r\n filename=" . named($file) . "\r\n\r\n" . chunk_split(base64_encode((string) file_get_contents($tmp)));
 }
 $sent = mail(TO, head($subject), "$body--$mark--\r\n", [
     'From' => 'ELG website <' . TO . '>',
