@@ -1,4 +1,5 @@
 /** Behaviour shared by every page: header, site index, reveals, closing scene. */
+import { has3D } from './gpu';
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,5 +47,6 @@ if (!calm) {
 
 // Closing scene loads only when it is close.
 const nest = $('[data-bird]');
-if (nest) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); import('./bird').then((m) => m.mountBird(nest)).catch(() => {}); }, { rootMargin: '600px' }).observe(nest);
+const still = () => nest!.setAttribute('data-still', '');
+if (nest) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (!has3D()) return still(); import('./bird').then((m) => m.mountBird(nest)).catch(still); }, { rootMargin: '600px' }).observe(nest);
 export {};

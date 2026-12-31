@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { BIRD_PATH } from '@/data/bird';
+import { breathe, pacer } from './gpu';
 
 export interface Pose {
   /** 0 closed, 1 fully open */
@@ -150,30 +151,63 @@ export class Device {
   private visible = true;
   private still: boolean;
   private cleanups: (() => void)[] = [];
+  /** 1 is full resolution; drops on devices that can't keep up */
+  sharp = 1;
+  private begun = false;
+  /** parts not drawn yet, grouped by material: each group costs one shader and its textures */
+  private cold: THREE.Object3D[][] = [];
+  private frame = 0;
+  private pace = pacer(() => { if (this.sharp > 0.6) { this.sharp -= 0.2; this.resize(); } });
 
-  constructor(private host: HTMLElement, opts: { still?: boolean; pose?: Pose; greet?: boolean } = {}) {
+  /** Same scene, set up in short pieces so the page never freezes. Call start() when it should appear. */
+  static async create(host: HTMLElement, opts: { still?: boolean; pose?: Pose; greet?: boolean } = {}) {
+    const d = new Device(host, opts, false), steps = d.setup();
+    await breathe(); while (!steps.next().done) await breathe();
+    return d;
+  }
+  async start() {
+    const groups = new Map<THREE.Material, THREE.Object3D[]>();
+    this.root.traverse((o) => {
+      const m = o as THREE.Mesh; if (!m.isMesh) return;
+      const key = m.material as THREE.Material; groups.set(key, [...(groups.get(key) ?? []), m]); m.visible = false;
+    });
+    this.cold = [...groups.values()];
+    // With dots, the bird needs none of these: they warm up one by one while it flies.
+    if (!this.cloud || this.still) while (this.warm()) { this.draw(0); await breathe(); }
+    this.begun = true;
+    if (this.still) this.draw(0); else this.wake();
+  }
+
+  constructor(private host: HTMLElement, opts: { still?: boolean; pose?: Pose; greet?: boolean } = {}, now = true) {
     this.still = !!opts.still;
     if (opts.greet === false) this.hello = 1;
     if (opts.pose) { this.pose = structuredClone(opts.pose); this.goal = structuredClone(opts.pose); }
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.debug.checkShaderErrors = false; // the check waits for every shader
     this.renderer.toneMappingExposure = 1.02;
     host.appendChild(this.renderer.domElement);
+    if (!now) return;
+    for (const _ of this.setup());
+    this.begun = true;
+    if (this.still) this.draw(0); else this.wake();
+  }
+
+  private *setup() {
     const pm = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.78;
-    pm.dispose();
+    pm.dispose(); yield;
     const key = new THREE.DirectionalLight('#ffffff', 1.9); key.position.set(-4, 9, 6);
     const rim = new THREE.DirectionalLight('#dfe9f2', 1.2); rim.position.set(6, 4, -7);
     this.scene.add(key, rim, this.root);
-    this.build();
+    yield* this.build();
     this.bind();
     this.resize();
-    if (this.still) this.draw(0); else this.raf = requestAnimationFrame(this.loop);
   }
 
   // -------------------------------------------------------------- geometry
-  private build() {
+  private *build() {
     const alu = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.08, roughness: 0.4 });
     const dark = new THREE.MeshStandardMaterial({ color: '#15201d', metalness: 0.35, roughness: 0.5 });
     const chip = new THREE.MeshStandardMaterial({ color: '#121716', metalness: 0.1, roughness: 0.42 });
@@ -213,11 +247,12 @@ export class Device {
     add(base, new THREE.SphereGeometry(0.045, 16, 12), this.led, 1.68, 0.62, 1.47);
     this.root.add(base); this.shell.push(base);
 
+    yield;
     // Boards
     const boardGeo = box(3.5, 0.075, 2.4, 0.03);
     const seeds: [number, string][] = [[7, 'ELG SENSOR I/O'], [23, 'ELG CONTROL'], [41, 'ELG LINUX'], [77, 'ELG RADIO']];
     const passives = new THREE.BoxGeometry(0.062, 0.034, 0.036);
-    seeds.forEach(([seed, label], i) => {
+    for (const [i, [seed, label]] of seeds.entries()) {
       const g = new THREE.Group(), { map, orm } = boardTextures(seed, label), rand = rng(seed * 13);
       const face = new THREE.MeshStandardMaterial({ map, roughnessMap: orm, metalnessMap: orm, metalness: 1, roughness: 1, color: '#c4d6cd', envMapIntensity: 0.75 });
       const edge = new THREE.MeshStandardMaterial({ color: '#0b5a40', roughness: 0.6 });
@@ -230,8 +265,8 @@ export class Device {
         m.compose(new THREE.Vector3((rand() - 0.5) * 3.1, 0.06, (rand() - 0.5) * 2.05), q, new THREE.Vector3(1, 1, 1)); small.setMatrixAt(k, m);
       }
       g.add(small);
-      this.layers.push(g); this.root.add(g);
-    });
+      this.layers.push(g); this.root.add(g); yield;
+    }
     const pins = (g: THREE.Group, n: number, x: number, z: number, rows = 2) => {
       add(g, box(n * 0.1 + 0.04, 0.1, rows * 0.1 + 0.04, 0.01), chip, x, 0.09, z);
       const p = new THREE.InstancedMesh(new THREE.BoxGeometry(0.032, 0.3, 0.032), gold, n * rows), m = new THREE.Matrix4();
@@ -253,6 +288,7 @@ export class Device {
     // 2 controller: one processor, crystal, headers
     add(ctl, box(0.95, 0.1, 0.95, 0.02), chip, -0.15, 0.09); ic(ctl, 0.5, 0.3, 0.08, 1.15, -0.35); ic(ctl, 0.5, 0.3, 0.08, 1.15, 0.35);
     add(ctl, box(0.36, 0.1, 0.15, 0.05), steel, -1.15, 0.09, 0.15); pins(ctl, 16, 0, -0.98); pins(ctl, 16, 0, 0.98); ic(ctl, 0.4, 0.3, 0.08, -1.15, -0.4);
+    yield;
     // 3 Linux board: heat spreader, memory, Ethernet and USB
     add(lin, box(1.12, 0.09, 1.12, 0.02), chip, -0.2, 0.085); add(lin, box(0.86, 0.1, 0.86, 0.05), gold, -0.2, 0.165);
     for (const z of [-0.36, 0.36]) add(lin, box(0.42, 0.09, 0.56, 0.015), chip, 0.82, 0.085, z);
@@ -264,6 +300,7 @@ export class Device {
     const feed = new THREE.CatmullRomCurve3([[-0.9, 0.17, -0.92], [-0.6, 0.19, -0.78], [-0.15, 0.13, -0.72], [0.35, 0.12, -0.2]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
     add(rad, new THREE.TubeGeometry(feed, 30, 0.028, 8), dark);
 
+    yield;
     // Lid with cooling ribs and the mark plated in gold
     const lidGeo = new THREE.ExtrudeGeometry(rect(4, 2.9, 0.22), { depth: 0.1, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 10 });
     lidGeo.rotateX(-Math.PI / 2); add(this.lid, lidGeo, alu);
@@ -281,6 +318,7 @@ export class Device {
       a.position.set(x, 0.05, -1.62); a.rotation.z = x > 0 ? -0.12 : 0.12; rad.add(a); this.shell.push(a);
     }
 
+    yield;
     // Screen: ELG's own race dashboard
     const tex = new THREE.TextureLoader().load('/textures/dashboard.webp', () => this.still && this.draw(0));
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
@@ -294,14 +332,14 @@ export class Device {
     // everything solid is revealed from the ground up by one clipping plane
     this.renderer.localClippingEnabled = true;
     this.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !this.screenParts.includes(m.material as THREE.Material)) (m.material as THREE.Material).clippingPlanes = [this.cut]; });
-    this.buildFloor(); this.buildSignal();
+    yield; yield* this.buildFloor(); this.buildSignal();
   }
 
-  private buildFloor() {
+  private *buildFloor() {
     const S = 2048, SIZE = 46, rand = rng(5), [el, c] = canvas(S, S);
     c.lineCap = c.lineJoin = 'round';
     const lines = routeBuses(S, S, 90, 13, rand);
-    c.strokeStyle = '#cbd3da'; c.lineWidth = 4; lines.forEach((l) => strokeLine(c, l));
+    c.strokeStyle = '#cbd3da'; c.lineWidth = 4; lines.forEach((l) => strokeLine(c, l)); yield;
     // power feeds that run straight to the unit
     const feeds: Line[] = [];
     for (let i = 0; i < 9; i++) { const x = S * 0.462 + i * 19; feeds.push([[x - 420 + i * 6, S], [x - 420 + i * 6, S * 0.8], [x, S * 0.8 - 420 + i * 6], [x, S * 0.54]]); }
@@ -318,6 +356,7 @@ export class Device {
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -0.03; this.root.add(this.floor);
 
+    yield;
     const [sEl, sc] = canvas(256, 256), sg = sc.createRadialGradient(128, 128, 10, 128, 128, 128);
     sg.addColorStop(0, 'rgba(30,40,52,.5)'); sg.addColorStop(0.5, 'rgba(30,40,52,.24)'); sg.addColorStop(1, 'rgba(30,40,52,0)'); sc.fillStyle = sg; sc.fillRect(0, 0, 256, 256);
     this.shade = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 5.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sEl), transparent: true, depthWrite: false }));
@@ -375,7 +414,7 @@ export class Device {
 
   private resize() {
     const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.6 : 1.75));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.6 : 1.75) * this.sharp);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // hold the unit's width on narrow screens
@@ -384,11 +423,14 @@ export class Device {
     this.camera.updateProjectionMatrix();
     if (this.still) this.draw(0);
   }
-  private wake() { if (!this.still && this.visible && !document.hidden && !this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.loop); } }
+  private warm() { const next = this.cold.shift(); next?.forEach((o) => { o.visible = true; }); return !!next; }
+
+  private wake() { if (this.begun && !this.still && this.visible && !document.hidden && !this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.loop); } }
 
   private loop = (now: number) => {
     this.raf = 0;
     if (!this.visible || document.hidden) return;
+    if (this.last) this.pace(now - this.last);
     const dt = Math.min(0.05, this.last ? (now - this.last) / 1000 : 0.016); this.last = now;
     this.age += dt;
     if (this.age > 1.1 && this.hello < 1) this.hello = Math.min(1, this.hello + dt / 2.8);
@@ -423,6 +465,10 @@ export class Device {
     this.screenParts.forEach((m) => { m.opacity = glass; m.depthWrite = glass > 0.99; }); this.screen.visible &&= glass > 0.01;
     this.floor.material.opacity = p.floor; this.shade.material.opacity = Math.min(1, p.floor * 1.5) * (p.shape < 0.5 ? 0 : 1);
     this.cloud?.update(p, time, dt, cut, this.pointer);
+    // Skip what can't be seen: before the unit appears, only the dots are drawn.
+    const solidOn = !this.cloud || solid > 0.001;
+    if (this.cold.length) { if (solidOn) while (this.warm()); else if (++this.frame % 6 === 0) this.warm(); }
+    else { [...this.layers, ...this.shell].forEach((g) => { g.visible = solidOn; }); this.floor.visible = this.shade.visible = p.floor > 0.004; this.pulses.visible = this.floor.visible; }
 
     const pos = this.pulses.geometry.attributes.position as THREE.BufferAttribute; let n = 0;
     for (const r of this.routes) {

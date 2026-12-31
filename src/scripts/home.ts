@@ -1,9 +1,7 @@
 /** Home page: the scroll journey through the unit, plates, picker, process trace. */
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Device as DeviceT, Pose } from './device';
+import { breathe, has3D } from './gpu';
 
-gsap.registerPlugin(ScrollTrigger);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 900px)');
 const stage = document.querySelector<HTMLElement>('[data-stage-home]')!;
@@ -14,6 +12,16 @@ const padLinks = Array.from(pads.querySelectorAll('a'));
 // --- the unit follows the text: each beat holds a pose, and the pose blends between beats
 let device: DeviceT | undefined, POSES: Record<string, Pose>, mix: (a: Pose, b: Pose, t: number) => Pose;
 let marks: number[] = [];
+
+// Without 3D, each beat gets a still render of the same scene instead.
+let stills = false, shown = 'bird';
+const STILL: Record<string, string> = { car: 'car', unit: 'whole', whole: 'whole', opened: 'opened', sensors: 'opened', controller: 'opened', linux: 'linux', radio: 'radio', screen: 'screen' };
+const showStill = (pose: string) => {
+  if (pose === shown) return; shown = pose;
+  const frame = stage.querySelector<HTMLImageElement>('[data-frame]')!, file = STILL[pose];
+  stage.toggleAttribute('data-away', !!file); if (file) frame.src = `/textures/unit-${file}.webp`;
+};
+const useStills = () => { stills = true; stage.setAttribute('data-still', ''); track(); };
 const measure = () => { marks = beats.map((b) => { const r = b.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
 const track = () => {
   const mid = scrollY + innerHeight / 2; let i = 0;
@@ -26,6 +34,7 @@ const track = () => {
     device.to(calm ? (raw > 0.5 ? to : from) : via ? (ease < 0.5 ? mix(from, via, ease * 2) : mix(via, to, ease * 2 - 1)) : mix(from, to, ease));
   }
   const now = raw > 0.5 ? i + 1 : i;
+  if (stills) showStill(beats[now].dataset.pose!);
   pads.toggleAttribute('data-on', now >= 2 && mid < marks[marks.length - 1] + innerHeight * 0.45);
   padLinks.forEach((a, k) => (k === now - 3 ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
 };
@@ -36,19 +45,25 @@ addEventListener('load', () => { measure(); track(); });
 document.fonts?.ready.then(() => { measure(); track(); });
 
 const start = () => Promise.all([import('./device'), import('./dots')]).then(async ([m, { Dots }]) => {
+  await breathe();
   POSES = m.POSES; mix = m.mixPose;
   const live = stage.querySelector<HTMLElement>('[data-live]')!;
-  device = new m.Device(live, { still: calm, pose: m.POSES.bird, greet: false });
-  const dots = await Dots.create(device, narrow.matches ? 13000 : 27000); if (calm) dots.settle();
-  const place = () => (narrow.matches ? device!.place(0, -0.25) : device!.place(0.215, 0.03));
+  const d = await m.Device.create(live, { still: calm, pose: m.POSES.bird, greet: false });
+  const dots = await Dots.create(d, narrow.matches ? 13000 : 27000); if (calm) dots.settle();
+  const place = () => (narrow.matches ? d.place(0, -0.25) : d.place(0.215, 0.03));
   place(); narrow.addEventListener('change', place);
+  await d.start(); device = d;
   stage.setAttribute('data-ready', ''); track();
-}).catch(() => stage.setAttribute('data-still', ''));
-if ((navigator as any).connection?.saveData) stage.setAttribute('data-still', '');
+}).catch(useStills);
+if (!has3D()) useStills();
 else if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 500 });
 else setTimeout(start, 150);
 
-if (!calm) {
+// Scroll effects for wide screens only, so phones never download the library for them.
+const wide = matchMedia('(min-width: 901px)');
+const effects = async () => {
+  const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+  gsap.registerPlugin(ScrollTrigger);
   // --- project plates: the covered one settles back, photographs drift
   const mm = gsap.matchMedia();
   mm.add('(min-width: 901px)', () => {
@@ -63,7 +78,8 @@ if (!calm) {
     tl.fromTo('[data-trace]', { clipPath: 'inset(-20px 100% -20px -10px)' }, { clipPath: 'inset(-20px -10px -20px -10px)', ease: 'none', duration: 1 }, 0);
     gsap.utils.toArray<HTMLElement>('[data-step] i').forEach((d, i) => tl.from(d, { scale: 0.4, opacity: 0, duration: 0.14, ease: 'back.out(2)' }, i * 0.26));
   });
-}
+};
+if (!calm) wide.matches ? effects() : wide.addEventListener('change', effects, { once: true });
 
 // --- project list: the thumbnail leans towards the pointer
 document.querySelectorAll<HTMLElement>('[data-peek-list] a').forEach((a) => a.addEventListener('pointermove', (e) => {

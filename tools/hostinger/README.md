@@ -6,5 +6,6 @@ deploy that empties `public_html` (`hosting_deploy`, the static archive deploy).
 
 1. `npm run build`
 2. Move each `dist/<page>.html` to `dist/<page>/index.html`, except `index.html` and `404.html`.
-3. Upload over the existing files: `.htaccess` and assets first, pages next, `index.html` last.
-4. Clear the Hostinger cache, then check the pages and both subdomains.
+3. Copy `_astro.htaccess` to `dist/_astro/.htaccess`. It sits inside that folder so the subdomains are not affected.
+4. Upload over the existing files: `.htaccess` and assets first, pages next, `index.html` last.
+5. Clear the Hostinger cache, then check the pages and both subdomains.

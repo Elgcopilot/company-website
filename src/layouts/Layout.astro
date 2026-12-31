@@ -21,7 +21,7 @@ const insights = await listInsights();
 const nav = insights.length ? [...NAV, { label: 'Insights', href: '/insights' }] : NAV;
 const cases = (await getCollection('case-studies')).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
 const thumbs = await Promise.all(cases.map(async (c) => ({ slug: c.slug, src: (await getImage({ src: leadFor(c.slug).image, width: 560, format: 'webp', quality: 62 })).src })));
-const [brand, brandLight] = await Promise.all([logo, logoLight].map((src) => getImage({ src, width: 380, format: 'webp' })));
+const [brand, brandLight] = await Promise.all([logo, logoLight].map((src) => getImage({ src, width: 290, format: 'webp' })));
 const key = (...s: (string | undefined)[]) => s.filter(Boolean).join(' ').toLowerCase();
 const graph = { '@context': 'https://schema.org', '@graph': [organization, ...jsonLd] };
 ---

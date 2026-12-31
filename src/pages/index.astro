@@ -29,9 +29,9 @@ const SHOW = [
 ];
 const rest = cases.filter((c) => !SHOW.some((s) => s.slug === c.slug)).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
 const LOGOS = [
-  ['isuzu.png', 'ISUZU'], ['lg.png', 'LG'], ['toyota-gazoo-racing-thailand.png', 'Toyota Gazoo Racing Thailand'], ['arto.png', 'arto'], ['pt.png', 'PT Maxnitron Racing Series'],
-  ['tera.png', 'Tera'], ['burapha-university.png', 'Burapha University'], ['kmitl-160.png', 'KMITL'],
-];
+  ['isuzu.png', 'ISUZU', 691, 120], ['lg.png', 'LG', 270, 120], ['toyota-gazoo-racing-thailand.png', 'Toyota Gazoo Racing Thailand', 818, 277], ['arto.png', 'arto', 360, 120], ['pt.png', 'PT Maxnitron Racing Series', 572, 120],
+  ['tera.png', 'Tera', 360, 120], ['burapha-university.png', 'Burapha University', 360, 120], ['kmitl-160.png', 'KMITL', 160, 160],
+] as const;
 const STEPS = [
   { title: 'A 30-minute call', text: 'You describe the machine, the site and what you need to know. An engineer asks the questions.' },
   { title: 'A feasibility check', text: 'We look at your signal list, brief or site photos and tell you what is possible and where the risks are. Free, no commitment.' },
@@ -47,6 +47,7 @@ const STEPS = [
   <section class="journey on-mist" data-journey data-device-area>
     <div class="stage" data-stage-home aria-hidden="true">
       <picture><source media="(max-width: 900px)" srcset="/textures/unit-home-tall.webp" width="780" height="1688" /><img class="poster" src="/textures/unit-home.webp" width="1600" height="1000" alt="" fetchpriority="high" /></picture>
+      <img class="frame" data-frame alt="" width="1300" height="1050" />
       <div class="live" data-live></div>
     </div>
 
@@ -93,7 +94,7 @@ const STEPS = [
     <div class="wrap work-head">
       <h2 class="t-l">Running today, not on a slide.</h2>
       <ul class="logos" aria-label="Clients and partners">
-        {LOGOS.map(([f, name]) => <li><img src={`/images/clients/${f}`} alt={name} loading="lazy" /></li>)}
+        {LOGOS.map(([f, name, w, h]) => <li><img src={`/images/clients/${f}`} alt={name} width={w} height={h} loading="lazy" /></li>)}
       </ul>
     </div>
     <div class="deck">
@@ -186,6 +187,8 @@ const STEPS = [
   .stage .live { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease; }
   .stage .live :global(canvas) { width: 100%; height: 100%; }
   .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; transition: opacity 900ms ease; }
+  .frame { position: absolute; right: 0; top: 50%; width: min(58vw, 70rem); height: auto; translate: 0 -50%; opacity: 0; transition: opacity 500ms ease; mask-image: radial-gradient(closest-side, #000 72%, transparent); } .stage:not([data-still]) .frame { display: none; }
+  .stage[data-away] .frame { opacity: 1; } .stage[data-away] .poster { opacity: 0; }
   .stage[data-ready] .live { opacity: 1; }
   :global(.js) .stage:not([data-still]) picture { display: none; }
   .beats { position: relative; margin-top: -100svh; pointer-events: none; }
@@ -230,7 +233,7 @@ const STEPS = [
   .tabs { position: relative; display: grid; }
   .tabs button { position: relative; z-index: 1; padding: 1.15rem 1.35rem; border: 0; background: none; text-align: left; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.2; border-radius: 18px; transition: color 220ms ease; }
   .tabs button[aria-selected='true'] { color: #fff; }
-  .mark { position: absolute; left: 0; right: 0; top: 0; height: 25%; border-radius: 18px; background: var(--ink); transition: transform 420ms var(--ease), height 420ms var(--ease); }
+  .mark { position: absolute; left: 0; right: 0; top: 0; height: 25%; border-radius: 18px; background: var(--ink); transition: transform 420ms var(--ease); }
   .panels { display: grid; } .panel { grid-area: 1/1; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; transition: opacity 260ms ease 80ms, transform 420ms var(--ease) 80ms, visibility 0s; }
   :global(.js) .panel[data-off] { opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity 120ms ease, visibility 0s 120ms; }
   .panel > div:first-child { display: grid; gap: 1.1rem; align-content: start; }
@@ -259,7 +262,7 @@ const STEPS = [
   }
   @media (max-width: 900px) {
     .stage::after { background: linear-gradient(0deg, var(--mist) 26%, transparent 52%); }
-    .poster { object-position: 50% 0; }
+    .poster { object-position: 50% 0; } .frame { right: auto; left: 50%; top: 5.5rem; width: min(118vw, 60svh); max-width: none; translate: -50% 0; }
     .hero h1 { font-size: min(clamp(2.2rem, 12.2vw, 5rem), 12.5vw); }
     .hero { align-items: end; padding-block: 48svh 1.5rem; margin-bottom: 20svh; min-height: 100svh; } .hero .wrap { gap: 1.05rem; } .hero .btn { flex: 1 1 auto; padding-inline: 1rem; white-space: nowrap; }
     .beat:not(.hero) { align-items: end; min-height: 108svh; padding-bottom: 7rem; }
