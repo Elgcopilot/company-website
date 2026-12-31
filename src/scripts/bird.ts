@@ -1,7 +1,7 @@
 /** The ELG hummingbird, assembled from ash, sand and signal dots, wings beating. */
 import * as THREE from 'three';
 import { pacer } from './gpu';
-import { POWDER, relief } from './powder';
+import { POWDER, powderPaint, relief } from './powder';
 import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 
 export function mountBird(host: HTMLElement) {
@@ -36,7 +36,7 @@ export function mountBird(host: HTMLElement) {
   geo.setAttribute('dir', new THREE.Float32BufferAttribute(dir, 3)); geo.setAttribute('wing', new THREE.Float32BufferAttribute(wing, 1)); geo.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { time: { value: 0 }, form: { value: 0 }, scale: { value: 1 }, hinge: { value: new THREE.Vector4(A[0], A[1], ax, ay) } },
+    uniforms: { ...powderPaint, time: { value: 0 }, form: { value: 0 }, scale: { value: 1 }, hinge: { value: new THREE.Vector4(A[0], A[1], ax, ay) } },
     vertexShader: `
       attribute vec3 start, dir; attribute float wing, seed; uniform float time, form, scale; uniform vec4 hinge; varying vec3 tone; varying float f;
       ${BIRD_LIFE}
@@ -87,6 +87,7 @@ export function mountBird(host: HTMLElement) {
     near += (goal - near) * (1 - Math.exp(-dt * 3)); draw(now / 1000); raf = requestAnimationFrame(loop);
   };
   new ResizeObserver(size).observe(host); size();
+  if (reduced && __TINT__) addEventListener('elg-powder', () => requestAnimationFrame(() => draw(1)));
   if (reduced) return;
   const wake = () => { if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(host); document.addEventListener('visibilitychange', wake);

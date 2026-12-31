@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import fontUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import CookieChoice from '@/components/CookieChoice.astro';
+import PowderPanel from '@/components/PowderPanel.astro';
 import logo from '@/assets/logo-dark.png';
 import logoLight from '@/assets/logo-light.png';
 import { getCollection } from 'astro:content';
@@ -148,6 +149,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, ...js
         <ul>{COMPANY.socials.filter((s) => s.label !== 'LINE').map((s) => <li><a href={s.href}>{s.label}</a></li>)}{insights.length > 0 && <li><a href="/insights">Insights</a></li>}<li><a href="/about">About</a></li><li><a href="/investors">Investors</a></li><li><a href="/privacy">Privacy</a></li><li><button type="button" data-cookie-open>Cookies</button></li><li><a href="/login">Client access</a></li></ul>
       </div>
     </footer>
+    {__TINT__ && <PowderPanel />}
     <script>import '@/scripts/site';</script>
   </body>
 </html>

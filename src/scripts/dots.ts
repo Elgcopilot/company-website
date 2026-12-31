@@ -10,7 +10,7 @@ import { BIRD_LIFE, BIRD_PATH, HINGE, isWing as onWing } from '@/data/bird';
 import type { Device, Pose } from './device';
 import { breathe } from './gpu';
 import { type Part, BODY, CHIP, isPowder, POWDERED, OBJECTS, SHINY, SIGNAL } from './objects';
-import { POWDER, relief } from './powder';
+import { POWDER, powderPaint, relief } from './powder';
 
 /** p: x, y, z and which moving part it rides on. c: r, g, b, size. n: direction (128 is zero), and 255 for powder. */
 interface Cloud { p: Float32Array; c: Uint8Array; n: Uint8Array; }
@@ -130,7 +130,7 @@ export class Dots {
       glslVersion: THREE.GLSL3, transparent: true, depthWrite: false,
       uniforms: {
         spots: pages(new Float32Array(room), (s) => s.p, THREE.FloatType), paint: pages(new Uint8Array(room), (s) => s.c, THREE.UnsignedByteType), dirs: pages(new Uint8Array(room), (s) => s.n, THREE.UnsignedByteType),
-        time: { value: 0 }, shape: { value: 0 }, born: { value: 0 }, dpr: { value: 1 }, aspect: { value: 1 }, mouse: { value: new THREE.Vector2(9, 9) }, hinge: { value: b?.hinge ?? new THREE.Vector4() },
+        ...powderPaint, time: { value: 0 }, shape: { value: 0 }, born: { value: 0 }, dpr: { value: 1 }, aspect: { value: 1 }, mouse: { value: new THREE.Vector2(9, 9) }, hinge: { value: b?.hinge ?? new THREE.Vector4() },
         part: { value: device.moving.map((g) => g.matrix) },
       },
       vertexShader: `

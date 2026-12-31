@@ -169,6 +169,7 @@ export class Device {
     // With dots, the bird needs none of these: they warm up one by one while it flies.
     if (!this.cloud || this.still) while (this.warm()) { this.draw(0); await breathe(); }
     this.begun = true;
+    if (this.still && __TINT__) addEventListener('elg-powder', () => requestAnimationFrame(() => this.draw(0)));
     if (this.still) this.draw(0); else this.wake();
   }
 
