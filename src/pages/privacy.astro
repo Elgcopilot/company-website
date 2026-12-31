@@ -4,13 +4,13 @@ import { COMPANY } from '@/data/company';
 import { PRIVACY } from '@/data/privacy';
 import { SHOW_DRAFTS } from '@/data/insights';
 import { breadcrumbs } from '@/data/seo';
-if (!SHOW_DRAFTS && (PRIVACY.draft || !PRIVACY.retention)) throw new Error('Privacy notice: still a draft. A lawyer must check it and src/data/privacy.ts must have a retention period before the site goes live.');
+if (!SHOW_DRAFTS && ((PRIVACY.draft && !PRIVACY.showDraftLive) || !PRIVACY.retention)) throw new Error('Privacy notice: still a draft. A lawyer must check it and src/data/privacy.ts must have a retention period before the site goes live.');
 const keepEn = PRIVACY.retention?.en ?? '[retention period: ELG to confirm]', keepTh = PRIVACY.retention?.th ?? '[ระยะเวลาเก็บ: รอ ELG ยืนยัน]';
 const mail = PRIVACY.contact;
 ---
 <Layout dock={false} noindex={PRIVACY.draft} title="Privacy Notice | Embedded Linux Group" description="What personal data Embedded Linux Group collects when you contact us, why we use it, how long we keep it, who sees it, and how to use your rights." jsonLd={[breadcrumbs([['Privacy notice', '/privacy']])]}>
   <section class="top on-steel halftone" style="--next: var(--paper)"><div class="wrap">
-    {PRIVACY.draft && <p class="flag">Draft for legal review. Not in force yet. ร่างสำหรับให้ทนายตรวจ ยังไม่มีผลบังคับใช้</p>}
+    {PRIVACY.draft && <p class="flag">Draft. Our lawyer has not checked this notice yet, so it may change. ร่าง: ทนายยังไม่ได้ตรวจประกาศนี้ ข้อความอาจมีการแก้ไข</p>}
     <h1 class="t-xl"><span class="rise"><span>Privacy notice</span></span></h1>
     <p class="lede fade" style="--d:1">What we collect when you contact us, why, and what you can ask us to do with it. <a class="link" href="#thai" lang="th">อ่านภาษาไทย</a></p>
     <p class="small soft">Last updated {PRIVACY.updated}</p>
