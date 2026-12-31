@@ -3,7 +3,8 @@
  * Five layers (sensor board, controller, Linux board, radio, screen) in a
  * white enclosure, standing on a giant circuit board. No model files: all
  * geometry and board textures are generated here. On the home page a cloud
- * of dots (dots.ts) shares this scene and turns into the unit.
+ * of dots (dots.ts) shares this scene and draws the unit instead: then the solid
+ * parts only lend their shapes and movement, and are never drawn.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -23,25 +24,23 @@ export interface Pose {
   look: number;
   floor: number;
   signal: number;
-  /** dot cloud: 0 hummingbird, 1 race car, 2 the unit, 3 the dashboard */
+  /** dot cloud: 0 hummingbird, 1 race car, 2 the unit, 3 to 6 its boards, 7 the dashboard */
   shape: number;
-  /** 0 the unit is only dots, 1 it is solid */
-  solid: number;
   screen: number;
 }
 
 const F = (i: number): Pose['focus'] => [0, 1, 2, 3, 4].map((k) => (k === i ? 1 : 0)) as Pose['focus'];
 export const POSES: Record<string, Pose> = {
-  bird: { open: 0, focus: F(-1), yaw: -0.3, pitch: 0.05, dist: 14.6, look: 2.62, floor: 0, signal: 0, shape: 0, solid: 0, screen: 0 },
-  car: { open: 0, focus: F(-1), yaw: 0.66, pitch: 0.2, dist: 15, look: 1.5, floor: 0.45, signal: 0, shape: 1, solid: 0, screen: 0 },
-  unit: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.34, dist: 12.8, look: 1.35, floor: 0.7, signal: 0, shape: 2, solid: 1, screen: 0 },
-  whole: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.4, dist: 12.2, look: 1.62, floor: 0.85, signal: 1, shape: 2, solid: 1, screen: 1 },
-  opened: { open: 1, focus: F(-1), yaw: -0.5, pitch: 0.3, dist: 14.6, look: 2.5, floor: 0.4, signal: 0, shape: 2, solid: 1, screen: 1 },
-  sensors: { open: 1, focus: F(0), yaw: -0.28, pitch: 0.62, dist: 10.2, look: 0.9, floor: 0.2, signal: 0, shape: 2, solid: 1, screen: 1 },
-  controller: { open: 1, focus: F(1), yaw: 0.1, pitch: 0.62, dist: 10, look: 1.8, floor: 0.1, signal: 0, shape: 2, solid: 1, screen: 1 },
-  linux: { open: 1, focus: F(2), yaw: 0.42, pitch: 0.6, dist: 10, look: 2.75, floor: 0, signal: 0, shape: 2, solid: 1, screen: 1 },
-  radio: { open: 1, focus: F(3), yaw: 0.16, pitch: 0.46, dist: 10.6, look: 3.95, floor: 0, signal: 0.6, shape: 2, solid: 1, screen: 1 },
-  screen: { open: 0, focus: F(4), yaw: -0.34, pitch: 0.2, dist: 11.2, look: 2.05, floor: 0.6, signal: 1, shape: 3, solid: 1, screen: 1 },
+  bird: { open: 0, focus: F(-1), yaw: -0.3, pitch: 0.05, dist: 14.6, look: 2.62, floor: 0, signal: 0, shape: 0, screen: 0 },
+  car: { open: 0, focus: F(-1), yaw: 0.66, pitch: 0.2, dist: 15, look: 1.5, floor: 0.45, signal: 0, shape: 1, screen: 0 },
+  unit: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.34, dist: 12.8, look: 1.35, floor: 0.7, signal: 0, shape: 2, screen: 0 },
+  whole: { open: 0, focus: F(-1), yaw: -0.62, pitch: 0.4, dist: 12.2, look: 1.62, floor: 0.85, signal: 1, shape: 2, screen: 1 },
+  opened: { open: 1, focus: F(-1), yaw: -0.5, pitch: 0.3, dist: 14.6, look: 2.5, floor: 0.4, signal: 0, shape: 2, screen: 1 },
+  sensors: { open: 1, focus: F(0), yaw: -0.28, pitch: 0.62, dist: 10.2, look: 0.9, floor: 0.2, signal: 0, shape: 3, screen: 1 },
+  controller: { open: 1, focus: F(1), yaw: 0.1, pitch: 0.62, dist: 10, look: 1.8, floor: 0.1, signal: 0, shape: 4, screen: 1 },
+  linux: { open: 1, focus: F(2), yaw: 0.42, pitch: 0.6, dist: 10, look: 2.75, floor: 0, signal: 0, shape: 5, screen: 1 },
+  radio: { open: 1, focus: F(3), yaw: 0.16, pitch: 0.46, dist: 10.6, look: 3.95, floor: 0, signal: 0.6, shape: 6, screen: 1 },
+  screen: { open: 0, focus: F(4), yaw: -0.34, pitch: 0.2, dist: 11.2, look: 2.05, floor: 0.6, signal: 1, shape: 7, screen: 1 },
 };
 
 export function mixPose(a: Pose, b: Pose, t: number): Pose {
@@ -49,7 +48,7 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
   return {
     open: m(a.open, b.open), yaw: m(a.yaw, b.yaw), pitch: m(a.pitch, b.pitch), dist: m(a.dist, b.dist),
     look: m(a.look, b.look), floor: m(a.floor, b.floor), signal: m(a.signal, b.signal),
-    shape: m(a.shape, b.shape), solid: m(a.solid, b.solid), screen: m(a.screen, b.screen),
+    shape: m(a.shape, b.shape), screen: m(a.screen, b.screen),
     focus: a.focus.map((v, i) => m(v, b.focus[i])) as Pose['focus'],
   };
 }
@@ -123,14 +122,13 @@ export class Device {
   private scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
   readonly root = new THREE.Group();
-  private layers: THREE.Group[] = [];
+  readonly layers: THREE.Group[] = [];
   private lid = new THREE.Group();
   readonly screen = new THREE.Group();
-  /** outer parts: what the dots draw when they gather into the unit */
-  readonly shell: THREE.Object3D[] = [];
-  private cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);
+  /** the parts that move on their own: case, four boards, lid */
+  readonly moving: THREE.Object3D[] = [];
   private screenParts: THREE.Material[] = [];
-  cloud?: { update(p: Pose, time: number, dt: number, cut: number, pointer: { x: number; y: number }): void };
+  cloud?: { update(p: Pose, time: number, dt: number, pointer: { x: number; y: number }): void };
   private floor!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private shade!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private pulses!: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
@@ -168,7 +166,7 @@ export class Device {
   async start() {
     const groups = new Map<THREE.Material, THREE.Object3D[]>();
     this.root.traverse((o) => {
-      const m = o as THREE.Mesh; if (!m.isMesh) return;
+      const m = o as THREE.Mesh; if (!m.isMesh || (this.cloud && this.moving.some((g) => { let up: THREE.Object3D | null = m; while (up && up !== g) up = up.parent; return !!up; }))) return;
       const key = m.material as THREE.Material; groups.set(key, [...(groups.get(key) ?? []), m]); m.visible = false;
     });
     this.cold = [...groups.values()];
@@ -245,7 +243,7 @@ export class Device {
     }
     this.led = new THREE.MeshStandardMaterial({ color: '#ff7a55', emissive: '#ff4b1f', emissiveIntensity: 2 });
     add(base, new THREE.SphereGeometry(0.045, 16, 12), this.led, 1.68, 0.62, 1.47);
-    this.root.add(base); this.shell.push(base);
+    this.root.add(base); this.moving.push(base);
 
     yield;
     // Boards
@@ -265,7 +263,7 @@ export class Device {
         m.compose(new THREE.Vector3((rand() - 0.5) * 3.1, 0.06, (rand() - 0.5) * 2.05), q, new THREE.Vector3(1, 1, 1)); small.setMatrixAt(k, m);
       }
       g.add(small);
-      this.layers.push(g); this.root.add(g); yield;
+      this.layers.push(g); this.moving.push(g); this.root.add(g); yield;
     }
     const pins = (g: THREE.Group, n: number, x: number, z: number, rows = 2) => {
       add(g, box(n * 0.1 + 0.04, 0.1, rows * 0.1 + 0.04, 0.01), chip, x, 0.09, z);
@@ -310,12 +308,12 @@ export class Device {
     const markMesh = add(this.lid, new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ color: '#ff4b1f', metalness: 0.1, roughness: 0.4, alphaMap: mark, transparent: true }), -0.95, 0.125, 0.05);
     markMesh.rotation.x = -Math.PI / 2;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(this.lid, new THREE.CylinderGeometry(0.075, 0.075, 0.03, 20), gold, sx * 1.82, 0.13, sz * 1.27);
-    this.root.add(this.lid); this.shell.push(this.lid);
+    this.root.add(this.lid); this.moving.push(this.lid);
     // antennas travel with the radio board
     for (const x of [-0.9, 0.9]) {
       const a = new THREE.Group();
       add(a, new THREE.CylinderGeometry(0.095, 0.095, 0.24, 6), gold, 0, 0, 0); add(a, new THREE.CylinderGeometry(0.075, 0.1, 0.34, 20), dark, 0, 0.27); add(a, new THREE.CapsuleGeometry(0.068, 1.35, 6, 18), dark, 0, 1.05);
-      a.position.set(x, 0.05, -1.62); a.rotation.z = x > 0 ? -0.12 : 0.12; rad.add(a); this.shell.push(a);
+      a.position.set(x, 0.05, -1.62); a.rotation.z = x > 0 ? -0.12 : 0.12; rad.add(a);
     }
 
     yield;
@@ -329,9 +327,6 @@ export class Device {
 
     this.screen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { const c = (m.material as THREE.Material).clone(); c.transparent = true; m.material = c; this.screenParts.push(c); } });
     this.screenMat = this.screenParts[1] as THREE.MeshBasicMaterial;
-    // everything solid is revealed from the ground up by one clipping plane
-    this.renderer.localClippingEnabled = true;
-    this.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !this.screenParts.includes(m.material as THREE.Material)) (m.material as THREE.Material).clippingPlanes = [this.cut]; });
     yield; yield* this.buildFloor(); this.buildSignal();
   }
 
@@ -457,18 +452,15 @@ export class Device {
     this.screen.position.set(0.1 - s * 0.1, 2.72 + p.open * 4.2 - s * 0.35 + Math.sin(time * 0.8) * 0.035, -1.15 + s * 1.7);
     this.screen.rotation.x = -0.1 + s * 0.04; this.screen.scale.setScalar(1 - hide * 0.5 + s * 0.08); this.screen.visible = hide < 0.98;
     this.screenMat.color.setScalar(1 - hide);
-    this.signal.visible = p.signal > 0.02 && p.open < 0.4 && p.screen > 0.98 && p.shape > (this.cloud ? 2.98 : 1); this.signal.material.uniforms.time.value = time; this.signal.material.uniforms.amount.value = p.signal * (1 - s);
+    this.signal.visible = p.signal > 0.02 && p.open < 0.4 && p.screen > 0.98 && p.shape > (this.cloud ? 6.98 : 1); this.signal.material.uniforms.time.value = time; this.signal.material.uniforms.amount.value = p.signal * (1 - s);
     this.led.emissiveIntensity = 1.6 + Math.sin(time * 5) * 1.2;
-    const solid = p.solid * THREE.MathUtils.smoothstep(p.shape, 1.55, 2), cut = solid > 0.985 ? 99 : -0.4 + solid * 4.2;
-    this.cut.constant = cut;
-    const glass = p.screen * (this.cloud ? THREE.MathUtils.smoothstep(p.shape, 2.84, 3) : 1);
+    const glass = p.screen * (this.cloud ? THREE.MathUtils.smoothstep(p.shape, 6.84, 7) : 1);
     this.screenParts.forEach((m) => { m.opacity = glass; m.depthWrite = glass > 0.99; }); this.screen.visible &&= glass > 0.01;
     this.floor.material.opacity = p.floor; this.shade.material.opacity = Math.min(1, p.floor * 1.5) * (p.shape < 0.5 ? 0 : 1);
-    this.cloud?.update(p, time, dt, cut, this.pointer);
-    // Skip what can't be seen: before the unit appears, only the dots are drawn.
-    const solidOn = !this.cloud || solid > 0.001;
-    if (this.cold.length) { if (solidOn) while (this.warm()); else if (++this.frame % 6 === 0) this.warm(); }
-    else { [...this.layers, ...this.shell].forEach((g) => { g.visible = solidOn; }); this.floor.visible = this.shade.visible = p.floor > 0.004; this.pulses.visible = this.floor.visible; }
+    this.cloud?.update(p, time, dt, this.pointer);
+    // Skip what can't be seen.
+    if (this.cold.length) { if (!this.cloud) while (this.warm()); else if (++this.frame % 6 === 0) this.warm(); }
+    else { this.floor.visible = this.shade.visible = p.floor > 0.004; this.pulses.visible = this.floor.visible; }
 
     const pos = this.pulses.geometry.attributes.position as THREE.BufferAttribute; let n = 0;
     for (const r of this.routes) {

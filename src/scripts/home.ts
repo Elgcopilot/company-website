@@ -15,11 +15,10 @@ let marks: number[] = [];
 
 // Without 3D, each beat gets a still render of the same scene instead.
 let stills = false, shown = 'bird';
-const STILL: Record<string, string> = { car: 'car', unit: 'whole', whole: 'whole', opened: 'opened', sensors: 'opened', controller: 'opened', linux: 'linux', radio: 'radio', screen: 'screen' };
 const showStill = (pose: string) => {
   if (pose === shown) return; shown = pose;
-  const frame = stage.querySelector<HTMLImageElement>('[data-frame]')!, file = STILL[pose];
-  stage.toggleAttribute('data-away', !!file); if (file) frame.src = `/textures/unit-${file}.webp`;
+  const frame = stage.querySelector<HTMLImageElement>('[data-frame]')!, away = pose !== 'bird';
+  stage.toggleAttribute('data-away', away); if (away) frame.src = `/textures/dust-${pose}.webp`;
 };
 const useStills = () => { stills = true; stage.setAttribute('data-still', ''); track(); };
 const measure = () => { marks = beats.map((b) => { const r = b.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
@@ -53,7 +52,7 @@ const start = () => Promise.all([import('./device'), import('./dots')]).then(asy
   POSES = m.POSES; mix = m.mixPose;
   const live = stage.querySelector<HTMLElement>('[data-live]')!;
   const d = await m.Device.create(live, { still: calm, pose: m.POSES.bird, greet: false });
-  const dots = await Dots.create(d, narrow.matches ? 13000 : 27000); if (calm) dots.settle();
+  const dots = await Dots.create(d, narrow.matches ? 16000 : 34000); if (calm) dots.settle();
   const place = () => (narrow.matches ? d.place(0, -0.25) : d.place(0.215, 0.03));
   place(); narrow.addEventListener('change', place);
   await d.start(); device = d;

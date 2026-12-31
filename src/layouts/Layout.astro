@@ -14,7 +14,7 @@ import { organization, url } from '@/data/seo';
 import { listInsights } from '@/data/insights';
 
 interface Props { title: string; description: string; image?: string; noindex?: boolean; jsonLd?: Record<string, unknown>[]; dock?: boolean; type?: string; }
-const { title, description, image = '/og.jpg', noindex = false, jsonLd = [], dock = true, type = 'website' } = Astro.props;
+const { title, description, image = '/og-silver.jpg', noindex = false, jsonLd = [], dock = true, type = 'website' } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = url(path);
 const here = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
