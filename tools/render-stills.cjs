@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const shar
 (async () => {
   const chunk = fs.readdirSync('dist/_astro').find((f) => /^device\..*\.js$/.test(f)), dots = fs.readdirSync('dist/_astro').find((f) => /^dots\..*\.js$/.test(f));
   const only = process.argv[2]?.split(',');
-  const jobs = [['dust-bird', 'bird', 1600, 1000, .215, .03], ['dust-bird-tall', 'bird', 780, 1688, 0, -.25], ...['car', 'unit', 'hardware', 'firmware', 'linux', 'ai', 'connect', 'screen', 'stack', 'site'].map((p) => [`dust-${p}`, p, 1300, 1050, 0, 0])].filter((j) => !only || only.includes(j[0]));
+  const jobs = [['dust-bird', 'bird', 1600, 1000, .215, .03], ['dust-bird-tall', 'bird', 780, 1688, 0, -.25], ...['car', 'unit', 'hardware', 'firmware', 'linux', 'ai', 'connect', 'dashboard', 'stack', 'site'].map((p) => [`dust-${p}`, p, 1300, 1050, 0, 0])].filter((j) => !only || only.includes(j[0]));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   await Promise.all(jobs.map(async ([name, pose, w, h, x, y]) => {
     const p = await b.newPage({ viewport: { width: w, height: h } });

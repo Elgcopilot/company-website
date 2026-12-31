@@ -48,7 +48,6 @@ for c in list(pl)[1:]:  # contour 0 is the frame
 ys,xs=np.where(big>128); print('bbox',xs.min()/S,ys.min()/S,xs.max()/S,ys.max()/S,len(out))
 open('src/data/bird.ts','w').write(f"// Traced from the official ELG mark by tools/prepare-assets.py.\nexport const BIRD_VIEWBOX = '0 24 96 104';\nexport const BIRD_PATH = '{out}';\n")
 os.makedirs('public/textures',exist_ok=True)
-Image.open('src/assets/work/isuzu-motorsport-telemetry/02.jpg').resize((1280,740),3).save('public/textures/dashboard.webp',quality=82)
 logo=Image.open('public/images/brand/elg-logo-light.png').crop((58,60,567,203)); logo.save('src/assets/logo-light.png')
 
 # 1200x630 share images, one per project

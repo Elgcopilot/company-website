@@ -10,7 +10,7 @@ export type RGB = [number, number, number];
 /** Greys are silver under the light, darker or lighter than 128. Anything with more red than 200 is plain paint. */
 export const METAL: RGB = [128, 128, 128], BODY: RGB = [92, 94, 97], CHIP: RGB = [74, 78, 84], SHINY: RGB = [138, 138, 138], SIGNAL: RGB = [255, 75, 31];
 export const isMetal = (c: RGB) => c[0] < 200;
-export interface Part { id?: number; keep?: (u: number, v: number) => boolean; geo: THREE.BufferGeometry; at?: THREE.Matrix4; weight?: number; warp?: (v: THREE.Vector3) => void; paint?: (v: THREE.Vector3, n: THREE.Vector3) => RGB | null; }
+export interface Part { id?: number; /** no dots on the outline */ bare?: boolean; keep?: (u: number, v: number) => boolean; geo: THREE.BufferGeometry; at?: THREE.Matrix4; weight?: number; warp?: (v: THREE.Vector3) => void; paint?: (v: THREE.Vector3, n: THREE.Vector3) => RGB | null; }
 
 const at = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
 const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
@@ -119,6 +119,38 @@ function site(): Part[] {
   return parts;
 }
 
+/** Dashboard: the ISUZU race screen, redrawn with its main parts: standing, track map, speed, car and live traces. */
+function dashboard(): Part[] {
+  const W = 5.3, H = 3.06, Y = 2.14, parts: Part[] = [], P = (x: number, y: number, z = 0.1): V3 => [(x / 1280 - 0.5) * W, Y + (0.5 - y / 740) * H, z]; // laid out in the real screen's pixels
+  const line = (pts: number[][], c: RGB, r = 0.018, weight = 3) => pts.slice(1).forEach(([x, y], i) => parts.push(rod(P(pts[i][0], pts[i][1]), P(x, y), r, c, weight)));
+  const panel = (x: number, y: number, w: number, h: number) => line([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], BODY, 0.011, 2.4);
+  const word = (t: string, x: number, y: number, size: number, c: RGB, weight = 5) => { const [a, b, z] = P(x, y, 0.12), k = (size / 740) * H; parts.push({ bare: true, geo: new THREE.PlaneGeometry(k * 2, k * 2), at: at(a, b, z), weight, paint: tone(c), keep: ink((g) => { g.font = 'italic 800 96px "Hanken Grotesk", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 100, 104, 190); }) }); };
+  // frame, back, stand
+  for (const s of [-1, 1]) parts.push({ geo: box(W + 0.2, 0.1, 0.16), at: at(0, Y + s * (H / 2 + 0.05), 0), weight: 1.8, paint: tone(CHIP) }, { geo: box(0.1, H, 0.16), at: at(s * (W / 2 + 0.05), Y, 0), weight: 1.8, paint: tone(CHIP) });
+  parts.push({ geo: new THREE.PlaneGeometry(W, H), at: at(0, Y, 0), weight: 0.22, paint: tone(SHINY) }, { geo: box(0.5, 0.56, 0.1), at: at(0, 0.32, -0.1), weight: 1.2, paint: tone(BODY) }, { geo: box(1.9, 0.07, 0.85), at: at(0, 0.04, 0), weight: 1.2, paint: tone(CHIP) }, { geo: box(W + 0.2, 0.035, 0.17), at: at(0, Y - H / 2 - 0.12, 0.01), weight: 3, paint: tone(SIGNAL) });
+  // menu
+  line([[172, 14], [172, 726]], BODY, 0.011, 2); [84, 150, 216, 282, 348, 414].forEach((y, i) => { line([[52, y], [i % 2 ? 128 : 146, y]], i === 1 ? SIGNAL : BODY, 0.022); parts.push(ball(...P(28, y), 0.03, i === 1 ? SIGNAL : BODY, 4)); });
+  // live traces
+  [40, 266, 492].forEach((y, k) => {
+    panel(198, y, 262, 206); line([[222, y + 34], [330, y + 34]], BODY, 0.02);
+    line(Array.from({ length: 27 }, (_, i) => { const beat = [0, 0, 0, -58, 34, 0, 0, 0, 0][i % 9]; return [222 + i * 8.2, y + 126 + (k ? Math.sin(i * (k === 1 ? 0.62 : 1.15)) * (k === 1 ? 36 : 20) + (k === 2 ? 22 - i * 1.7 : 0) : beat)]; }), k ? BODY : SIGNAL, 0.02, 3.6);
+  });
+  // standing and track map
+  panel(482, 40, 262, 172); word('P1', 613, 128, 138, SIGNAL);
+  panel(482, 232, 262, 466);
+  const track = new THREE.CatmullRomCurve3([[530, 290], [610, 300], [700, 322], [716, 356], [640, 356], [566, 372], [540, 420], [560, 452], [640, 436], [704, 470], [702, 528], [650, 520], [618, 500], [588, 540], [640, 580], [600, 624], [508, 612], [506, 460], [512, 330]].map(([x, y]) => new THREE.Vector3(...P(x, y))), true);
+  parts.push({ geo: new THREE.TubeGeometry(track, 150, 0.026, 6, true), weight: 4, paint: tone(SIGNAL) }); for (const t of [0.12, 0.43, 0.78]) { const v = track.getPointAt(t); parts.push(ball(v.x, v.y, v.z + 0.04, 0.062, CHIP, 6)); }
+  // speed and car from above
+  panel(766, 40, 494, 432); word('197', 900, 140, 138, SIGNAL); line([[812, 236], [988, 236]], BODY, 0.026); line([[812, 236], [940, 236]], SIGNAL, 0.034);
+  [286, 326, 366, 406].forEach((y, i) => line([[812, y], [i % 2 ? 930 : 968, y]], BODY, 0.02));
+  const car = [[1076, 108], [1096, 76], [1146, 76], [1166, 108], [1170, 240], [1172, 410], [1158, 438], [1084, 438], [1070, 410], [1072, 240], [1076, 108]]; line(car, CHIP, 0.024, 3.4);
+  line([[1088, 196], [1154, 196], [1146, 156], [1096, 156], [1088, 196]], BODY, 0.018); line([[1090, 262], [1152, 262]], BODY, 0.018); line([[1090, 300], [1152, 300], [1152, 418], [1090, 418], [1090, 300]], BODY, 0.018);
+  for (const x of [1056, 1186]) for (const y of [136, 366]) parts.push({ geo: box(0.085, 0.27, 0.1), at: at(...P(x, y)), weight: 3, paint: tone(SIGNAL) });
+  // speed over the lap
+  panel(766, 492, 494, 206); [40, 66, 58, 88, 104, 78, 112, 128, 96, 120, 138, 110, 74, 98, 124].forEach((h, i) => parts.push({ geo: box(0.075, (h / 740) * H, 0.07), at: at(...P(800 + i * 30.5, 676 - h / 2)), weight: 1.7, paint: tone(i === 10 ? SIGNAL : BODY) }));
+  return parts;
+}
+
 /** Each object with the share of its dots that go on edges. */
 export const OBJECTS: Record<string, { build: () => Part[]; edges: number }> = {
   car: { build: carParts, edges: 0.4 },
@@ -127,6 +159,7 @@ export const OBJECTS: Record<string, { build: () => Part[]; edges: number }> = {
   ai: { build: network, edges: 0.18 },
   connect: { build: mast, edges: 0.15 },
   site: { build: site, edges: 0.3 },
+  dashboard: { build: dashboard, edges: 0.12 },
 };
 
 function carParts(): Part[] {
