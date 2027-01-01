@@ -1,5 +1,6 @@
 ---
 /** Across every page of the sample catalogue: what this is, and the two lists a visitor builds. */
+import Advisor from './Advisor.astro';
 interface Props { here?: 'catalog' | 'compare' | 'quote' }
 const { here } = Astro.props;
 ---
@@ -7,6 +8,7 @@ const { here } = Astro.props;
   <p class="note"><b>Sample catalog, not for sale.</b> Products, brands and figures are made up to show the layout.</p>
   <nav aria-label="Products"><a href="/products" aria-current={here === 'catalog' ? 'page' : undefined}>Catalog</a><a href="/products/compare" aria-current={here === 'compare' ? 'page' : undefined}>Compare <span data-n-compare>0</span></a><a href="/products/quote" aria-current={here === 'quote' ? 'page' : undefined}>Quote list <span data-n-quote>0</span></a></nav>
 </div></div>
+<Advisor />
 <style>
   .bar { padding: 6.25rem 0 .75rem; } .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; }
   .note { max-width: none; font-size: .9375rem; } .note b { font-weight: 640; }

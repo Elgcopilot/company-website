@@ -174,8 +174,13 @@ if (stock) {
     full.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); scrollTo({ top: 0 });
   });
   $('[data-quote-back]')!.addEventListener('click', () => { done.hidden = true; draw(); });
+  addEventListener('elg-quote', () => { if (done.hidden) draw(); });
   draw();
 }
+/** For the advisor, which fills the same two lists. */
+export const addToQuote = (s: string, c: number[]) => { if (!quote.some((l) => l.s === s && l.c.join() === c.join())) quote.push({ s, c, q: 1 }); sync(); dispatchEvent(new Event('elg-quote')); };
+export const inQuote = (s: string, c: number[]) => quote.some((l) => l.s === s && l.c.join() === c.join());
+export const compareThese = (slugs: string[]) => { compare = slugs.slice(0, 4); sync(); location.assign('/products/compare'); };
+
 sync();
 addEventListener('pageshow', (e) => { if (e.persisted) { compare = read('elg-compare', []); quote = read('elg-quote', []); sync(); } });
-export {};

@@ -20,6 +20,7 @@ const facts = (p: (typeof PRODUCTS)[number], i: number) => JSON.stringify({ i, i
     <p class="lede">Filter by what you measure, the supply you have and where it goes. Every product opens to a full spec sheet.</p>
     <label class="find"><span class="sr">Search products</span><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5.4" /><path d="m11.8 11.8 4.2 4.2" /></svg>
       <input type="search" data-q placeholder="Try pressure 400 bar, Modbus or PT20" autocomplete="off" /></label>
+    <p class="or">Not sure what to search for? <button class="link" type="button" data-advisor-open>Describe the job or send a requirement file</button></p>
   </div></section>
 
   <section class="on-mist main" data-catalog><div class="wrap shell">
@@ -74,6 +75,7 @@ const facts = (p: (typeof PRODUCTS)[number], i: number) => JSON.stringify({ i, i
   .top { padding-block: clamp(2rem, 4vw, 3.5rem) 1.5rem; } .top .wrap { display: grid; gap: 1rem; } .top .lede { max-width: 56ch; }
   .find { position: relative; display: block; max-width: 46rem; margin-top: .5rem; } .find svg { position: absolute; left: 1.25rem; top: 50%; translate: 0 -50%; color: var(--ink-2); }
   .find input { width: 100%; height: 3.75rem; padding: 0 1.25rem 0 3.4rem; border: 1.5px solid var(--edge); border-radius: 18px; background: var(--paper); font-size: 1.125rem; } .find input::placeholder { color: var(--ink-2); }
+  .or button { border: 0; background: none; padding: .5rem 0; text-align: left; text-decoration-line: underline; }
   .main { padding: 1rem 0 clamp(6rem, 9vw, 9rem); }
   .shell { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: 2rem clamp(1.5rem, 2.5vw, 2.5rem); align-items: start; }
   .plain { border: 0; background: none; padding: .6rem 0; font-weight: 600; font-size: .9375rem; text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .25em; }

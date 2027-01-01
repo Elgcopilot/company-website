@@ -1,0 +1,77 @@
+---
+/** The product advisor: a chat that opens over any page of the catalogue. Preview only, like the catalogue itself. */
+import { answer, EXAMPLE, LIMITS } from '@/data/advisor';
+const example = JSON.stringify({ ask: EXAMPLE.ask, file: EXAMPLE.file, answer: answer(EXAMPLE.said) }).replace(/</g, '\\u003c');
+const START = [['Oil pressure on a press, up to 250 bar, 24 V supply', 'en'], ['อยากวัดระดับน้ำในถัง แล้วส่งค่าเข้ามือถือ', 'th'], ['Log CAN data from 20 trucks over LTE', 'en']];
+---
+<button class="open btn btn-ink" type="button" data-advisor-open data-advisor-launch>
+  <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h14v10.5H10l-4 3.5V15H4z" /><path d="M8 9.75h6" /></svg>Help me choose</button>
+
+<dialog class="panel" data-advisor aria-labelledby="advisor-title">
+  <header><div><h2 class="t-s" id="advisor-title">Product advisor</h2><p>AI can be wrong. Check the spec sheet.</p></div>
+    <button class="plain" type="button" data-advisor-reset hidden>Start over</button>
+    <button class="x" type="button" data-advisor-close aria-label="Close the advisor"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button></header>
+
+  <div class="talk" data-advisor-scroll tabindex="0" role="region" aria-label="Conversation">
+    <div class="hello" data-advisor-hello>
+      <p class="t-m">What are you trying to measure or control?</p>
+      <p>Say it in your own words, in Thai or English, or attach your requirement file. You get the products that fit, held against each requirement.</p>
+      <ul>{START.map(([t, l]) => <li><button type="button" lang={l} data-advisor-say>{t}</button></li>)}</ul>
+    </div>
+    <div class="log" data-advisor-log role="log" aria-live="polite"></div>
+  </div>
+
+  <form data-advisor-form>
+    <p class="warn" role="alert" data-advisor-warn hidden></p>
+    <ul class="chips" data-advisor-files aria-label="Files to send"></ul>
+    <div class="box">
+      <label class="sr" for="advisor-text">Your message</label>
+      <textarea id="advisor-text" rows="1" maxlength={LIMITS.text} placeholder="What it is, the range, the supply you have" data-advisor-text></textarea>
+      <div class="tools"><label class="clip"><input class="sr" type="file" multiple accept=".pdf,.docx,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.webp" data-advisor-pick /><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.5 9.2-6.3 6.3a3.9 3.9 0 0 1-5.5-5.5L11 3.7a2.6 2.6 0 0 1 3.7 3.7l-6.3 6.3a1.3 1.3 0 0 1-1.85-1.85l5.75-5.75" /></svg>Attach file</label>
+        <button class="btn btn-signal" type="submit" data-advisor-send>Send</button></div>
+    </div>
+    <p class="fine">Messages and files go to an AI service to be read. Leave out personal or secret details. <a href="/privacy">Privacy</a></p>
+  </form>
+</dialog>
+<script type="application/json" data-advisor-example set:html={example} />
+<script>import '@/scripts/advisor';</script>
+<style>
+  .open { position: fixed; z-index: 33; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); gap: .6rem; padding-inline: 1.1rem 1.35rem; box-shadow: 0 14px 34px -14px rgb(20 24 29 / .6); transition: bottom 240ms var(--ease), background-color 150ms ease, transform 160ms var(--ease); }
+  /* The compare tray and the phone's buy bar use the same edge, so the button steps above them. */
+  :global(body:has([data-tray]:not([hidden]), [data-stick][data-on])) .open { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 5rem); }
+  /* The cookie question waits behind the open chat instead of showing one edge. */
+  :global(body:has([data-advisor][open]) .cookie) { visibility: hidden; }
+  .panel { position: fixed; z-index: 45; inset: 12px 12px 12px auto; width: min(29rem, calc(100% - 24px)); height: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: var(--round); background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--line), 0 24px 60px -18px rgb(20 24 29 / .45); overflow: hidden; }
+  .panel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: in 280ms var(--ease); } @keyframes in { from { opacity: 0; transform: translateX(24px); } }
+  header { display: flex; align-items: center; gap: .5rem; padding: .9rem .75rem .9rem 1.25rem; border-bottom: 1.5px solid var(--line); } header > div { flex: 1; min-width: 0; } header p { font-size: .9375rem; line-height: 1.35; color: var(--ink-2); }
+  .plain { min-height: 2.75rem; padding: 0 .5rem; border: 0; background: none; font-weight: 600; font-size: .9375rem; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .25em; }
+  .x { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: var(--steel); }
+
+  .talk { overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; scrollbar-width: thin; } .talk:focus-visible { outline: 3px solid var(--signal); outline-offset: -3px; }
+  .hello { display: grid; gap: .9rem; } .hello p + p { color: var(--ink-2); line-height: 1.5; } .hello ul { display: grid; gap: .5rem; margin-top: .5rem; }
+  .hello button, .log :global(.next button) { min-height: 2.75rem; padding: .6rem 1rem; border: 1.5px solid var(--edge); border-radius: 16px; background: none; text-align: left; line-height: 1.35; font-weight: 560; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--ease); } .hello button { width: 100%; }
+  .hello button:active, .log :global(.next button:active) { transform: scale(.98); }
+  @media (hover: hover) { .hello button:hover, .log :global(.next button:hover) { background: var(--ink); border-color: var(--ink); color: #fff; } .x:hover { background: var(--line); } }
+
+  .log { display: grid; gap: 1.25rem; } .log > :global(*) { animation: say 260ms var(--ease); } @keyframes say { from { opacity: 0; transform: translateY(8px); } }
+  .log :global(.me) { justify-self: end; max-width: 88%; padding: .75rem 1rem; border-radius: 18px 18px 5px 18px; background: var(--steel); line-height: 1.5; white-space: pre-wrap; } .log :global(.me small) { display: block; margin-top: .35rem; font-size: .9375rem; color: var(--ink-2); }
+  .log :global(.ai) { display: grid; gap: .9rem; min-width: 0; } .log :global(.ai > p) { max-width: none; line-height: 1.55; white-space: pre-wrap; } .log :global(.note) { padding: .6rem .9rem; border-radius: 12px; background: var(--steel); font-size: .9375rem; }
+  .log :global(.card) { display: grid; gap: .75rem; padding: 1rem; border-radius: 18px; background: var(--mist); } .log :global(.top) { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: center; } .log :global(.top svg) { width: 100%; height: auto; display: block; }
+  .log :global(.top a) { font-weight: 640; line-height: 1.25; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .2em; } .log :global(.top b) { display: block; margin-top: .25rem; font-weight: 560; font-size: .9375rem; } .log :global(.top small) { display: block; white-space: pre-line; font-size: .9375rem; line-height: 1.4; color: var(--ink-2); }
+  .log :global(.card > p) { max-width: none; line-height: 1.5; }
+  .log :global(.checks) { display: grid; font-size: .9375rem; line-height: 1.4; } .log :global(.checks li) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .75rem; align-items: baseline; padding-block: .55rem; border-top: 1px solid var(--line); } .log :global(.checks span) { grid-column: 1; color: var(--ink-2); }
+  .log :global(.checks em) { grid-area: 1 / 2; padding: .1rem .6rem; border-radius: 99px; font-style: normal; font-weight: 600; } .log :global(em[data-fit=yes]) { background: #d9eadf; color: #1d4a30; } .log :global(em[data-fit=no]) { background: #fde8e4; color: #8a1c0b; } .log :global(em[data-fit=ask]) { background: var(--line); }
+  .log :global(.do) { display: flex; flex-wrap: wrap; gap: .5rem; } .log :global(.do .btn) { min-height: 2.75rem; padding: .5rem 1.1rem; font-size: 1rem; } .log :global(.next) { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .log :global(.wait) { display: flex; align-items: center; gap: .75rem; color: var(--ink-2); } .log :global(.wait i) { width: 11px; height: 11px; border-radius: 50%; background: var(--signal); animation: beat 1.1s ease-in-out infinite; } @keyframes beat { 50% { transform: scale(.55); opacity: .5; } }
+
+  form { display: grid; gap: .6rem; padding: .75rem .75rem max(.75rem, env(safe-area-inset-bottom)); border-top: 1.5px solid var(--line); }
+  .box { border: 1.5px solid var(--edge); border-radius: 18px; } .box:focus-within { outline: 3px solid var(--signal); border-color: var(--ink); } textarea { display: block; width: 100%; max-height: 9rem; padding: .85rem 1rem .25rem; border: 0; background: none; resize: none; line-height: 1.45; field-sizing: content; } textarea:focus { outline: none; } textarea::placeholder { color: var(--ink-2); }
+  .tools { display: flex; align-items: center; justify-content: space-between; padding: .3rem; } .tools .btn { min-height: 2.75rem; padding: .4rem 1.35rem; } .clip { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: 0 .9rem 0 .7rem; border-radius: 99px; font-weight: 600; cursor: pointer; } .clip:focus-within { outline: 3px solid var(--signal); } @media (hover: hover) { .clip:hover { background: var(--steel); } }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; } .chips:empty { display: none; } .chips :global(li) { display: inline-flex; align-items: center; max-width: 100%; padding-left: .9rem; border-radius: 99px; background: var(--steel); font-size: .9375rem; } .chips :global(li span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chips :global(button) { flex: none; min-height: 2.75rem; padding: 0 .9rem 0 .6rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+  .warn { max-width: none; padding: .7rem .9rem; border-radius: 12px; background: #fde8e4; color: #8a1c0b; font-size: .9375rem; line-height: 1.4; font-weight: 560; } .fine { max-width: none; padding-inline: .35rem; font-size: .875rem; line-height: 1.4; color: var(--ink-2); }
+
+  @media (max-width: 700px) { .panel { inset: 0; width: 100%; max-width: none; height: 100dvh; border-radius: 0; box-shadow: none; } @keyframes in { from { opacity: 0; transform: translateY(24px); } } .panel textarea { font-size: 1.0625rem; } }
+  @media (max-height: 480px) { .fine { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .panel[open], .log > :global(*), .log :global(.wait i) { animation: none; } .open { transition: none; } }
+  @media print { .open, .panel { display: none !important; } }
+</style>
