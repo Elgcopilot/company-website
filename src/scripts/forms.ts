@@ -39,13 +39,15 @@ picker?.addEventListener('change', () => {
 });
 
 const fields = () => Array.from(form.elements).filter((e): e is HTMLInputElement => 'name' in e && !!(e as HTMLInputElement).name);
-form.addEventListener('input', (e) => (e.target as HTMLElement).removeAttribute('aria-invalid'));
+/** What carries the mark when an answer is missing: a set of choices is marked as one. */
+const holder = (f: HTMLElement) => ((f as HTMLInputElement).type === 'radio' && f.closest<HTMLElement>('fieldset')) || f;
+form.addEventListener('input', (e) => holder(e.target as HTMLElement).removeAttribute('aria-invalid'));
 form.addEventListener('submit', async (e) => {
   e.preventDefault(); err.hidden = true;
   const bad = fields().filter((f) => !f.checkValidity());
   if (bad.length) {
-    bad.forEach((f) => f.setAttribute('aria-invalid', 'true'));
-    const f = bad[0]; say(f.type === 'email' && f.value ? 'That email address looks incomplete. Check it and send again.' : `Fill in the marked field${bad.length > 1 ? 's' : ''} and send again.`); f.focus(); return;
+    const marked = new Set(bad.map(holder)); marked.forEach((f) => f.setAttribute('aria-invalid', 'true'));
+    const f = bad[0]; say(f.type === 'email' && f.value ? 'That email address looks incomplete. Check it and send again.' : `Fill in the marked field${marked.size > 1 ? 's' : ''} and send again.`); f.focus(); return;
   }
   const data = new FormData(form); data.set('kind', kind); files.forEach((f) => data.append('files[]', f));
   const button = form.querySelector<HTMLButtonElement>('[type=submit]')!, label = button.textContent; button.disabled = true; button.textContent = files.length ? 'Sending with files' : 'Sending';

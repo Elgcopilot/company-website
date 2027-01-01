@@ -19,7 +19,9 @@ const TYPES = [
     'dwg' => 'application/octet-stream', 'dxf' => 'application/octet-stream', 'step' => 'application/octet-stream', 'stp' => 'application/octet-stream',
 ];
 const FORMS = [
-    'brief' => ['need' => 'Need', 'brief' => 'Machine or site*', 'industry' => 'Industry', 'timeline' => 'Timeline', 'name' => 'Name*', 'email' => 'Email*', 'company' => 'Company'],
+    'brief' => ['need' => 'Need', 'brief' => 'Machine or site*', 'industry' => 'Industry', 'timeline' => 'Timeline', 'name' => 'Name*', 'email' => 'Email*', 'company' => 'Company',
+        // The page insists on the first of these. A page cached from before they existed sends none, and still gets through.
+        'vehicles' => 'Vehicles or machines to fit', 'signals' => 'Signals come from', 'stage' => 'Stage', 'role' => 'Their role'],
     'investor' => ['name' => 'Name*', 'email' => 'Email*', 'company' => 'Company or fund*', 'role' => 'Role*', 'focus' => 'Investment focus', 'context' => 'Reason*', 'confidentiality' => 'Confidentiality*'],
 ];
 

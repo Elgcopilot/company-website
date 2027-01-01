@@ -5,7 +5,15 @@ import { COMPANY } from '@/data/company';
 import { SOLUTIONS } from '@/data/solutions';
 import { INDUSTRIES } from '@/data/industries';
 import { FAQ } from '@/data/faq';
+import { SHOW_DRAFTS } from '@/data/insights';
 import { breadcrumbs, faqPage, ORG_ID, url } from '@/data/seo';
+// Four questions that help ELG judge a brief. On the preview only, until they are approved for the live site.
+const ASK = SHOW_DRAFTS ? [
+  { name: 'vehicles', title: 'Number of vehicles or machines to fit', required: true, choices: ['1–4', '5–30', 'More than 30'] },
+  { name: 'signals', title: 'Where the signals come from', choices: ['CAN or OBD', 'Series ECU', 'Separate sensors', 'Not sure yet'] },
+  { name: 'stage', title: 'Current stage', choices: ['Researching', 'Budget approved, want a pilot', 'Scaling up from a pilot'] },
+  { name: 'role', title: 'Your role', choices: ['Decision maker', 'Proposing it internally', 'End user'] },
+] : [];
 const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
 ---
 <Layout dock={false} title="Book an Engineering Call | Embedded Linux Group, Bangkok" description="Book a 30-minute call with an ELG engineer in Bangkok, send a short brief for a free feasibility check, or message us on LINE. The first conversation is free." jsonLd={[{ '@type': 'ContactPage', url: url('/contact'), name: 'Contact ELG', mainEntity: { '@id': ORG_ID } }, breadcrumbs([['Contact', '/contact']]), faqPage(faq)]}>
@@ -44,6 +52,7 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
       <div class="files"><label for="files">Signal list, drawings or site photos <span class="opt">(optional)</span></label>
         <input id="files" type="file" multiple data-files aria-describedby="files-help" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.csv,.txt,.docx,.xlsx,.pptx,.dwg,.dxf,.step,.stp" />
         <p class="small soft" id="files-help">Up to 5 files, 10 MB in total. PDF, photos, Office files, CSV or CAD.</p><ul data-file-list aria-label="Files to send" aria-live="polite"></ul></div>
+      {ASK.map((q) => <fieldset role="radiogroup"><legend>{q.title}{!q.required && <span class="opt"> (optional)</span>}</legend><div class="choices">{q.choices.map((c) => <label><input type="radio" name={q.name} value={c} required={q.required} /><span>{c}</span></label>)}</div></fieldset>)}
       <p class="sr" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label></p>
       <p class="err" role="alert" data-error hidden></p>
       <PrivacyNote files />
@@ -62,7 +71,7 @@ const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
   .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; } .say { display: grid; gap: 1.25rem; justify-items: start; }
   .ticks { display: grid; gap: .7rem; } .ticks li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; } .ticks li::before { content: ''; width: 13px; height: 13px; margin-top: .42em; border-radius: 50%; background: var(--signal); }
   .cal { border-radius: var(--round); overflow: hidden; background: #fff; border: 1.5px solid var(--line); } iframe { width: 100%; height: 44rem; border: 0; }
-  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } .form .btn { justify-self: start; } .err { padding: .85rem 1rem; border-radius: 14px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } .form .btn { justify-self: start; } .err { padding: .85rem 1rem; border-radius: 14px; background: #fde8e4; color: #8a1c0b; font-weight: 560; } .form :global([aria-invalid='true']) { border-color: #b3260f !important; } .form :global(fieldset[aria-invalid='true'] .choices span) { border-color: #b3260f; }
   .files { display: grid; gap: .4rem; justify-items: start; } .files > label { margin-bottom: .2rem; } .files input[type='file'] { min-height: 0; padding: .7rem; border-style: dashed; } .files input::file-selector-button { font: inherit; font-weight: 600; min-height: 2.5rem; padding: .4rem 1.1rem; margin-right: 1rem; border: 0; border-radius: 99px; background: var(--steel); color: var(--ink); cursor: pointer; }
   .files input[data-has] { color: transparent; }
   .files ul { display: grid; gap: .4rem; width: 100%; } .files :global(li) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .3rem .3rem .3rem 1rem; border-radius: 14px; background: var(--mist); } .files :global(li span) { min-width: 0; } .files :global(li button) { flex: none; min-height: 2.75rem; padding: 0 1rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: .25em; }
