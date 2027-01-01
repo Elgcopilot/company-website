@@ -28,7 +28,7 @@ const data = JSON.stringify({ slug: p.slug, pn: p.pn, name: p.name, options: p.o
           </form>
           <div class="pn"><div><span>Part number</span><output data-pn>{partNumber(p)}</output></div><button class="btn btn-line slim" type="button" data-copy>Copy</button></div>
           <div class="add"><div class="qty"><button type="button" data-step="-1" aria-label="One fewer">−</button><input type="number" min="1" max="9999" value="1" inputmode="numeric" aria-label="Quantity" data-qty /><button type="button" data-step="1" aria-label="One more">+</button></div><button class="btn btn-signal" type="button" data-add>Add to quote list</button></div>
-          <p class="small soft">Sold by quote and pre-order. The quote gives the price, lead time and minimum order.</p>
+          <p class="small soft">Sold by quote. The quote gives the price, lead time and minimum order.</p>
           <label class="cmp"><input type="checkbox" data-compare={p.slug} /><span>Compare with other products</span></label>
         </div>
       </div>

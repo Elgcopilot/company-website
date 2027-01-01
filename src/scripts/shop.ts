@@ -164,7 +164,7 @@ if (stock) {
     })); total();
   };
   $('[data-copy-list]')!.addEventListener('click', (e) => copy(items().map(({ l, p, pn }) => `${pn}\t${l.q}\t${p.name}`).join('\n'), e.currentTarget as HTMLElement));
-  const button = $('[type=submit]', form)!; form.addEventListener('change', () => { button.textContent = { Quote: 'Request a quote', 'Pre-order': 'Request a pre-order', 'One unit to test': 'Request a test unit' }[String(new FormData(form).get('ask'))]!; });
+  const button = $('[type=submit]', form)!; form.addEventListener('change', () => { button.textContent = { Quote: 'Request a quote', 'One unit to test': 'Request a test unit' }[String(new FormData(form).get('ask'))]!; });
   form.addEventListener('input', (e) => (e.target as HTMLElement).removeAttribute('aria-invalid'));
   form.addEventListener('submit', (e) => {
     e.preventDefault(); err.hidden = true; const bad = $$<HTMLInputElement>('input', form).filter((x) => !x.checkValidity());

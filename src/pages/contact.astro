@@ -5,15 +5,14 @@ import { COMPANY } from '@/data/company';
 import { SOLUTIONS } from '@/data/solutions';
 import { INDUSTRIES } from '@/data/industries';
 import { FAQ } from '@/data/faq';
-import { SHOW_DRAFTS } from '@/data/insights';
 import { breadcrumbs, faqPage, ORG_ID, url } from '@/data/seo';
-// Four questions that help ELG judge a brief. On the preview only, until they are approved for the live site.
-const ASK = SHOW_DRAFTS ? [
+// Four questions that help ELG judge a brief.
+const ASK = [
   { name: 'vehicles', title: 'Number of vehicles or machines to fit', required: true, choices: ['1–4', '5–30', 'More than 30'] },
   { name: 'signals', title: 'Where the signals come from', choices: ['CAN or OBD', 'Series ECU', 'Separate sensors', 'Not sure yet'] },
   { name: 'stage', title: 'Current stage', choices: ['Researching', 'Budget approved, want a pilot', 'Scaling up from a pilot'] },
   { name: 'role', title: 'Your role', choices: ['Decision maker', 'Proposing it internally', 'End user'] },
-] : [];
+];
 const faq = [1, 2, 4, 5].map((i) => FAQ[i]);
 ---
 <Layout dock={false} title="Book an Engineering Call | Embedded Linux Group, Bangkok" description="Book a 30-minute call with an ELG engineer in Bangkok, send a short brief for a free feasibility check, or message us on LINE. The first conversation is free." jsonLd={[{ '@type': 'ContactPage', url: url('/contact'), name: 'Contact ELG', mainEntity: { '@id': ORG_ID } }, breadcrumbs([['Contact', '/contact']]), faqPage(faq)]}>

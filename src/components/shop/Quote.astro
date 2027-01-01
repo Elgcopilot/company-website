@@ -5,7 +5,7 @@ import { drawing } from '@/scripts/drawing';
 import { PRODUCTS } from '@/data/products';
 const data = JSON.stringify(PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, pn: p.pn, options: p.options.map((o) => ({ label: o.label, choices: o.choices.map((c) => ({ code: c.code, label: c.label })) })), svg: drawing(p.draw) }))).replace(/</g, '\\u003c');
 ---
-<Layout dock={false} noindex title="Quote List (sample) | ELG" description="Review a sample quote or pre-order request.">
+<Layout dock={false} noindex title="Quote List (sample) | ELG" description="Review a sample quote request.">
   <ShopBar here="quote" />
   <section class="on-mist page"><div class="wrap">
     <h1 class="t-l">Quote list</h1>
@@ -13,7 +13,7 @@ const data = JSON.stringify(PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, p
     <div class="split" data-quote-full hidden>
       <div><ul class="lines" data-lines></ul><div class="under"><p data-total aria-live="polite"></p><button class="btn btn-line slim" type="button" data-copy-list>Copy the list</button></div></div>
       <form class="form" data-quote-form novalidate>
-        <fieldset><legend>What do you need?</legend><div class="choices">{['Quote', 'Pre-order', 'One unit to test'].map((v, i) => <label><input type="radio" name="ask" value={v} checked={!i} /><span>{v}</span></label>)}</div></fieldset>
+        <fieldset><legend>What do you need?</legend><div class="choices">{['Quote', 'One unit to test'].map((v, i) => <label><input type="radio" name="ask" value={v} checked={!i} /><span>{v}</span></label>)}</div></fieldset>
         <label>Your name<input name="name" required autocomplete="name" /></label>
         <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
         <label>Company <span class="opt">(optional)</span><input name="company" autocomplete="organization" /></label>
